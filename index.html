@@ -3,496 +3,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AS Physics Waves & Optics Lab</title>
+<title>🔬 AS Physics Waves Lab</title>
 <style>
-    :root { --bg: #0a0a1a; --panel: #111133; --border: #222266; --text: #e0e0e0; --accent: #5588ff; }
-    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
-    body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
-    
-    .header { background: #1a1a3e; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--border); flex-wrap: wrap; gap: 10px; }
-    .header h1 { font-size: 18px; color: #88aaff; }
-    
-    .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
-    .tab-btn { padding: 6px 12px; background: #222255; border: none; color: #aaa; cursor: pointer; border-radius: 4px; font-size: 12px; transition: 0.2s; }
-    .tab-btn:hover { background: #333377; color: #fff; }
-    .tab-btn.active { background: var(--accent); color: #fff; }
-    
-    .container { max-width: 950px; margin: 0 auto; padding: 15px; }
-    .tab-content { display: none; animation: fadeIn 0.3s; }
-    .tab-content.active { display: block; }
-    
-    .canvas-wrap { background: #050510; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 10px; position: relative; overflow: hidden; }
-    canvas { display: block; width: 100%; cursor: crosshair; }
-    
-    .controls { background: var(--panel); border-radius: 8px; padding: 15px; border: 1px solid var(--border); }
-    .ctrl-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
-    .ctrl-row label { min-width: 140px; font-size: 13px; color: #bbccff; }
-    .ctrl-row input[type=range] { flex: 1; min-width: 100px; accent-color: var(--accent); cursor: pointer; }
-    .val { min-width: 60px; text-align: right; font-size: 12px; color: #88ddff; font-family: monospace; }
-    
-    .btn { padding: 6px 14px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; color: #fff; }
-    .btn-play { background: #22aa44; }
-    .btn-play.paused { background: #cc6622; }
-    .btn-reset { background: #444; }
-    
-    .info-box { background: #0d0d2b; border-left: 3px solid var(--accent); padding: 10px; margin-top: 10px; font-size: 12px; line-height: 1.5; color: #aabbdd; }
-    .formula { font-family: 'Courier New', monospace; color: #88ddff; margin-top: 5px; font-size: 13px; }
-    
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  :root{
+    --bg:#0b0e1a; --bg2:#111330; --panel:#161a33; --panel2:#1c2142;
+    --border:#2a3055; --text:#e8ecff; --muted:#9aa3c7; --accent:#5b8cff;
+    --accent2:#7c5cff; --good:#38d39f; --warn:#ffb454;
+  }
+  *{box-sizing:border-box; user-select:none;}
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(1200px 600px at 70% -10%,#1b2150 0%,var(--bg) 60%);
+    color:var(--text); min-height:100vh; overflow-x:hidden;
+  }
+  .header{
+    position:sticky; top:0; z-index:50; backdrop-filter:blur(12px);
+    background:rgba(11,14,26,.8); border-bottom:1px solid var(--border);
+    padding:14px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .header h1{font-size:1.25rem; margin:0; letter-spacing:.5px;}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-left:auto;}
+  .tab{
+    padding:8px 16px; border-radius:999px; border:1px solid var(--border);
+    background:var(--panel); color:var(--muted); cursor:pointer; font-size:.85rem;
+    transition:.2s;
+  }
+  .tab:hover{color:var(--text); border-color:var(--accent);}
+  .tab.active{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff; border-color:transparent; box-shadow:0 4px 18px rgba(91,140,255,.35);
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:20px;}
+  .module{display:none; animation:fade .35s ease;}
+  .module.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--border); border-radius:16px; padding:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  canvas{width:100%; border-radius:12px; background:#070912; display:block; touch-action:none;}
+  .controls{display:flex; gap:18px; flex-wrap:wrap; margin-top:16px;}
+  .ctrl{flex:1; min-width:200px;}
+  .ctrl label{display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted); margin-bottom:6px;}
+  .ctrl label b{color:var(--text); font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    width:100%; appearance:none; height:6px; border-radius:6px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2)); outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    appearance:none; width:18px; height:18px; border-radius:50%;
+    background:#fff; border:3px solid var(--accent); cursor:pointer;
+    box-shadow:0 0 10px rgba(91,140,255,.6);
+  }
+  .btns{display:flex; gap:10px; margin-top:16px;}
+  button.act{
+    padding:9px 20px; border-radius:10px; border:1px solid var(--border);
+    background:var(--panel); color:var(--text); cursor:pointer; font-size:.9rem; transition:.2s;
+  }
+  button.act:hover{border-color:var(--accent); transform:translateY(-1px);}
+  .readouts{display:flex; gap:12px; flex-wrap:wrap; margin-top:16px;}
+  .ro{
+    flex:1; min-width:130px; background:rgba(91,140,255,.08);
+    border:1px solid var(--border); border-radius:12px; padding:10px 14px;
+  }
+  .ro span{display:block; font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.6px;}
+  .ro b{font-size:1.15rem; font-variant-numeric:tabular-nums; color:var(--accent);}
+  .note{margin-top:14px; font-size:.85rem; color:var(--muted); line-height:1.6;}
+  .note b{color:var(--good);}
+  .formula{
+    margin-top:12px; padding:12px 16px; border-radius:12px;
+    background:rgba(124,92,255,.1); border:1px solid var(--border);
+    font-family:'Cambria Math',Georgia,serif; font-size:1.05rem; text-align:center;
+  }
+  .formula i{color:var(--warn); font-style:normal;}
+  @media(max-width:640px){
+    .header h1{font-size:1rem;} .tabs{margin-left:0; width:100%;}
+    .wrap{padding:12px;} .ctrl{min-width:100%;}
+  }
 </style>
 </head>
 <body>
 
 <div class="header">
-    <h1>🔬 AS Physics Waves Lab</h1>
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab(0)">1. Transverse</button>
-        <button class="tab-btn" onclick="switchTab(1)">2. Stationary</button>
-        <button class="tab-btn" onclick="switchTab(2)">3. Double-Slit</button>
-        <button class="tab-btn" onclick="switchTab(3)">4. Doppler</button>
-        <button class="tab-btn" onclick="switchTab(4)">5. Polarisation</button>
-    </div>
+  <h1>🔬 AS Physics Waves Lab</h1>
+  <div class="tabs">
+    <div class="tab active" data-m="m1">1. Transverse</div>
+    <div class="tab" data-m="m2">2. Stationary</div>
+    <div class="tab" data-m="m3">3. Double-Slit</div>
+    <div class="tab" data-m="m4">4. Doppler</div>
+    <div class="tab" data-m="m5">5. Polarisation</div>
+  </div>
 </div>
 
-<div class="container">
-    <!-- TAB 1: Transverse Wave -->
-    <div class="tab-content active" id="tab0">
-        <div class="canvas-wrap"><canvas id="c1" width="900" height="300"></canvas></div>
-        <div class="controls">
-            <div class="ctrl-row"><label>Amplitude (Drag on graph)</label><input type="range" id="r1_A" min="0.5" max="5" step="0.1" value="2"><span class="val" id="v1_A">2.0</span></div>
-            <div class="ctrl-row"><label>Wavelength λ (cm)</label><input type="range" id="r1_L" min="2" max="20" step="0.5" value="8"><span class="val" id="v1_L">8.0</span></div>
-            <div class="ctrl-row"><label>Frequency f (Hz)</label><input type="range" id="r1_f" min="0.2" max="3" step="0.1" value="1"><span class="val" id="v1_f">1.0</span></div>
-            <div class="ctrl-row"><button class="btn btn-play" id="b1" onclick="togglePlay(1)">⏸ Pause</button><button class="btn btn-reset" onclick="resetAnim(1)">↺ Reset</button></div>
-            <div class="info-box"><strong>Observation:</strong> Particles move up/down (SHM) while wave moves right. Drag the wave to change Amplitude.</div>
-            <div class="formula">v = fλ = <span id="eq1_v">8.0</span> cm/s</div>
-        </div>
-    </div>
+<div class="wrap">
 
-    <!-- TAB 2: Stationary Waves -->
-    <div class="tab-content" id="tab1">
-        <div class="canvas-wrap"><canvas id="c2" width="900" height="300"></canvas></div>
-        <div class="controls">
-            <div class="ctrl-row"><label>Harmonic n</label><div id="harmBtns"></div></div>
-            <div class="ctrl-row"><label>Length L (cm)</label><input type="range" id="r2_L" min="20" max="80" step="1" value="50"><span class="val" id="v2_L">50</span></div>
-            <div class="ctrl-row"><button class="btn btn-play" id="b2" onclick="togglePlay(2)">⏸ Pause</button><button class="btn btn-reset" onclick="resetAnim(2)">↺ Reset</button></div>
-            <div class="info-box"><strong>Nodes:</strong> Zero amplitude. <strong>Anti-nodes:</strong> Max amplitude. Distance between nodes = λ/2.</div>
-            <div class="formula">λ<sub>n</sub> = 2L/n = <span id="eq2_lam">100.0</span> cm</div>
-        </div>
+<!-- ============ 1. TRANSVERSE ============ -->
+<section class="module active" id="m1">
+  <div class="card">
+    <canvas id="c1" height="320"></canvas>
+    <div class="controls">
+      <div class="ctrl"><label>Amplitude (drag graph) <b id="v1a">2.0</b></label>
+        <input type="range" id="s1a" min="0.5" max="4" step="0.1" value="2"></div>
+      <div class="ctrl"><label>Wavelength λ (cm) <b id="v1l">8.0</b></label>
+        <input type="range" id="s1l" min="2" max="16" step="0.5" value="8"></div>
+      <div class="ctrl"><label>Frequency f (Hz) <b id="v1f">1.0</b></label>
+        <input type="range" id="s1f" min="0.2" max="3" step="0.1" value="1"></div>
     </div>
+    <div class="btns"><button class="act" id="b1p">⏸ Pause</button><button class="act" id="b1r">↺ Reset</button></div>
+    <div class="readouts">
+      <div class="ro"><span>Speed v</span><b id="r1v">8.0 cm/s</b></div>
+      <div class="ro"><span>Period T</span><b id="r1t">1.00 s</b></div>
+      <div class="ro"><span>Amplitude</span><b id="r1a">2.0 cm</b></div>
+    </div>
+    <div class="note"><b>Observation:</b> Particles move up/down (SHM) while the wave travels right. Drag on the graph to change amplitude.</div>
+    <div class="formula">v = fλ = <i id="f1">8.0</i> cm/s</div>
+  </div>
+</section>
 
-    <!-- TAB 3: Double Slit -->
-    <div class="tab-content" id="tab2">
-        <div class="canvas-wrap"><canvas id="c3" width="900" height="360"></canvas></div>
-        <div class="controls">
-            <div class="ctrl-row"><label>Wavelength λ (Drag left/right)</label><input type="range" id="r3_lam" min="380" max="780" step="1" value="550"><span class="val" id="v3_lam">550</span></div>
-            <div class="ctrl-row"><label>Slit sep. d (mm)</label><input type="range" id="r3_d" min="0.2" max="5" step="0.1" value="1"><span class="val" id="v3_d">1.0</span></div>
-            <div class="ctrl-row"><label>Screen dist. D (m)</label><input type="range" id="r3_D" min="0.5" max="5" step="0.1" value="2"><span class="val" id="v3_D">2.0</span></div>
-            <div class="info-box"><strong>Constructive:</strong> Path diff = nλ. <strong>Destructive:</strong> Path diff = (n+½)λ.</div>
-            <div class="formula">Δy = λD/d = <span id="eq3_dy">1.10</span> mm</div>
-        </div>
+<!-- ============ 2. STATIONARY ============ -->
+<section class="module" id="m2">
+  <div class="card">
+    <canvas id="c2" height="320"></canvas>
+    <div class="controls">
+      <div class="ctrl"><label>Harmonic n <b id="v2n">1</b></label>
+        <input type="range" id="s2n" min="1" max="5" step="1" value="1"></div>
+      <div class="ctrl"><label>Length L (cm) <b id="v2l">50</b></label>
+        <input type="range" id="s2l" min="20" max="100" step="5" value="50"></div>
     </div>
+    <div class="btns"><button class="act" id="b2p">⏸ Pause</button><button class="act" id="b2r">↺ Reset</button></div>
+    <div class="readouts">
+      <div class="ro"><span>λₙ</span><b id="r2l">100.0 cm</b></div>
+      <div class="ro"><span>Node spacing</span><b id="r2n">50.0 cm</b></div>
+      <div class="ro"><span>Anti-nodes</span><b id="r2a">1</b></div>
+    </div>
+    <div class="note"><b>Nodes:</b> zero amplitude. <b>Anti-nodes:</b> maximum amplitude. Distance between adjacent nodes = λ/2.</div>
+    <div class="formula">λₙ = 2L/n = <i id="f2">100.0</i> cm</div>
+  </div>
+</section>
 
-    <!-- TAB 4: Doppler -->
-    <div class="tab-content" id="tab3">
-        <div class="canvas-wrap"><canvas id="c4" width="900" height="320"></canvas></div>
-        <div class="controls">
-            <div class="ctrl-row"><label>Source speed v<sub>s</sub></label><input type="range" id="r4_vs" min="0" max="8" step="0.5" value="3"><span class="val" id="v4_vs">3.0</span></div>
-            <div class="ctrl-row"><label>Wave speed v</label><input type="range" id="r4_v" min="3" max="10" step="0.5" value="5"><span class="val" id="v4_v">5.0</span></div>
-            <div class="ctrl-row"><button class="btn btn-play" id="b4" onclick="togglePlay(4)">⏸ Pause</button><button class="btn btn-reset" onclick="resetAnim(4)">↺ Reset</button></div>
-            <div class="info-box"><strong>Front:</strong> Compressed waves (High freq). <strong>Back:</strong> Stretched waves (Low freq).</div>
-            <div class="formula">f' = f·v/(v∓v<sub>s</sub>)</div>
-        </div>
+<!-- ============ 3. DOUBLE SLIT ============ -->
+<section class="module" id="m3">
+  <div class="card">
+    <canvas id="c3" height="340"></canvas>
+    <div class="controls">
+      <div class="ctrl"><label>Wavelength λ (nm) <b id="v3l">550</b></label>
+        <input type="range" id="s3l" min="380" max="700" step="10" value="550"></div>
+      <div class="ctrl"><label>Slit separation d (mm) <b id="v3d">1.0</b></label>
+        <input type="range" id="s3d" min="0.2" max="3" step="0.1" value="1"></div>
+      <div class="ctrl"><label>Screen distance D (m) <b id="v3D">2.0</b></label>
+        <input type="range" id="s3D" min="0.5" max="5" step="0.1" value="2"></div>
     </div>
+    <div class="btns"><button class="act" id="b3p">⏸ Pause</button><button class="act" id="b3r">↺ Reset</button></div>
+    <div class="readouts">
+      <div class="ro"><span>Fringe spacing Δy</span><b id="r3y">1.10 mm</b></div>
+      <div class="ro"><span>1st order y₁</span><b id="r31">1.10 mm</b></div>
+      <div class="ro"><span>2nd order y₂</span><b id="r32">2.20 mm</b></div>
+      <div class="ro"><span>Colour</span><b id="r3c">Green</b></div>
+    </div>
+    <div class="note"><b>Constructive:</b> path difference = nλ. <b>Destructive:</b> path difference = (n+½)λ. Two coherent sources interfere and produce bright/dark fringes on the screen.</div>
+    <div class="formula">Δy = λD/d = <i id="f3">1.10</i> mm</div>
+  </div>
+</section>
 
-    <!-- TAB 5: Polarisation -->
-    <div class="tab-content" id="tab4">
-        <div class="canvas-wrap"><canvas id="c5" width="900" height="360"></canvas></div>
-        <div class="controls">
-            <div class="ctrl-row"><label>Analyser Angle θ (Drag circle)</label><input type="range" id="r5_t" min="0" max="180" step="1" value="0"><span class="val" id="v5_t">0°</span></div>
-            <div class="ctrl-row"><button class="btn btn-play" id="b5" onclick="togglePlay(5)">⏸ Pause</button><button class="btn btn-reset" onclick="resetAnim(5)">↺ Reset</button></div>
-            <div class="info-box"><strong>Malus's Law:</strong> I = I₀ cos²θ. At 90°, light is blocked.</div>
-            <div class="formula">I/I₀ = <span id="eq5_I">1.00</span></div>
-        </div>
+<!-- ============ 4. DOPPLER ============ -->
+<section class="module" id="m4">
+  <div class="card">
+    <canvas id="c4" height="320"></canvas>
+    <div class="controls">
+      <div class="ctrl"><label>Source speed vₛ <b id="v4s">3.0</b></label>
+        <input type="range" id="s4s" min="0" max="8" step="0.1" value="3"></div>
+      <div class="ctrl"><label>Wave speed v <b id="v4v">5.0</b></label>
+        <input type="range" id="s4v" min="2" max="10" step="0.1" value="5"></div>
     </div>
+    <div class="btns"><button class="act" id="b4p">⏸ Pause</button><button class="act" id="b4r">↺ Reset</button></div>
+    <div class="readouts">
+      <div class="ro"><span>Mach number</span><b id="r4m">0.60</b></div>
+      <div class="ro"><span>Front λ</span><b id="r4f">0.40</b></div>
+      <div class="ro"><span>Back λ</span><b id="r4b">1.60</b></div>
+    </div>
+    <div class="note"><b>Front:</b> compressed wavefronts (higher observed frequency). <b>Back:</b> stretched wavefronts (lower observed frequency). If vₛ ≥ v a shock cone forms.</div>
+    <div class="formula">f′ = f · v / (v ∓ vₛ)</div>
+  </div>
+</section>
+
+<!-- ============ 5. POLARISATION ============ -->
+<section class="module" id="m5">
+  <div class="card">
+    <canvas id="c5" height="320"></canvas>
+    <div class="controls">
+      <div class="ctrl"><label>Analyser angle θ (drag circle) <b id="v5a">0°</b></label>
+        <input type="range" id="s5a" min="0" max="180" step="1" value="0"></div>
+    </div>
+    <div class="btns"><button class="act" id="b5p">⏸ Pause</button><button class="act" id="b5r">↺ Reset</button></div>
+    <div class="readouts">
+      <div class="ro"><span>I / I₀</span><b id="r5i">1.000</b></div>
+      <div class="ro"><span>cos²θ</span><b id="r5c">1.000</b></div>
+      <div class="ro"><span>Transmitted</span><b id="r5t">100%</b></div>
+    </div>
+    <div class="note"><b>Malus's Law:</b> I = I₀cos²θ. At θ = 90° the analyser is crossed and no light is transmitted.</div>
+    <div class="formula">I/I₀ = cos²<i id="f5">0</i>° = <i id="f5v">1.000</i></div>
+  </div>
+</section>
+
 </div>
 
 <script>
-// Global State
-const state = {
-    tab: 0,
-    anim: { 1: { t: 0, play: true }, 2: { t: 0, play: true }, 4: { t: 0, play: true }, 5: { t: 0, play: true } },
-    drag: { active: false, type: null, startX: 0, startY: 0, startVal: 0 },
-    params: {
-        t1: { A: 2, L: 8, f: 1 },
-        t2: { L: 50, n: 1 },
-        t3: { lam: 550, d: 1, D: 2 },
-        t4: { vs: 3, v: 5, fs: 2 },
-        t5: { theta: 0, A: 2 }
-    }
-};
+/* ---------- utils ---------- */
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2;
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;
+  c.width=r.width*d; c.height=c.getAttribute('height')*d;
+  const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); return x;}
+function nmColor(n){let r=0,g=0,b=0;
+  if(n<440){r=-(n-440)/60;b=1;}
+  else if(n<490){g=(n-440)/50;b=1;}
+  else if(n<510){g=1;b=-(n-510)/20;}
+  else if(n<580){r=(n-510)/70;g=1;}
+  else if(n<645){r=1;g=-(n-645)/65;}
+  else{r=1;}
+  let f=1; if(n>700)f=.3+.7*(750-n)/50; else if(n<420)f=.3+.7*(n-380)/40;
+  const c=v=>Math.round(255*Math.pow(v*f,.8));
+  return `rgb(${c(r)},${c(g)},${c(b)})`;}
+function nmName(n){return n<450?'Violet':n<485?'Blue':n<500?'Cyan':n<565?'Green':n<590?'Yellow':n<625?'Orange':'Red';}
 
-// Initialization
-window.onload = function() {
-    initHarmBtns();
-    setupDragEvents();
-    requestAnimationFrame(loop);
-};
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.module').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); $(t.dataset.m).classList.add('active');
+  drawAll();
+});
 
-function switchTab(i) {
-    state.tab = i;
-    document.querySelectorAll('.tab-btn').forEach((b, j) => b.classList.toggle('active', j === i));
-    document.querySelectorAll('.tab-content').forEach((c, j) => c.classList.toggle('active', j === i));
-}
+/* ---------- state ---------- */
+const S={t:0,run:true,
+  a1:2,l1:8,f1:1, n2:1,l2:50, l3:550,d3:1,D3:2, s4:3,v4:5, a5:0};
 
-function togglePlay(id) {
-    state.anim[id].play = !state.anim[id].play;
-    const btn = document.getElementById('b' + id);
-    if(btn) {
-        btn.textContent = state.anim[id].play ? '⏸ Pause' : '▶ Play';
-        btn.classList.toggle('paused', !state.anim[id].play);
-    }
-}
-
-function resetAnim(id) { state.anim[id].t = 0; }
-
-function initHarmBtns() {
-    const div = document.getElementById('harmBtns');
-    if (!div) return;
-    for(let n=1; n<=5; n++) {
-        const b = document.createElement('button');
-        b.className = 'btn' + (n===1 ? ' btn-play' : ' btn-reset');
-        b.textContent = n;
-        b.style.minWidth = '30px';
-        b.onclick = () => {
-            state.params.t2.n = n;
-            div.querySelectorAll('button').forEach(x => { x.className = 'btn btn-reset'; x.style.minWidth='30px'; });
-            b.className = 'btn btn-play';
-        };
-        div.appendChild(b);
-    }
-}
-
-// Helper: Wavelength to Color
-function wlColor(wl) {
-    let r=0,g=0,b=0;
-    if(wl<440){r=-(wl-440)/60;g=0;b=1}
-    else if(wl<490){r=0;g=(wl-440)/50;b=1}
-    else if(wl<510){r=0;g=1;b=-(wl-510)/20}
-    else if(wl<580){r=(wl-510)/70;g=1;b=0}
-    else if(wl<645){r=1;g=-(wl-645)/65;b=0}
-    else{r=1;g=0;b=0}
-    let f=1; if(wl<420)f=0.3+0.7*(wl-380)/40; else if(wl>700)f=0.3+0.7*(780-wl)/80;
-    return `rgb(${Math.round(255*(r*f)**0.8)},${Math.round(255*(g*f)**0.8)},${Math.round(255*(b*f)**0.8)})`;
-}
-
-// Main Loop
-function loop() {
-    // Update Time
-    for(let id in state.anim) {
-        if(state.anim[id].play) state.anim[id].t += 0.016;
-    }
-    
-    // Sync Inputs
-    syncInputs();
-    
-    // Draw Current Tab
-    if(state.tab === 0) drawTab1();
-    else if(state.tab === 1) drawTab2();
-    else if(state.tab === 2) drawTab3();
-    else if(state.tab === 3) drawTab4();
-    else if(state.tab === 4) drawTab5();
-    
-    requestAnimationFrame(loop);
-}
-
-function syncInputs() {
-    // Read from sliders if not dragging
-    if(!state.drag.active) {
-        state.params.t1.A = parseFloat(document.getElementById('r1_A').value);
-        state.params.t1.L = parseFloat(document.getElementById('r1_L').value);
-        state.params.t1.f = parseFloat(document.getElementById('r1_f').value);
-        state.params.t2.L = parseFloat(document.getElementById('r2_L').value);
-        state.params.t3.lam = parseInt(document.getElementById('r3_lam').value);
-        state.params.t3.d = parseFloat(document.getElementById('r3_d').value);
-        state.params.t3.D = parseFloat(document.getElementById('r3_D').value);
-        state.params.t4.vs = parseFloat(document.getElementById('r4_vs').value);
-        state.params.t4.v = parseFloat(document.getElementById('r4_v').value);
-        state.params.t5.theta = parseInt(document.getElementById('r5_t').value);
-    }
-    
-    // Update Displays
-    document.getElementById('v1_A').textContent = state.params.t1.A.toFixed(1);
-    document.getElementById('v1_L').textContent = state.params.t1.L.toFixed(1);
-    document.getElementById('v1_f').textContent = state.params.t1.f.toFixed(1);
-    document.getElementById('eq1_v').textContent = (state.params.t1.f * state.params.t1.L).toFixed(1);
-    
-    document.getElementById('v2_L').textContent = state.params.t2.L;
-    document.getElementById('eq2_lam').textContent = (2*state.params.t2.L/state.params.t2.n).toFixed(1);
-    
-    document.getElementById('v3_lam').textContent = state.params.t3.lam;
-    document.getElementById('v3_d').textContent = state.params.t3.d.toFixed(1);
-    document.getElementById('v3_D').textContent = state.params.t3.D.toFixed(1);
-    document.getElementById('eq3_dy').textContent = (state.params.t3.lam * 1e-9 * state.params.t3.D / (state.params.t3.d * 1e-3) * 1000).toFixed(2);
-    
-    document.getElementById('v4_vs').textContent = state.params.t4.vs.toFixed(1);
-    document.getElementById('v4_v').textContent = state.params.t4.v.toFixed(1);
-    
-    document.getElementById('v5_t').textContent = state.params.t5.theta + '°';
-    const cosTheta = Math.cos(state.params.t5.theta * Math.PI / 180);
-    document.getElementById('eq5_I').textContent = (cosTheta * cosTheta).toFixed(3);
-}
-
-// Drawing Functions
-function drawTab1() {
-    const cvs = document.getElementById('c1'), ctx = cvs.getContext('2d');
-    const W = cvs.width, H = cvs.height, mid = H/2;
-    ctx.clearRect(0,0,W,H);
-    
-    // Grid
-    ctx.strokeStyle = '#111133'; ctx.lineWidth = 1;
-    for(let x=0; x<W; x+=50) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
-    ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(W,mid); ctx.stroke();
-    
-    // Wave
-    const { A, L, f } = state.params.t1;
-    const t = state.anim[1].t;
-    const sc = 20; // scale
-    
-    ctx.beginPath(); ctx.strokeStyle = '#44aaff'; ctx.lineWidth = 3;
-    for(let x=0; x<W; x+=2) {
-        const px = x / W * 25; // physical x in cm
-        const y = mid - A * sc * Math.sin(2*Math.PI*px/L - 2*Math.PI*f*t);
-        x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-    
-    // Particles
-    ctx.fillStyle = '#88ddff';
-    for(let i=0; i<=20; i++) {
-        const x = i * (W/20);
-        const px = x / W * 25;
-        const y = mid - A * sc * Math.sin(2*Math.PI*px/L - 2*Math.PI*f*t);
-        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2); ctx.fill();
-    }
-}
-
-function drawTab2() {
-    const cvs = document.getElementById('c2'), ctx = cvs.getContext('2d');
-    const W = cvs.width, H = cvs.height, mid = H/2;
-    ctx.clearRect(0,0,W,H);
-    
-    const { L, n } = state.params.t2;
-    const t = state.anim[2].t;
-    const sc = 20;
-    const A = 2; // Fixed amp for stationary visual clarity
-    
-    // Envelope
-    ctx.beginPath(); ctx.strokeStyle = '#334466'; ctx.setLineDash([5,5]);
-    for(let x=0; x<=W; x+=2) {
-        const px = x/W * L;
-        const env = 2*A*sc*Math.abs(Math.sin(n*Math.PI*px/L));
-        ctx.lineTo(x, mid-env);
-    }
-    ctx.stroke();
-    ctx.beginPath();
-    for(let x=W; x>=0; x-=2) {
-        const px = x/W * L;
-        const env = 2*A*sc*Math.abs(Math.sin(n*Math.PI*px/L));
-        ctx.lineTo(x, mid+env);
-    }
-    ctx.stroke(); ctx.setLineDash([]);
-    
-    // Moving String
-    ctx.beginPath(); ctx.strokeStyle = '#44aaff'; ctx.lineWidth = 3;
-    for(let x=0; x<=W; x+=2) {
-        const px = x/W * L;
-        const y = mid + 2*A*sc*Math.sin(n*Math.PI*px/L)*Math.cos(2*Math.PI*1*t);
-        x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-    
-    // Nodes
-    ctx.fillStyle = '#ff4444';
-    for(let i=0; i<=n; i++) {
-        const x = i * (W/n);
-        ctx.beginPath(); ctx.arc(x, mid, 4, 0, Math.PI*2); ctx.fill();
-    }
-}
-
-function drawTab3() {
-    const cvs = document.getElementById('c3'), ctx = cvs.getContext('2d');
-    const W = cvs.width, H = cvs.height;
-    ctx.clearRect(0,0,W,H);
-    
-    const { lam, d, D } = state.params.t3;
-    const color = wlColor(lam);
-    
-    // Slits
-    const slitY = H * 0.3;
-    const slitGap = d * 10; // visual scale
-    ctx.fillStyle = '#333';
-    ctx.fillRect(0, 0, 50, slitY - slitGap/2 - 2);
-    ctx.fillRect(0, slitY - slitGap/2 + 4, 50, slitGap - 8);
-    ctx.fillRect(0, slitY + slitGap/2 + 4, 50, H);
-    
-    // Screen Pattern
-    const screenX = W - 50;
-    const dy_px = (lam * 1e-9 * D / (d * 1e-3)) * 1e6 * 5; // visual scaling
-    
-    ctx.fillStyle = color;
-    for(let y=0; y<H; y++) {
-        const dist = Math.abs(y - slitY);
-        const intensity = Math.cos(Math.PI * dist / dy_px) ** 2;
-        ctx.globalAlpha = intensity;
-        ctx.fillRect(screenX, y, 20, 1);
-    }
-    ctx.globalAlpha = 1;
-    
-    // Rays
-    ctx.strokeStyle = color; ctx.globalAlpha = 0.2; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(50, slitY - slitGap/2); ctx.lineTo(screenX, slitY - dy_px); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(50, slitY + slitGap/2); ctx.lineTo(screenX, slitY - dy_px); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(50, slitY - slitGap/2); ctx.lineTo(screenX, slitY + dy_px); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(50, slitY + slitGap/2); ctx.lineTo(screenX, slitY + dy_px); ctx.stroke();
-    ctx.globalAlpha = 1;
-}
-
-function drawTab4() {
-    const cvs = document.getElementById('c4'), ctx = cvs.getContext('2d');
-    const W = cvs.width, H = cvs.height;
-    ctx.clearRect(0,0,W,H);
-    
-    const { vs, v, fs } = state.params.t4;
-    const t = state.anim[4].t;
-    
-    // Source Position
-    const srcX = W/2 + vs * 10 * Math.sin(t * 0.5); // Oscillating source
-    const srcY = H/2;
-    
-    // Draw Waves
-    ctx.lineWidth = 2;
-    for(let i=0; i<20; i++) {
-        const age = t - i * 0.2;
-        if(age < 0) continue;
-        const r = age * v * 10;
-        const centerX = W/2 + vs * 10 * Math.sin((t - i*0.2) * 0.5);
-        
-        ctx.beginPath();
-        ctx.arc(centerX, srcY, r, 0, Math.PI*2);
-        ctx.strokeStyle = `rgba(68, 170, 255, ${1 - i/20})`;
-        ctx.stroke();
-    }
-    
-    // Source Dot
-    ctx.fillStyle = '#ff4444';
-    ctx.beginPath(); ctx.arc(srcX, srcY, 5, 0, Math.PI*2); ctx.fill();
-}
-
-function drawTab5() {
-    const cvs = document.getElementById('c5'), ctx = cvs.getContext('2d');
-    const W = cvs.width, H = cvs.height;
-    ctx.clearRect(0,0,W,H);
-    
-    const theta = state.params.t5.theta * Math.PI / 180;
-    const t = state.anim[5].t;
-    const A = 2;
-    const sc = 30;
-    const midY = H/2;
-    
-    // Incident Wave (Vertical)
-    ctx.strokeStyle = '#44aaff'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    for(let x=0; x<W/2; x+=2) {
-        const y = midY - A*sc*Math.sin(x*0.1 - 2*Math.PI*2*t);
-        x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-    
-    // Polariser 1 (Vertical)
-    ctx.fillStyle = '#333'; ctx.fillRect(W/2-5, 20, 10, H-40);
-    ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(W/2, 40); ctx.lineTo(W/2, H-40); ctx.stroke();
-    
-    // Transmitted Wave (Vertical)
-    ctx.beginPath();
-    for(let x=W/2; x<W*0.75; x+=2) {
-        const y = midY - A*sc*Math.sin(x*0.1 - 2*Math.PI*2*t);
-        x===W/2 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-    
-    // Analyser (Rotated)
-    const ax = W*0.75, ay = midY;
-    ctx.save();
-    ctx.translate(ax, ay);
-    ctx.rotate(theta);
-    ctx.fillStyle = '#333'; ctx.fillRect(-5, -60, 10, 120);
-    ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, -50); ctx.lineTo(0, 50); ctx.stroke();
-    ctx.restore();
-    
-    // Final Wave (Rotated projection)
-    const finalA = A * Math.cos(theta);
-    ctx.strokeStyle = `rgba(68, 170, 255, ${Math.abs(Math.cos(theta))})`;
-    ctx.beginPath();
-    for(let x=ax; x<W; x+=2) {
-        const y = midY - finalA*sc*Math.sin(x*0.1 - 2*Math.PI*2*t);
-        x===ax ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-}
-
-// Drag Logic
-function setupDragEvents() {
-    const canvases = [
-        { id: 'c1', tab: 0, type: 'amp1' },
-        { id: 'c3', tab: 2, type: 'lam3' },
-        { id: 'c5', tab: 4, type: 'theta5' }
-    ];
-    
-    canvases.forEach(c => {
-        const el = document.getElementById(c.id);
-        if(el) {
-            el.addEventListener('mousedown', e => handleDragStart(e, c.type));
-            el.addEventListener('mousemove', e => handleDragMove(e, c.type));
-            el.addEventListener('mouseup', () => state.drag.active = false);
-            el.addEventListener('mouseleave', () => state.drag.active = false);
-        }
-    });
-}
-
-function handleDragStart(e, type) {
-    state.drag.active = true;
-    state.drag.type = type;
-    state.drag.startX = e.clientX;
-    state.drag.startY = e.clientY;
-    
-    if(type === 'amp1') state.drag.startVal = state.params.t1.A;
-    if(type === 'lam3') state.drag.startVal = state.params.t3.lam;
-    if(type === 'theta5') state.drag.startVal = state.params.t5.theta;
-}
-
-function handleDragMove(e, type) {
-    if(!state.drag.active || state.drag.type !== type) return;
-    
-    const dx = e.clientX - state.drag.startX;
-    const dy = e.clientY - state.drag.startY;
-    
-    if(type === 'amp1') {
-        const newVal = state.drag.startVal - dy / 20;
-        state.params.t1.A = Math.max(0.5, Math.min(5, newVal));
-        document.getElementById('r1_A').value = state.params.t1.A;
-    }
-    if(type === 'lam3') {
-        const newVal = state.drag.startVal + dx / 2;
-        state.params.t3.lam = Math.max(380, Math.min(780, newVal));
-        document.getElementById('r3_lam').value = state.params.t3.lam;
-    }
-    if(type === 'theta5') {
-        // Simple rotation logic based on mouse X for simplicity
-        const newVal = state.drag.startVal + dx / 2;
-        state.params.t5.theta = Math.max(0, Math.min(180, newVal));
-        document.getElementById('r5_t').value = state.params.t5.theta;
-    }
-}
-</script>
-</body>
-</html>
+/* ---------- 1 transverse ---------- */
+const c1=$('c1'); let x1;
+function d1(){
+  const w=c1.clientWidth,h=320,c=x1; c.clearRect(0,0,w,h);
+  const mid=h/2, sc=w/20;
+  c.strokeStyle='#2a3055'; c.beginPath(); c.moveTo(0,mid); c.lineTo(w,mid); c.stroke();
+  // wave
+  c.strokeStyle='#5b8cff'; c.lineWidth=2.5; c.beginPath();
+  for(let px=0;px<=w;px+=2){
+    const x=px/sc, y=S.a1*Math.sin(TAU*(x/S.l1 - S.t*S.f1));
+    px?c.lineTo(px,mid-y*sc/2):c.moveTo(px,mid-y*sc/2);
+  } c.stroke();
+  // particles
+  c.fillStyle='#7c5cff';
+  for(let px=0;px<=w;px+=sc){
+    const x=px/sc, y=S.a1*Math.sin(TAU*(x/S.l1 - S.t*S.f1));
+    c.beginPath(); c.arc(px,mid-y*sc/2,4,0,TAU); c.fill();
+  }
+  // wavelength ruler
+  const y0=h-30, x0=w/2-S.l1*sc/2;
+  c.strokeStyle='#38d39f'; c.lineWidth=1.5;
+  c.beginPath(); c.moveTo(x0,y0); c.lineTo(x0+S.l1*sc,y0);
+  c.moveTo(x0,y0-6); c.lineTo(x0,y0+6); c.moveTo(x0+S.l1*sc,y0-6); c.lineTo(x0+S.l1*sc,y0+6); c.stroke();
+  c.fillStyle='#38d39f'; c.font='13px sans-serif'; c.textAlign='center';
+  c.fillText('λ
