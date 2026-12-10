@@ -1,357 +1,420 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CIE AS Physics (9702) Waves Lab</title>
+<title>CIE AS Physics (9702) Waves Studio</title>
 <style>
-  :root{
-    /* Neutral obsidian base so colored zones pop with clear contrast */
-    --bg:#090b10;
-    --surface:#121621;
-    --surface-elev:#171c2b;
-    --stage-bg:#03050a;
-    --border:rgba(255,255,255,.085);
+  /* ---------- Theme Tokens: Crisp Editorial Light (Default) & Obsidian Dark ---------- */
+  :root, [data-theme="light"]{
+    --bg:#f3f5f9;
+    --header-bg:rgba(255,255,255,.86);
+    --panel:#ffffff;
+    --panel-subtle:#f8fafc;
+    --border:rgba(15,23,42,.09);
+    --border-strong:rgba(15,23,42,.16);
+    --text:#0f172a;
+    --text-soft:#334155;
+    --muted:#64748b;
+    --accent:#0284c7;
+    --accent-soft:rgba(2,132,199,.10);
+    --accent-glow:#38bdf8;
+    --indigo:#6366f1;
+    --emerald:#059669;
+    --amber:#d97706;
+    --formula-bg:#fffbeb;
+    --formula-border:rgba(217,119,6,.26);
+    --formula-text:#1e293b;
+    --formula-val:#b45309;
+    --seg-bg:#f1f5f9;
+    --seg-active:#ffffff;
+    --slider-track:rgba(15,23,42,.12);
+    --shadow-panel:0 1px 2px rgba(15,23,42,.04), 0 12px 32px rgba(15,23,42,.06);
+    --shadow-stage:0 20px 48px rgba(15,23,42,.18), 0 2px 8px rgba(15,23,42,.08);
+    --stage-border:rgba(15,23,42,.22);
+    --val-bg:#f1f5f9;
+  }
+  [data-theme="dark"]{
+    --bg:#090b11;
+    --header-bg:rgba(9,11,17,.86);
+    --panel:#111521;
+    --panel-subtle:#161b2a;
+    --border:rgba(255,255,255,.08);
     --border-strong:rgba(255,255,255,.16);
     --text:#f8fafc;
     --text-soft:#cbd5e1;
     --muted:#7c88a1;
-    /* Distinct semantic accents per functional zone */
-    --cyan:#38bdf8;
+    --accent:#38bdf8;
+    --accent-soft:rgba(56,189,248,.14);
+    --accent-glow:#38bdf8;
     --indigo:#818cf8;
     --emerald:#34d399;
     --amber:#fbbf24;
-    --rose:#fb7185;
-    --radius-lg:16px;
-    --radius-md:12px;
-    --radius-sm:8px;
+    --formula-bg:linear-gradient(145deg, rgba(251,191,36,.10), rgba(245,158,11,.03));
+    --formula-border:rgba(251,191,36,.28);
+    --formula-text:#f8fafc;
+    --formula-val:#fbbf24;
+    --seg-bg:#0a0d16;
+    --seg-active:#1b2235;
+    --slider-track:rgba(255,255,255,.14);
+    --shadow-panel:0 14px 36px rgba(0,0,0,.38);
+    --shadow-stage:0 24px 56px rgba(0,0,0,.62), 0 0 0 1px rgba(56,189,248,.10);
+    --stage-border:rgba(56,189,248,.22);
+    --val-bg:rgba(255,255,255,.07);
   }
+
   *{box-sizing:border-box; user-select:none;}
   html{scroll-behavior:smooth;}
   body{
     margin:0;
     font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',system-ui,sans-serif;
-    background:
-      radial-gradient(1000px 420px at 50% -12%, rgba(56,189,248,.09) 0%, transparent 65%),
-      var(--bg);
+    background:var(--bg);
     color:var(--text);
     min-height:100vh;
     overflow-x:hidden;
+    transition:background-color .22s ease, color .22s ease;
     -webkit-font-smoothing:antialiased;
   }
 
-  /* ---------- Compact Sticky Header ---------- */
+  /* ---------- Ultra-Clean Sticky Header ---------- */
   .topbar{
     position:sticky; top:0; z-index:60;
     backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-    background:rgba(9,11,16,.86);
+    background:var(--header-bg);
     border-bottom:1px solid var(--border);
+    transition:background-color .22s ease, border-color .22s ease;
   }
-  .topbar-inner{max-width:1180px; margin:0 auto; padding:10px 22px 0;}
+  .topbar-inner{max-width:1320px; margin:0 auto; padding:10px 24px 0;}
   .topbar-main{
     display:flex; align-items:center; justify-content:space-between; gap:12px;
-    padding-bottom:10px;
+    padding-bottom:8px;
   }
   .brand{display:flex; align-items:center; gap:10px; min-width:0;}
   .brand-mark{
-    width:32px; height:32px; border-radius:9px; flex-shrink:0;
+    width:30px; height:30px; border-radius:8px; flex-shrink:0;
     display:grid; place-items:center;
-    background:rgba(56,189,248,.12);
-    border:1px solid rgba(56,189,248,.32);
-    color:var(--cyan);
+    background:var(--accent-soft); color:var(--accent);
   }
   .brand-title{
-    font-size:1rem; font-weight:700; letter-spacing:-.01em; margin:0;
+    font-size:.98rem; font-weight:700; letter-spacing:-.015em; margin:0;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .syllabus-pill{
     font-family:'SF Mono','JetBrains Mono',ui-monospace,monospace;
-    font-size:.68rem; font-weight:700; letter-spacing:.04em;
-    padding:3px 8px; border-radius:999px; flex-shrink:0;
-    background:rgba(52,211,153,.12); color:var(--emerald);
-    border:1px solid rgba(52,211,153,.3);
+    font-size:.66rem; font-weight:700; letter-spacing:.05em;
+    padding:2px 7px; border-radius:999px; flex-shrink:0;
+    background:rgba(16,185,129,.12); color:var(--emerald);
   }
 
-  /* Language Switcher */
+  .header-controls{display:flex; align-items:center; gap:8px; flex-shrink:0;}
+  .icon-btn{
+    width:32px; height:32px; border-radius:999px;
+    display:grid; place-items:center; cursor:pointer;
+    background:var(--seg-bg); border:1px solid var(--border);
+    color:var(--text-soft); transition:.18s ease;
+  }
+  .icon-btn:hover{border-color:var(--accent); color:var(--accent);}
+  .icon-btn svg{width:15px; height:15px;}
+
   .lang-switch{
-    display:inline-flex; align-items:center; padding:3px; gap:2px;
-    border-radius:999px; background:#05070c; border:1px solid var(--border-strong);
-    flex-shrink:0;
+    display:inline-flex; align-items:center; padding:2px; gap:2px;
+    border-radius:999px; background:var(--seg-bg); border:1px solid var(--border);
   }
   .lang-btn{
     border:none; background:transparent; color:var(--muted);
-    padding:5px 12px; border-radius:999px; font-size:.75rem; font-weight:600;
-    cursor:pointer; transition:.18s ease;
+    padding:4px 11px; border-radius:999px; font-size:.73rem; font-weight:600;
+    cursor:pointer; transition:.16s ease;
   }
   .lang-btn:hover{color:var(--text);}
   .lang-btn.active{
-    background:var(--cyan); color:#04111d;
-    box-shadow:0 2px 10px rgba(56,189,248,.35);
+    background:var(--seg-active); color:var(--text);
+    box-shadow:0 1px 4px rgba(0,0,0,.12);
   }
 
-  /* Clean Syllabus Tab Strip */
+  /* Clean Fluid Tab Navigation with Spring Ink-Bar & Pill */
   .tabs{
-    display:flex; gap:4px; overflow-x:auto; scrollbar-width:none;
-    padding-bottom:8px;
+    position:relative;
+    display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;
   }
   .tabs::-webkit-scrollbar{display:none;}
+  .tab-pill{
+    position:absolute; top:4px; bottom:5px; left:0; width:1px;
+    transform-origin:left center; border-radius:9px;
+    background:var(--accent-soft); pointer-events:none; z-index:1;
+    will-change:transform; opacity:0; transition:opacity .2s ease;
+  }
+  .tab-ink{
+    position:absolute; left:0; bottom:0; width:1px; height:2.5px;
+    transform-origin:left center; border-radius:2px 2px 0 0;
+    background:linear-gradient(90deg, var(--accent), var(--indigo));
+    box-shadow:0 0 10px rgba(56,189,248,.42);
+    pointer-events:none; z-index:3;
+    will-change:transform; opacity:0; transition:opacity .2s ease;
+  }
+  .tabs.ready .tab-pill, .tabs.ready .tab-ink{opacity:1;}
   .tab{
+    position:relative; z-index:2;
     display:inline-flex; align-items:center; gap:6px; flex-shrink:0;
-    padding:6px 12px; border-radius:9px;
-    border:1px solid transparent; background:transparent;
-    color:var(--muted); cursor:pointer; font-size:.8rem; font-weight:500;
-    transition:.16s ease;
+    padding:8px 13px 10px; cursor:pointer;
+    color:var(--muted); font-size:.81rem; font-weight:500;
+    transition:color .22s ease;
   }
   .tab .code{
     font-family:'SF Mono','JetBrains Mono',ui-monospace,monospace;
-    font-size:.68rem; font-weight:700; color:var(--muted);
-    transition:.16s ease;
+    font-size:.69rem; font-weight:600; opacity:.75; transition:opacity .22s ease;
   }
-  .tab:hover{color:var(--text); background:rgba(255,255,255,.05);}
-  .tab.active{
-    color:#fff; background:rgba(56,189,248,.14);
-    border-color:rgba(56,189,248,.38);
+  .tab:hover{color:var(--text);}
+  .tab.active{color:var(--accent); font-weight:600;}
+  .tab.active .code{opacity:1;}
+
+  /* ---------- Studio Split Workspace (Apple Keynote Overlapping Viewport) ---------- */
+  .wrap{max-width:1320px; margin:0 auto; padding:18px 24px 28px;}
+  .stage-viewport{
+    position:relative;
+    transition:height .44s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .tab.active .code{color:var(--cyan);}
+  .module{display:none; will-change:transform,opacity,filter;}
+  .module.active{
+    display:flex; flex-direction:column; gap:14px;
+    position:relative; z-index:2;
+  }
+  .module.exiting{
+    display:flex; flex-direction:column; gap:14px;
+    position:absolute; top:0; left:0; right:0; z-index:1;
+    pointer-events:none;
+  }
+  @media(prefers-reduced-motion:reduce){
+    .stage-viewport, .module, .optical-chamber, .inspector, .em-ribbon{
+      transition:none !important; filter:none !important;
+    }
+  }
 
-  /* ---------- Main Workspace (Floating Distinct Zones) ---------- */
-  .wrap{max-width:1180px; margin:0 auto; padding:18px 22px 32px;}
-  .module{display:none; animation:fadeUp .22s ease;}
-  .module.active{display:flex; flex-direction:column; gap:14px;}
-  @keyframes fadeUp{from{opacity:0; transform:translateY(5px);} to{opacity:1; transform:none;}}
+  .studio-grid{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) 348px;
+    gap:20px;
+    align-items:stretch;
+  }
 
-  /* Zone 1: Stage Shell (Pure Black Optical Hero + Integrated Compact Toolbar) */
-  .stage-shell{
-    background:var(--stage-bg);
-    border:1px solid rgba(56,189,248,.24);
-    border-radius:var(--radius-lg);
+  /* Surface 1: Left Hero Optical Darkroom Chamber (Always Deep Dark for Luminous Physics!) */
+  .optical-chamber{
+    position:relative;
+    display:flex; flex-direction:column;
+    background:radial-gradient(110% 100% at 50% 0%, #0b1224 0%, #04070e 72%);
+    border:1px solid var(--stage-border);
+    border-radius:18px;
     overflow:hidden;
-    box-shadow:0 18px 46px rgba(0,0,0,.55), 0 0 0 1px rgba(56,189,248,.06);
+    box-shadow:var(--shadow-stage);
   }
-  .stage-bar{
+  .chamber-bar{
     display:flex; align-items:center; justify-content:space-between; gap:12px;
-    flex-wrap:wrap; padding:11px 16px;
-    background:rgba(18,22,33,.72);
-    border-bottom:1px solid var(--border);
+    padding:12px 18px;
+    background:rgba(8,12,24,.72);
+    border-bottom:1px solid rgba(255,255,255,.07);
   }
-  .stage-title-group{display:flex; align-items:center; gap:10px; min-width:0;}
+  .chamber-title{display:flex; align-items:center; gap:9px; min-width:0;}
   .topic-tag{
     font-family:'SF Mono','JetBrains Mono',ui-monospace,monospace;
-    font-size:.7rem; font-weight:700; padding:3px 8px; border-radius:6px;
-    background:rgba(56,189,248,.14); color:var(--cyan);
-    border:1px solid rgba(56,189,248,.32); flex-shrink:0;
+    font-size:.69rem; font-weight:700; padding:2px 7px; border-radius:6px;
+    background:rgba(56,189,248,.16); color:#38bdf8;
+    border:1px solid rgba(56,189,248,.3); flex-shrink:0;
   }
-  .mod-title{font-size:1rem; font-weight:700; color:var(--text); letter-spacing:-.01em;}
-  .stage-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
-
-  /* Mode Switcher inside Stage Bar */
-  .seg{
-    display:inline-flex; align-items:center; gap:3px; flex-wrap:wrap;
-    padding:3px; border-radius:9px;
-    background:#06080f; border:1px solid var(--border);
+  .mod-title{
+    font-size:.96rem; font-weight:600; color:#f8fafc; letter-spacing:-.01em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .seg button{
-    padding:5px 11px; border-radius:6px; border:none;
-    background:transparent; color:var(--muted); cursor:pointer;
-    font-size:.76rem; font-weight:600; transition:.15s ease;
-  }
-  .seg button:hover{color:var(--text);}
-  .seg button.active{
-    background:var(--surface-elev); color:var(--cyan);
-    box-shadow:inset 0 0 0 1px rgba(56,189,248,.35);
-  }
-  .chk{
-    display:inline-flex; align-items:center; gap:5px;
-    font-size:.75rem; font-weight:500; color:var(--text-soft);
-    padding:4px 9px; cursor:pointer;
-    border-left:1px solid var(--border); margin-left:2px;
-  }
-  .chk input{accent-color:var(--cyan); cursor:pointer; margin:0;}
-
-  /* Compact Playback Buttons attached to Stage */
-  .play-group{display:inline-flex; align-items:center; gap:6px;}
+  .play-group{display:inline-flex; align-items:center; gap:6px; flex-shrink:0;}
   button.act{
     display:inline-flex; align-items:center; gap:5px;
-    padding:6px 12px; border-radius:8px;
-    border:1px solid var(--border-strong);
-    background:var(--surface-elev); color:var(--text);
-    cursor:pointer; font-size:.77rem; font-weight:600; transition:.15s ease;
+    padding:5px 11px; border-radius:8px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.06); color:#e2e8f0;
+    cursor:pointer; font-size:.75rem; font-weight:600; transition:.15s ease;
   }
-  button.act:hover{border-color:var(--cyan); color:#fff;}
+  button.act:hover{border-color:#38bdf8; color:#fff; background:rgba(56,189,248,.15);}
   button.act.primary{
-    background:rgba(56,189,248,.16); border-color:rgba(56,189,248,.4); color:var(--cyan);
+    background:rgba(56,189,248,.18); border-color:rgba(56,189,248,.42); color:#7dd3fc;
   }
-  button.act.primary:hover{background:rgba(56,189,248,.24);}
-  button.act svg{width:13px; height:13px; flex-shrink:0;}
+  button.act svg{width:12px; height:12px; flex-shrink:0;}
 
-  canvas{width:100%; display:block; background:var(--stage-bg); touch-action:none;}
+  .canvas-wrap{position:relative; flex:1; display:flex; align-items:stretch;}
+  canvas{width:100%; height:100%; display:block; background:transparent; touch-action:none;}
   canvas.draggable{cursor:grab;}
   canvas.draggable:active{cursor:grabbing;}
   canvas.crosshair{cursor:crosshair;}
 
-  /* Zone 2: Dedicated High-Contrast Telemetry Bar */
-  .telemetry{
-    display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px;
+  /* Integrated Frosted HUD Telemetry Bar along Chamber Bottom (Zero Separate Boxes!) */
+  .hud-strip{
+    display:grid; grid-template-columns:repeat(4, minmax(0, 1fr));
+    background:rgba(6,10,20,.88);
+    border-top:1px solid rgba(255,255,255,.08);
   }
-  .telemetry.cols-3{grid-template-columns:repeat(3, minmax(0, 1fr));}
-  .ro{
-    position:relative; overflow:hidden;
-    background:var(--surface-elev);
-    border:1px solid var(--border);
-    border-radius:var(--radius-md);
-    padding:12px 15px;
-    box-shadow:0 6px 18px rgba(0,0,0,.22);
+  .hud-strip.cols-3{grid-template-columns:repeat(3, minmax(0, 1fr));}
+  .hud-item{
+    padding:11px 16px; position:relative;
   }
-  .ro::before{
-    content:''; position:absolute; top:0; left:0; right:0; height:3px;
-    background:var(--ro-accent, var(--cyan)); opacity:.9;
+  .hud-item + .hud-item{border-left:1px solid rgba(255,255,255,.07);}
+  .hud-label{
+    display:flex; align-items:center; gap:6px;
+    font-size:.7rem; font-weight:500; color:#8896b3; margin-bottom:3px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .ro.c-cyan{--ro-accent:var(--cyan);}
-  .ro.c-emerald{--ro-accent:var(--emerald);}
-  .ro.c-amber{--ro-accent:var(--amber);}
-  .ro.c-indigo{--ro-accent:var(--indigo);}
-  .ro span{
-    display:block; font-size:.73rem; font-weight:500; color:var(--muted);
-    margin-bottom:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
-  .ro b{
+  .hud-dot{width:6px; height:6px; border-radius:50%; flex-shrink:0;}
+  .d-cyan{background:#38bdf8; box-shadow:0 0 8px #38bdf8;}
+  .d-emerald{background:#34d399; box-shadow:0 0 8px #34d399;}
+  .d-amber{background:#fbbf24; box-shadow:0 0 8px #fbbf24;}
+  .d-indigo{background:#a78bfa; box-shadow:0 0 8px #a78bfa;}
+  .hud-item b{
     display:block;
     font-family:'SF Mono','JetBrains Mono',ui-monospace,monospace;
-    font-size:1.22rem; font-weight:700; font-variant-numeric:tabular-nums;
-    color:var(--text); letter-spacing:-.02em;
+    font-size:1.12rem; font-weight:700; font-variant-numeric:tabular-nums;
+    color:#f8fafc; letter-spacing:-.02em;
   }
-  .ro.c-cyan b{color:var(--cyan);}
-  .ro.c-emerald b{color:var(--emerald);}
+  .hud-item.hi-cyan b{color:#38bdf8;}
+  .hud-item.hi-emerald b{color:#34d399;}
 
-  /* Zone 3: Bottom Deck (Calm Controls Left + Warm Amber Formula Card Right) */
-  .bottom-deck{
-    display:grid; grid-template-columns:1.45fr 1fr; gap:14px; align-items:stretch;
-  }
-  .ctrl-card{
-    background:var(--surface);
+  /* Surface 2: Right Quiet Editorial Studio Inspector */
+  .inspector{
+    background:var(--panel);
     border:1px solid var(--border);
-    border-radius:var(--radius-md);
-    padding:16px 18px;
-    display:flex; flex-direction:column; justify-content:center;
+    border-radius:18px;
+    padding:18px 20px;
+    box-shadow:var(--shadow-panel);
+    display:flex; flex-direction:column; gap:16px;
+    transition:background-color .22s ease, border-color .22s ease;
   }
-  .controls{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 20px;}
-  .controls.single-col{grid-template-columns:1fr;}
-  .ctrl{min-width:0;}
+  .insp-divider{height:1px; background:var(--border); margin:0 -20px;}
+
+  /* Mode Switcher inside Inspector */
+  .seg{
+    display:flex; flex-wrap:wrap; gap:4px;
+    padding:4px; border-radius:11px;
+    background:var(--seg-bg);
+  }
+  .seg button{
+    flex:1 1 auto;
+    padding:7px 10px; border-radius:8px; border:none;
+    background:transparent; color:var(--muted); cursor:pointer;
+    font-size:.77rem; font-weight:600; transition:.15s ease; text-align:center;
+  }
+  .seg button:hover{color:var(--text);}
+  .seg button.active{
+    background:var(--seg-active); color:var(--accent);
+    box-shadow:0 1px 4px rgba(0,0,0,.10);
+  }
+  .chk-row{
+    display:flex; align-items:center; gap:8px;
+    font-size:.8rem; font-weight:500; color:var(--text-soft); cursor:pointer;
+    padding-top:2px;
+  }
+  .chk-row input{accent-color:var(--accent); width:15px; height:15px; cursor:pointer; margin:0;}
+
+  /* Sliders (Airy Vertical Rhythm) */
+  .controls{display:flex; flex-direction:column; gap:16px;}
   .ctrl.hidden{display:none;}
   .ctrl label{
     display:flex; justify-content:space-between; align-items:center; gap:8px;
-    font-size:.82rem; font-weight:500; color:var(--text-soft); margin-bottom:8px;
+    font-size:.83rem; font-weight:500; color:var(--text-soft); margin-bottom:8px;
   }
   .ctrl label b{
     font-family:'SF Mono','JetBrains Mono',ui-monospace,monospace;
     font-size:.78rem; font-weight:700; color:var(--text);
-    background:rgba(255,255,255,.07); border:1px solid var(--border-strong);
-    padding:2px 8px; border-radius:6px; font-variant-numeric:tabular-nums;
-    white-space:nowrap;
+    background:var(--val-bg); padding:2px 8px; border-radius:6px;
+    font-variant-numeric:tabular-nums; white-space:nowrap;
   }
   input[type=range]{
     width:100%; appearance:none; -webkit-appearance:none;
-    height:6px; border-radius:999px; outline:none; cursor:pointer;
-    background:linear-gradient(90deg, var(--cyan) 0%, var(--indigo) var(--pct, 50%), rgba(255,255,255,.14) var(--pct, 50%));
+    height:5px; border-radius:999px; outline:none; cursor:pointer;
+    background:linear-gradient(90deg, var(--accent) 0%, var(--indigo) var(--pct, 50%), var(--slider-track) var(--pct, 50%));
   }
   input[type=range]::-webkit-slider-thumb{
     -webkit-appearance:none; appearance:none;
-    width:17px; height:17px; border-radius:50%;
-    background:#fff; border:2.5px solid var(--cyan);
-    box-shadow:0 2px 8px rgba(0,0,0,.5);
+    width:16px; height:16px; border-radius:50%;
+    background:#fff; border:2.5px solid var(--accent);
+    box-shadow:0 2px 6px rgba(15,23,42,.25);
     transition:transform .12s ease;
   }
-  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12);}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.14);}
 
-  /* Distinct Warm Amber Official Formula Card */
-  .formula-card{
-    background:linear-gradient(145deg, rgba(251,191,36,.10), rgba(245,158,11,.03));
-    border:1px solid rgba(251,191,36,.30);
-    border-radius:var(--radius-md);
-    padding:16px 18px;
-    display:flex; flex-direction:column; justify-content:center; align-items:center;
-    text-align:center; gap:6px;
+  /* Editorial Equation Block */
+  .formula-block{
+    margin-top:auto;
+    background:var(--formula-bg);
+    border:1px solid var(--formula-border);
+    border-left:3.5px solid var(--amber);
+    border-radius:11px;
+    padding:12px 14px;
   }
   .formula-tag{
-    font-size:.67rem; font-weight:700; text-transform:uppercase;
-    letter-spacing:.09em; color:rgba(251,191,36,.85);
+    font-size:.66rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.08em; color:var(--amber); margin-bottom:4px;
   }
   .formula{
     font-family:'Cambria Math','STIX Two Math',Georgia,serif;
-    font-size:1.12rem; color:var(--text); line-height:1.45;
+    font-size:1.05rem; color:var(--formula-text); line-height:1.5;
   }
-  .formula i{color:var(--amber); font-style:normal; font-weight:700;}
+  .formula i{color:var(--formula-val); font-style:normal; font-weight:700;}
 
-  /* Collapsible Key Point Drawer (Collapsed by default to keep UI ultra-clean) */
+  /* Collapsible Key Point inside Inspector */
   details.keypoint{
-    background:rgba(18,22,33,.55);
-    border:1px solid var(--border);
-    border-radius:var(--radius-md);
-    overflow:hidden;
+    border-top:1px solid var(--border);
+    padding-top:10px;
   }
   details.keypoint summary{
     list-style:none; cursor:pointer;
-    padding:10px 15px; display:flex; align-items:center; justify-content:space-between;
-    font-size:.8rem; font-weight:600; color:var(--text-soft);
-    transition:.15s ease;
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:.79rem; font-weight:600; color:var(--muted); transition:.15s ease;
   }
   details.keypoint summary::-webkit-details-marker{display:none;}
-  details.keypoint summary:hover{color:var(--text); background:rgba(255,255,255,.03);}
-  details.keypoint summary .kp-left{display:flex; align-items:center; gap:8px;}
-  details.keypoint summary .dot{
-    width:7px; height:7px; border-radius:50%; background:var(--emerald);
-  }
-  details.keypoint summary svg{
-    width:15px; height:15px; color:var(--muted); transition:transform .2s ease;
-  }
+  details.keypoint summary:hover{color:var(--text);}
+  details.keypoint summary .kp-left{display:flex; align-items:center; gap:7px;}
+  details.keypoint summary .dot{width:6px; height:6px; border-radius:50%; background:var(--emerald);}
+  details.keypoint summary svg{width:14px; height:14px; transition:transform .2s ease;}
   details.keypoint[open] summary svg{transform:rotate(180deg);}
   .kp-body{
-    padding:0 15px 13px; font-size:.82rem; color:var(--text-soft); line-height:1.65;
-    border-top:1px solid var(--border); padding-top:10px;
+    margin-top:8px; font-size:.8rem; color:var(--text-soft); line-height:1.62;
   }
   .kp-body b{color:var(--emerald);}
 
-  /* Compact EM Spectrum Ribbon (7.4) */
-  .em-wrap{
-    background:var(--surface); border:1px solid var(--border);
-    border-radius:var(--radius-md); padding:10px 12px;
+  /* Compact EM Spectrum Ribbon above Studio Grid on Module 3 */
+  .em-ribbon{
+    background:var(--panel); border:1px solid var(--border);
+    border-radius:14px; padding:10px 14px;
+    box-shadow:var(--shadow-panel);
+    display:flex; flex-direction:column; gap:8px;
   }
-  .em-bar{
-    display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px;
-  }
+  .em-bar{display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px;}
   .em-band{
-    padding:7px 5px; border-radius:8px;
-    border:1px solid var(--border); background:#0a0d16;
+    padding:6px 5px; border-radius:8px;
+    border:1px solid var(--border); background:var(--panel-subtle);
     text-align:center; cursor:pointer; transition:.15s ease;
   }
   .em-band:hover{border-color:var(--border-strong);}
   .em-band.active{
-    border-color:rgba(255,255,255,.55); background:var(--surface-elev);
+    border-color:var(--accent); background:var(--accent-soft);
   }
   .em-band .name{font-size:.75rem; font-weight:700; color:var(--text);}
   .em-band .wl{
     font-family:'SF Mono',ui-monospace,monospace;
-    font-size:.65rem; color:var(--muted); margin-top:2px;
+    font-size:.64rem; color:var(--muted); margin-top:2px;
   }
   .em-info{
-    margin-top:8px; padding-top:8px; border-top:1px solid var(--border);
-    font-size:.78rem; color:var(--text-soft);
+    font-size:.77rem; color:var(--text-soft);
     display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
   }
-  .em-info b{color:var(--amber);}
+  .em-info b{color:var(--accent);}
 
-  @media(max-width:900px){
-    .bottom-deck{grid-template-columns:1fr;}
-    .telemetry{grid-template-columns:repeat(2, minmax(0, 1fr));}
-    .telemetry.cols-3{grid-template-columns:repeat(3, minmax(0, 1fr));}
+  @media(max-width:1020px){
+    .studio-grid{grid-template-columns:1fr;}
+    .inspector{gap:14px;}
   }
   @media(max-width:680px){
     .topbar-inner{padding:10px 14px 0;}
     .wrap{padding:14px 14px 26px;}
-    .controls{grid-template-columns:1fr;}
-    .telemetry.cols-3{grid-template-columns:1fr;}
+    .hud-strip{grid-template-columns:repeat(2, minmax(0, 1fr));}
+    .hud-strip.cols-3{grid-template-columns:1fr;}
+    .hud-item + .hud-item{border-left:none; border-top:1px solid rgba(255,255,255,.07);}
     .em-bar{grid-template-columns:repeat(4, minmax(0, 1fr));}
-    .ro b{font-size:1.05rem;}
   }
 </style>
 </head>
@@ -362,19 +425,24 @@
     <div class="topbar-main">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0 2.5-3 4-3"/>
           </svg>
         </div>
-        <h1 class="brand-title" data-i18n="appTitle">CIE AS Physics Waves Lab</h1>
+        <h1 class="brand-title" data-i18n="appTitle">CIE AS Physics Waves Studio</h1>
         <span class="syllabus-pill">9702</span>
       </div>
-      <div class="lang-switch" role="group" aria-label="Language switcher">
-        <button class="lang-btn active" id="langEn" data-lang="en">EN</button>
-        <button class="lang-btn" id="langZh" data-lang="zh">中文</button>
+      <div class="header-controls">
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle Light/Dark theme" title="Toggle Light/Dark theme"></button>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button class="lang-btn active" id="langEn" data-lang="en">EN</button>
+          <button class="lang-btn" id="langZh" data-lang="zh">中文</button>
+        </div>
       </div>
     </div>
-    <nav class="tabs" aria-label="Syllabus modules">
+    <nav class="tabs" id="tabBar" aria-label="Syllabus modules">
+      <div class="tab-pill" id="tabPill" aria-hidden="true"></div>
+      <div class="tab-ink" id="tabInk" aria-hidden="true"></div>
       <div class="tab active" data-m="m1"><span class="code">7.1–7.2</span><span data-i18n="tab1">Progressive &amp; CRO</span></div>
       <div class="tab" data-m="m2"><span class="code">7.3</span><span data-i18n="tab2">Doppler</span></div>
       <div class="tab" data-m="m3"><span class="code">7.4–7.5</span><span data-i18n="tab3">EM &amp; Polarisation</span></div>
@@ -387,39 +455,37 @@
 </header>
 
 <main class="wrap">
+<div class="stage-viewport" id="stageViewport">
 
 <!-- ============ 1. 7.1-7.2 PROGRESSIVE WAVES & CRO ============ -->
 <section class="module active" id="m1">
-  <div class="stage-shell">
-    <div class="stage-bar">
-      <div class="stage-title-group">
-        <span class="topic-tag">7.1–7.2</span>
-        <div class="mod-title" data-i18n="m1Title">Progressive Waves &amp; CRO</div>
-      </div>
-      <div class="stage-actions">
-        <div class="seg" id="m1Modes">
-          <button class="active" data-mode="transverse" data-i18n="m1BtnT">Transverse</button>
-          <button data-mode="longitudinal" data-i18n="m1BtnL">Longitudinal</button>
-          <button data-mode="cro" data-i18n="m1BtnC">CRO</button>
+  <div class="studio-grid">
+    <div class="optical-chamber">
+      <div class="chamber-bar">
+        <div class="chamber-title">
+          <span class="topic-tag">7.1–7.2</span>
+          <div class="mod-title" data-i18n="m1Title">Progressive Waves &amp; CRO</div>
         </div>
         <div class="play-group">
           <button class="act primary" id="b1p"></button>
           <button class="act" id="b1r"></button>
         </div>
       </div>
+      <div class="canvas-wrap"><canvas id="c1" class="draggable" height="450"></canvas></div>
+      <div class="hud-strip">
+        <div class="hud-item hi-cyan"><div class="hud-label"><span class="hud-dot d-cyan"></span><span id="l1r1">Wave speed v</span></div><b id="r1v">8.0 cm/s</b></div>
+        <div class="hud-item hi-emerald"><div class="hud-label"><span class="hud-dot d-emerald"></span><span id="l1r2">Period T</span></div><b id="r1t">1.00 s</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-amber"></span><span id="l1r3">Intensity I/I₀</span></div><b id="r1i">1.00×</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-indigo"></span><span id="l1r4">Phase diff Δφ</span></div><b id="r1ph">180° (1.00π)</b></div>
+      </div>
     </div>
-    <canvas id="c1" class="draggable" height="350"></canvas>
-  </div>
 
-  <div class="telemetry">
-    <div class="ro c-cyan"><span id="l1r1">Wave speed v</span><b id="r1v">8.0 cm/s</b></div>
-    <div class="ro c-emerald"><span id="l1r2">Period T</span><b id="r1t">1.00 s</b></div>
-    <div class="ro c-amber"><span id="l1r3">Intensity I/I₀</span><b id="r1i">1.00×</b></div>
-    <div class="ro c-indigo"><span id="l1r4">Phase diff Δφ</span><b id="r1ph">180° (1.00π)</b></div>
-  </div>
-
-  <div class="bottom-deck">
-    <div class="ctrl-card">
+    <aside class="inspector">
+      <div class="seg" id="m1Modes">
+        <button class="active" data-mode="transverse" data-i18n="m1BtnT">Transverse</button>
+        <button data-mode="longitudinal" data-i18n="m1BtnL">Longitudinal</button>
+        <button data-mode="cro" data-i18n="m1BtnC">CRO</button>
+      </div>
       <div class="controls">
         <div class="ctrl m1-wave"><label><span data-i18n="m1LblA">Amplitude A</span><b id="v1a">2.0 cm</b></label>
           <input type="range" id="s1a" min="0.5" max="4" step="0.1" value="2"></div>
@@ -436,51 +502,47 @@
         <div class="ctrl m1-cro hidden"><label><span data-i18n="m1LblYg">Y-gain</span><b id="v1yg">2.0 V/div</b></label>
           <input type="range" id="s1yg" min="0.5" max="5" step="0.5" value="2"></div>
       </div>
-    </div>
-    <div class="formula-card">
-      <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
-      <div class="formula" id="f1box">v = fλ = <i>8.0</i> cm/s</div>
-    </div>
+      <div class="formula-block">
+        <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
+        <div class="formula" id="f1box">v = fλ = <i>8.0</i> cm/s</div>
+      </div>
+      <details class="keypoint">
+        <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="kp-body" id="n1" data-i18n="m1Note"></div>
+      </details>
+    </aside>
   </div>
-
-  <details class="keypoint">
-    <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="kp-body" id="n1" data-i18n="m1Note"></div>
-  </details>
 </section>
 
 <!-- ============ 2. 7.3 DOPPLER EFFECT (SOUND) ============ -->
 <section class="module" id="m2">
-  <div class="stage-shell">
-    <div class="stage-bar">
-      <div class="stage-title-group">
-        <span class="topic-tag">7.3</span>
-        <div class="mod-title" data-i18n="m2Title">Doppler Effect (Sound)</div>
-      </div>
-      <div class="stage-actions">
-        <div class="seg" id="m2Modes">
-          <button class="active" data-mode="passby" data-i18n="m2BtnP">Pass-by</button>
-          <button data-mode="towards" data-i18n="m2BtnT">Towards</button>
-          <button data-mode="away" data-i18n="m2BtnA">Away</button>
+  <div class="studio-grid">
+    <div class="optical-chamber">
+      <div class="chamber-bar">
+        <div class="chamber-title">
+          <span class="topic-tag">7.3</span>
+          <div class="mod-title" data-i18n="m2Title">Doppler Effect (Sound)</div>
         </div>
         <div class="play-group">
           <button class="act primary" id="b2p"></button>
           <button class="act" id="b2r"></button>
         </div>
       </div>
+      <div class="canvas-wrap"><canvas id="c2" height="450"></canvas></div>
+      <div class="hud-strip">
+        <div class="hud-item hi-cyan"><div class="hud-label"><span class="hud-dot d-cyan"></span><span data-i18n="m2RoFa">Approaching fₒ</span></div><b id="r2fa">607.1 Hz</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-amber"></span><span data-i18n="m2RoFr">Receding fₒ</span></div><b id="r2fr">425.0 Hz</b></div>
+        <div class="hud-item hi-emerald"><div class="hud-label"><span class="hud-dot d-emerald"></span><span data-i18n="m2RoLf">Front λ / λ₀</span></div><b id="r2lf">0.82</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-indigo"></span><span data-i18n="m2RoLb">Back λ / λ₀</span></div><b id="r2lb">1.18</b></div>
+      </div>
     </div>
-    <canvas id="c2" height="350"></canvas>
-  </div>
 
-  <div class="telemetry">
-    <div class="ro c-cyan"><span data-i18n="m2RoFa">Approaching fₒ</span><b id="r2fa">607.1 Hz</b></div>
-    <div class="ro c-amber"><span data-i18n="m2RoFr">Receding fₒ</span><b id="r2fr">425.0 Hz</b></div>
-    <div class="ro c-emerald"><span data-i18n="m2RoLf">Front λ / λ₀</span><b id="r2lf">0.82</b></div>
-    <div class="ro c-indigo"><span data-i18n="m2RoLb">Back λ / λ₀</span><b id="r2lb">1.18</b></div>
-  </div>
-
-  <div class="bottom-deck">
-    <div class="ctrl-card">
+    <aside class="inspector">
+      <div class="seg" id="m2Modes">
+        <button class="active" data-mode="passby" data-i18n="m2BtnP">Pass-by</button>
+        <button data-mode="towards" data-i18n="m2BtnT">Towards</button>
+        <button data-mode="away" data-i18n="m2BtnA">Away</button>
+      </div>
       <div class="controls">
         <div class="ctrl"><label><span data-i18n="m2LblFs">Source fₛ</span><b id="v2fs">500 Hz</b></label>
           <input type="range" id="s2fs" min="200" max="1000" step="20" value="500"></div>
@@ -489,194 +551,179 @@
         <div class="ctrl"><label><span data-i18n="m2LblV">Sound speed v</span><b id="v2v">340 m/s</b></label>
           <input type="range" id="s2v" min="300" max="360" step="5" value="340"></div>
       </div>
-    </div>
-    <div class="formula-card">
-      <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
-      <div class="formula" id="f2box">fₒ = fₛ · v / (v ∓ vₛ)</div>
-    </div>
+      <div class="formula-block">
+        <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
+        <div class="formula" id="f2box">fₒ = fₛ · v / (v ∓ vₛ)</div>
+      </div>
+      <details class="keypoint">
+        <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="kp-body" data-i18n="m2Note"></div>
+      </details>
+    </aside>
   </div>
-
-  <details class="keypoint">
-    <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="kp-body" data-i18n="m2Note"></div>
-  </details>
 </section>
 
-<!-- ============ 3. 7.4-7.5 EM SPECTRUM & POLARISATION ============ -->
+<!-- ============ 3. 7.4-7.5 EM SPECTRUM & 3D POLARISATION ============ -->
 <section class="module" id="m3">
-  <div class="em-wrap">
+  <div class="em-ribbon">
     <div class="em-bar" id="emBar"></div>
     <div class="em-info" id="emInfo"></div>
   </div>
-
-  <div class="stage-shell">
-    <div class="stage-bar">
-      <div class="stage-title-group">
-        <span class="topic-tag">7.4–7.5</span>
-        <div class="mod-title" data-i18n="m3Title">EM Spectrum &amp; Polarisation</div>
-      </div>
-      <div class="stage-actions">
-        <div class="seg" id="m3Modes">
-          <button class="active" data-mode="two" data-i18n="m3Btn2">2 Filters</button>
-          <button data-mode="three" data-i18n="m3Btn3">3 Filters (0°→θ→90°)</button>
+  <div class="studio-grid">
+    <div class="optical-chamber">
+      <div class="chamber-bar">
+        <div class="chamber-title">
+          <span class="topic-tag">7.4–7.5</span>
+          <div class="mod-title" data-i18n="m3Title">3D Polarisation &amp; Malus's Law</div>
         </div>
         <div class="play-group">
           <button class="act primary" id="b3p"></button>
           <button class="act" id="b3r"></button>
         </div>
       </div>
+      <div class="canvas-wrap"><canvas id="c3" class="draggable" height="430"></canvas></div>
+      <div class="hud-strip">
+        <div class="hud-item hi-cyan"><div class="hud-label"><span class="hud-dot d-cyan"></span><span data-i18n="m3RoI">Intensity I / I₀</span></div><b id="r3i">1.000</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-indigo"></span><span data-i18n="m3RoA">Amplitude A / A₀</span></div><b id="r3amp">1.000</b></div>
+        <div class="hud-item hi-emerald"><div class="hud-label"><span class="hud-dot d-emerald"></span><span data-i18n="m3RoT">Transmitted</span></div><b id="r3t">100%</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-amber"></span><span data-i18n="m3RoW">Wave type</span></div><b id="r3w">Transverse</b></div>
+      </div>
     </div>
-    <canvas id="c3" class="draggable" height="315"></canvas>
-  </div>
 
-  <div class="telemetry">
-    <div class="ro c-cyan"><span data-i18n="m3RoI">Intensity I / I₀</span><b id="r3i">1.000</b></div>
-    <div class="ro c-indigo"><span data-i18n="m3RoA">Amplitude A / A₀</span><b id="r3amp">1.000</b></div>
-    <div class="ro c-emerald"><span data-i18n="m3RoT">Transmitted</span><b id="r3t">100%</b></div>
-    <div class="ro c-amber"><span data-i18n="m3RoW">Wave type</span><b id="r3w">Transverse</b></div>
-  </div>
-
-  <div class="bottom-deck">
-    <div class="ctrl-card">
-      <div class="controls single-col">
+    <aside class="inspector">
+      <div class="seg" id="m3Modes">
+        <button class="active" data-mode="two" data-i18n="m3Btn2">2 Filters</button>
+        <button data-mode="three" data-i18n="m3Btn3">3 Filters (0°→θ→90°)</button>
+      </div>
+      <div class="controls">
         <div class="ctrl"><label><span id="l3aText">Analyser angle θ</span><b id="v3a">0°</b></label>
           <input type="range" id="s3a" min="0" max="180" step="1" value="0"></div>
       </div>
-    </div>
-    <div class="formula-card">
-      <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
-      <div class="formula" id="f3box">I / I₀ = cos²<i>0</i>° = <i>1.000</i></div>
-    </div>
+      <div class="formula-block">
+        <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
+        <div class="formula" id="f3box">I = I₀ cos²θ</div>
+      </div>
+      <details class="keypoint">
+        <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="kp-body" data-i18n="m3Note"></div>
+      </details>
+    </aside>
   </div>
-
-  <details class="keypoint">
-    <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="kp-body" data-i18n="m3Note"></div>
-  </details>
 </section>
 
 <!-- ============ 4. 8.1 STATIONARY WAVES ============ -->
 <section class="module" id="m4">
-  <div class="stage-shell">
-    <div class="stage-bar">
-      <div class="stage-title-group">
-        <span class="topic-tag">8.1</span>
-        <div class="mod-title" data-i18n="m4Title">Stationary Waves</div>
-      </div>
-      <div class="stage-actions">
-        <div class="seg" id="m4Modes">
-          <button class="active" data-mode="string" data-i18n="m4BtnS">String</button>
-          <button data-mode="closed" data-i18n="m4BtnC">Closed Pipe</button>
-          <button data-mode="open" data-i18n="m4BtnO">Open Pipe</button>
-          <button data-mode="microwave" data-i18n="m4BtnM">Microwaves</button>
-          <label class="chk"><input type="checkbox" id="chk4sup" checked><span data-i18n="m4Chk">2 waves</span></label>
+  <div class="studio-grid">
+    <div class="optical-chamber">
+      <div class="chamber-bar">
+        <div class="chamber-title">
+          <span class="topic-tag">8.1</span>
+          <div class="mod-title" data-i18n="m4Title">Stationary Waves</div>
         </div>
         <div class="play-group">
           <button class="act primary" id="b4p"></button>
           <button class="act" id="b4r"></button>
         </div>
       </div>
+      <div class="canvas-wrap"><canvas id="c4" height="450"></canvas></div>
+      <div class="hud-strip">
+        <div class="hud-item hi-cyan"><div class="hud-label"><span class="hud-dot d-cyan"></span><span data-i18n="m4RoL">Wavelength λ</span></div><b id="r4l">120.0 cm</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-amber"></span><span data-i18n="m4RoNs">Node spacing (λ/2)</span></div><b id="r4ns">60.0 cm</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-indigo"></span><span data-i18n="m4RoNd">Nodes (N)</span></div><b id="r4nd">2</b></div>
+        <div class="hud-item hi-emerald"><div class="hud-label"><span class="hud-dot d-emerald"></span><span data-i18n="m4RoAn">Antinodes (A)</span></div><b id="r4an">1</b></div>
+      </div>
     </div>
-    <canvas id="c4" height="345"></canvas>
-  </div>
 
-  <div class="telemetry">
-    <div class="ro c-cyan"><span data-i18n="m4RoL">Wavelength λ</span><b id="r4l">120.0 cm</b></div>
-    <div class="ro c-amber"><span data-i18n="m4RoNs">Node spacing (λ/2)</span><b id="r4ns">60.0 cm</b></div>
-    <div class="ro c-indigo"><span data-i18n="m4RoNd">Nodes (N)</span><b id="r4nd">2</b></div>
-    <div class="ro c-emerald"><span data-i18n="m4RoAn">Antinodes (A)</span><b id="r4an">1</b></div>
-  </div>
-
-  <div class="bottom-deck">
-    <div class="ctrl-card">
+    <aside class="inspector">
+      <div class="seg" id="m4Modes">
+        <button class="active" data-mode="string" data-i18n="m4BtnS">String</button>
+        <button data-mode="closed" data-i18n="m4BtnC">Closed Pipe</button>
+        <button data-mode="open" data-i18n="m4BtnO">Open Pipe</button>
+        <button data-mode="microwave" data-i18n="m4BtnM">Microwaves</button>
+      </div>
+      <label class="chk-row"><input type="checkbox" id="chk4sup" checked><span data-i18n="m4Chk">Show 2 travelling waves</span></label>
       <div class="controls">
         <div class="ctrl"><label><span data-i18n="m4LblN">Harmonic n</span><b id="v4n">1</b></label>
           <input type="range" id="s4n" min="1" max="5" step="1" value="1"></div>
         <div class="ctrl"><label><span data-i18n="m4LblL">Length L</span><b id="v4l">60 cm</b></label>
           <input type="range" id="s4l" min="20" max="120" step="5" value="60"></div>
       </div>
-    </div>
-    <div class="formula-card">
-      <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
-      <div class="formula" id="f4box">L = n(λ/2) ⇒ λ = 2L/n = <i>120.0</i> cm</div>
-    </div>
+      <div class="formula-block">
+        <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
+        <div class="formula" id="f4box">L = n(λ/2)</div>
+      </div>
+      <details class="keypoint">
+        <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="kp-body" data-i18n="m4Note"></div>
+      </details>
+    </aside>
   </div>
-
-  <details class="keypoint">
-    <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="kp-body" data-i18n="m4Note"></div>
-  </details>
 </section>
 
 <!-- ============ 5. 8.2 DIFFRACTION (RIPPLE TANK) ============ -->
 <section class="module" id="m5">
-  <div class="stage-shell">
-    <div class="stage-bar">
-      <div class="stage-title-group">
-        <span class="topic-tag">8.2</span>
-        <div class="mod-title" data-i18n="m5Title">Diffraction (Ripple Tank)</div>
-      </div>
-      <div class="stage-actions">
+  <div class="studio-grid">
+    <div class="optical-chamber">
+      <div class="chamber-bar">
+        <div class="chamber-title">
+          <span class="topic-tag">8.2</span>
+          <div class="mod-title" data-i18n="m5Title">Diffraction (Ripple Tank)</div>
+        </div>
         <div class="play-group">
           <button class="act primary" id="b5p"></button>
           <button class="act" id="b5r"></button>
         </div>
       </div>
+      <div class="canvas-wrap"><canvas id="c5" height="450"></canvas></div>
+      <div class="hud-strip cols-3">
+        <div class="hud-item hi-cyan"><div class="hud-label"><span class="hud-dot d-cyan"></span><span data-i18n="m5RoR">Ratio w / λ</span></div><b id="r5r">1.00</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-amber"></span><span data-i18n="m5RoD">Diffraction</span></div><b id="r5d">Maximum</b></div>
+        <div class="hud-item hi-emerald"><div class="hud-label"><span class="hud-dot d-emerald"></span><span data-i18n="m5RoV">Speed &amp; λ</span></div><b id="r5v">Unchanged</b></div>
+      </div>
     </div>
-    <canvas id="c5" height="345"></canvas>
-  </div>
 
-  <div class="telemetry cols-3">
-    <div class="ro c-cyan"><span data-i18n="m5RoR">Ratio w / λ</span><b id="r5r">1.00</b></div>
-    <div class="ro c-amber"><span data-i18n="m5RoD">Diffraction</span><b id="r5d">Maximum</b></div>
-    <div class="ro c-emerald"><span data-i18n="m5RoV">Speed &amp; λ</span><b id="r5v">Unchanged</b></div>
-  </div>
-
-  <div class="bottom-deck">
-    <div class="ctrl-card">
+    <aside class="inspector">
       <div class="controls">
         <div class="ctrl"><label><span data-i18n="m5LblW">Gap width w</span><b id="v5w">3.0 cm</b></label>
           <input type="range" id="s5w" min="1" max="12" step="0.5" value="3"></div>
         <div class="ctrl"><label><span data-i18n="m5LblL">Wavelength λ</span><b id="v5l">3.0 cm</b></label>
           <input type="range" id="s5l" min="1" max="6" step="0.2" value="3"></div>
       </div>
-    </div>
-    <div class="formula-card">
-      <div class="formula-tag" data-i18n="formulaTag">Condition</div>
-      <div class="formula" id="f5box">w / λ = <i>1.00</i></div>
-    </div>
+      <div class="formula-block">
+        <div class="formula-tag" data-i18n="formulaTag">Condition</div>
+        <div class="formula" id="f5box">w / λ = <i>1.00</i></div>
+      </div>
+      <details class="keypoint">
+        <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="kp-body" data-i18n="m5Note"></div>
+      </details>
+    </aside>
   </div>
-
-  <details class="keypoint">
-    <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="kp-body" data-i18n="m5Note"></div>
-  </details>
 </section>
 
 <!-- ============ 6. 8.3 TWO-SOURCE INTERFERENCE (DOUBLE-SLIT) ============ -->
 <section class="module" id="m6">
-  <div class="stage-shell">
-    <div class="stage-bar">
-      <div class="stage-title-group">
-        <span class="topic-tag">8.3</span>
-        <div class="mod-title" data-i18n="m6Title">Young's Double-Slit Interference</div>
+  <div class="studio-grid">
+    <div class="optical-chamber">
+      <div class="chamber-bar">
+        <div class="chamber-title">
+          <span class="topic-tag">8.3</span>
+          <div class="mod-title" data-i18n="m6Title">Young's Double-Slit Interference</div>
+        </div>
+        <div class="play-group">
+          <button class="act" id="b6r"></button>
+        </div>
       </div>
-      <div class="stage-actions">
-        <button class="act" id="b6r"></button>
+      <div class="canvas-wrap"><canvas id="c6" class="crosshair" height="450"></canvas></div>
+      <div class="hud-strip">
+        <div class="hud-item hi-cyan"><div class="hud-label"><span class="hud-dot d-cyan"></span><span data-i18n="m6RoX">Fringe width x</span></div><b id="r6x">1.10 mm</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-indigo"></span><span data-i18n="m6RoS">5-fringe span (4x)</span></div><b id="r6s">4.40 mm</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-amber"></span><span data-i18n="m6RoDr">Path diff Δr</span></div><b id="r6dr">0.00 λ</b></div>
+        <div class="hud-item hi-emerald"><div class="hud-label"><span class="hud-dot d-emerald"></span><span data-i18n="m6RoSt">Interference</span></div><b id="r6st">Constructive</b></div>
       </div>
     </div>
-    <canvas id="c6" class="crosshair" height="355"></canvas>
-  </div>
 
-  <div class="telemetry">
-    <div class="ro c-cyan"><span data-i18n="m6RoX">Fringe width x</span><b id="r6x">1.10 mm</b></div>
-    <div class="ro c-indigo"><span data-i18n="m6RoS">5-fringe span (4x)</span><b id="r6s">4.40 mm</b></div>
-    <div class="ro c-amber"><span data-i18n="m6RoDr">Path diff Δr</span><b id="r6dr">0.00 λ</b></div>
-    <div class="ro c-emerald"><span data-i18n="m6RoSt">Interference</span><b id="r6st">Constructive</b></div>
-  </div>
-
-  <div class="bottom-deck">
-    <div class="ctrl-card">
+    <aside class="inspector">
       <div class="controls">
         <div class="ctrl"><label><span data-i18n="m6LblL">Wavelength λ</span><b id="v6l">550 nm</b></label>
           <input type="range" id="s6l" min="400" max="700" step="10" value="550"></div>
@@ -685,95 +732,91 @@
         <div class="ctrl"><label><span data-i18n="m6LblD">Screen distance D</span><b id="v6D">2.0 m</b></label>
           <input type="range" id="s6D" min="0.5" max="5" step="0.1" value="2"></div>
       </div>
-    </div>
-    <div class="formula-card">
-      <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
-      <div class="formula" id="f6box">λ = ax / D ⇒ x = <i>1.10</i> mm</div>
-    </div>
+      <div class="formula-block">
+        <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
+        <div class="formula" id="f6box">λ = ax / D</div>
+      </div>
+      <details class="keypoint">
+        <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="kp-body" data-i18n="m6Note"></div>
+      </details>
+    </aside>
   </div>
-
-  <details class="keypoint">
-    <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="kp-body" data-i18n="m6Note"></div>
-  </details>
 </section>
 
 <!-- ============ 7. 8.4 DIFFRACTION GRATING ============ -->
 <section class="module" id="m7">
-  <div class="stage-shell">
-    <div class="stage-bar">
-      <div class="stage-title-group">
-        <span class="topic-tag">8.4</span>
-        <div class="mod-title" data-i18n="m7Title">The Diffraction Grating</div>
-      </div>
-      <div class="stage-actions">
-        <div class="seg" id="m7Modes">
-          <button class="active" data-mode="mono" data-i18n="m7BtnM">Monochromatic</button>
-          <button data-mode="white" data-i18n="m7BtnW">White Light</button>
+  <div class="studio-grid">
+    <div class="optical-chamber">
+      <div class="chamber-bar">
+        <div class="chamber-title">
+          <span class="topic-tag">8.4</span>
+          <div class="mod-title" data-i18n="m7Title">The Diffraction Grating</div>
         </div>
       </div>
+      <div class="canvas-wrap"><canvas id="c7" height="450"></canvas></div>
+      <div class="hud-strip">
+        <div class="hud-item hi-cyan"><div class="hud-label"><span class="hud-dot d-cyan"></span><span data-i18n="m7RoD">Slit spacing d</span></div><b id="r7d">2.00 μm</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-amber"></span><span data-i18n="m7RoT1">1st order θ₁</span></div><b id="r7t1">16.0°</b></div>
+        <div class="hud-item hi-emerald"><div class="hud-label"><span class="hud-dot d-emerald"></span><span data-i18n="m7RoNm">Max order n_max</span></div><b id="r7nm">3</b></div>
+        <div class="hud-item"><div class="hud-label"><span class="hud-dot d-indigo"></span><span data-i18n="m7RoTot">Total maxima</span></div><b id="r7tot">7</b></div>
+      </div>
     </div>
-    <canvas id="c7" height="355"></canvas>
-  </div>
 
-  <div class="telemetry">
-    <div class="ro c-cyan"><span data-i18n="m7RoD">Slit spacing d</span><b id="r7d">2.00 μm</b></div>
-    <div class="ro c-amber"><span data-i18n="m7RoT1">1st order θ₁</span><b id="r7t1">16.0°</b></div>
-    <div class="ro c-emerald"><span data-i18n="m7RoNm">Max order n_max</span><b id="r7nm">3</b></div>
-    <div class="ro c-indigo"><span data-i18n="m7RoTot">Total maxima</span><b id="r7tot">7</b></div>
-  </div>
-
-  <div class="bottom-deck">
-    <div class="ctrl-card">
+    <aside class="inspector">
+      <div class="seg" id="m7Modes">
+        <button class="active" data-mode="mono" data-i18n="m7BtnM">Monochromatic</button>
+        <button data-mode="white" data-i18n="m7BtnW">White Light</button>
+      </div>
       <div class="controls">
         <div class="ctrl"><label><span data-i18n="m7LblN">Grating lines N</span><b id="v7N">500 /mm</b></label>
           <input type="range" id="s7N" min="100" max="1000" step="50" value="500"></div>
         <div class="ctrl" id="c7wlCtrl"><label><span data-i18n="m7LblL">Wavelength λ</span><b id="v7l">550 nm</b></label>
           <input type="range" id="s7l" min="400" max="700" step="10" value="550"></div>
       </div>
-    </div>
-    <div class="formula-card">
-      <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
-      <div class="formula" id="f7box">d sin θ = nλ</div>
-    </div>
+      <div class="formula-block">
+        <div class="formula-tag" data-i18n="formulaTag">Official Equation</div>
+        <div class="formula" id="f7box">d sin θ = nλ</div>
+      </div>
+      <details class="keypoint">
+        <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="kp-body" data-i18n="m7Note"></div>
+      </details>
+    </aside>
   </div>
-
-  <details class="keypoint">
-    <summary><span class="kp-left"><span class="dot"></span><span data-i18n="kpTitle">9702 Exam Key Point</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="kp-body" data-i18n="m7Note"></div>
-  </details>
 </section>
 
+</div>
 </main>
 
 <script>
-/* ---------- SVG icons for clean buttons ---------- */
+/* ---------- SVG icons ---------- */
 const ICO={
   pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>',
-  reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>'
+  reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
 };
 
 /* ---------- i18n dictionary (EN / 中文) ---------- */
 const I18N={
   en:{
-    docTitle:'CIE AS Physics (9702) Waves Lab',
-    appTitle:'CIE AS Physics Waves Lab',
+    docTitle:'CIE AS Physics (9702) Waves Studio',
+    appTitle:'CIE AS Physics Waves Studio',
     tab1:'Progressive & CRO', tab2:'Doppler', tab3:'EM & Polarisation',
     tab4:'Stationary', tab5:'Diffraction', tab6:'Double-Slit', tab7:'Grating',
     formulaTag:'Official Equation', kpTitle:'9702 Exam Key Point',
     pause:'Pause', play:'Play', reset:'Reset',
-    // m1
     m1Title:'Progressive Waves & CRO',
     m1BtnT:'Transverse', m1BtnL:'Longitudinal', m1BtnC:'CRO',
     m1LblA:'Amplitude A', m1LblL:'Wavelength λ', m1LblF:'Frequency f', m1LblDx:'Probe Δx',
     m1LblV0:'Peak V₀', m1LblTb:'Time-base', m1LblYg:'Y-gain',
     m1RoV:'Wave speed v', m1RoT:'Period T', m1RoI:'Intensity I/I₀', m1RoPh:'Phase diff Δφ',
     m1RoCroF:'Frequency f', m1RoCroT:'Period T', m1RoCroDiv:'Divs per T', m1RoCroPk:'Peak height',
-    m1Note:'<b>Progressive waves</b> transfer energy without net transfer of matter. Top shows displacement–distance (y–x); bottom shows displacement–time (y–t) of particle P. Intensity <b>I ∝ A²</b>. Drag the graph vertically to change A.',
+    m1Note:'<b>Progressive waves</b> transfer energy without net transfer of matter. Top: displacement–distance (y–x); bottom: displacement–time (y–t) of P. Intensity <b>I ∝ A²</b>. Drag the wave vertically to adjust A.',
     m1NoteCro:'<b>CRO tip:</b> Period <b>T = horizontal divs × time-base</b>, frequency <b>f = 1/T</b>, peak voltage <b>V₀ = vertical divs × y-gain</b>.',
     m1CvYX:'y–x', m1CvLong:'Compressions (C) & Rarefactions (R)', m1CvYT:'y–t (particle P)',
-    // m2
     m2Title:'Doppler Effect (Sound)',
     m2BtnP:'Pass-by', m2BtnT:'Towards', m2BtnA:'Away',
     m2LblFs:'Source fₛ', m2LblVs:'Source speed vₛ', m2LblV:'Sound speed v',
@@ -781,24 +824,22 @@ const I18N={
     m2Note:'CIE 9702 examines only a <b>moving sound source</b> and a <b>stationary observer</b>: fₒ = fₛ · v / (v ∓ vₛ). Wavefronts compress ahead (higher fₒ) and stretch behind (lower fₒ).',
     m2CvSrcR:'Source →', m2CvSrcL:'← Source', m2CvObs:'Observer', m2CvGraph:'fₒ vs Time',
     m2Fmt:(a,r)=>`fₒ = fₛ · v / (v ∓ vₛ)<br><i>${a} Hz</i> (towards) · <i>${r} Hz</i> (away)`,
-    // m3
-    m3Title:'EM Spectrum & Polarisation',
+    m3Title:"3D Polarisation & Malus's Law",
     m3Btn2:'2 Filters', m3Btn3:'3 Filters (0°→θ→90°)',
     m3LblA2:'Analyser angle θ', m3LblA3:'Middle filter θ',
     m3RoI:'Intensity I / I₀', m3RoA:'Amplitude A / A₀', m3RoT:'Transmitted',
     m3RoW:'Wave type', m3WaveType:'Transverse',
-    m3Note:'<b>Polarisation</b> proves EM waves are transverse (longitudinal waves cannot be polarised). <b>Malus’s law</b>: I = I₀cos²θ (and A = A₀cosθ) for plane-polarised waves through one or a series of filters.',
-    emPrefix:'Free-space λ', emAll:'All EM waves: transverse, c = <b>3.0 × 10⁸ m s⁻¹</b>',
-    // m4
+    m3Note:'<b>Polarisation</b> proves EM waves are transverse (longitudinal waves cannot be polarised). Watch the 3D E-field plane rotate through each glass filter: <b>I = I₀cos²θ</b>, <b>A = A₀cosθ</b>.',
+    emPrefix:'Free-space λ', emAll:'Transverse · c = <b>3.0 × 10⁸ m s⁻¹</b>',
+    m3CvP1:'Polariser 0°', m3CvA1:'Analyser', m3CvA2:'Analyser 90°',
     m4Title:'Stationary Waves',
     m4BtnS:'String', m4BtnC:'Closed Pipe', m4BtnO:'Open Pipe', m4BtnM:'Microwaves',
-    m4Chk:'2 waves',
+    m4Chk:'Show 2 travelling waves',
     m4LblN:'Harmonic n', m4LblL:'Length L',
     m4RoL:'Wavelength λ', m4RoNs:'Node spacing (λ/2)', m4RoNd:'Nodes (N)', m4RoAn:'Antinodes (A)',
     m4Note:'Formed by the <b>superposition</b> of two waves of equal f and A travelling in opposite directions. Adjacent node (or antinode) spacing = <b>λ/2</b>. End corrections are neglected in 9702.',
     m4CvModes:{string:'Stretched String',closed:'Closed Pipe (N → A)',open:'Open Pipe (A → A)',microwave:'Microwaves (Tx → Reflector)'},
     m4CvPlate:'Reflector',
-    // m5
     m5Title:'Diffraction (Ripple Tank)',
     m5LblW:'Gap width w', m5LblL:'Wavelength λ',
     m5RoR:'Ratio w / λ', m5RoD:'Diffraction', m5RoV:'Speed & λ', m5Unchanged:'Unchanged',
@@ -806,20 +847,18 @@ const I18N={
     m5CvLam:'unchanged',
     m5Fmt:r=>`w / λ = <i>${r}</i><br>(greatest spreading at w ≈ λ)`,
     m5Note:'Spreading is greatest when gap width <b>w ≈ λ</b> (or w &lt; λ). When <b>w ≫ λ</b>, waves pass mostly straight with sharp shadows. Speed, f, and λ do not change.',
-    // m6
     m6Title:"Young's Double-Slit Interference",
     m6LblL:'Wavelength λ', m6LblA:'Slit separation a', m6LblD:'Screen distance D',
     m6BtnR:'Reset Probe',
     m6RoX:'Fringe width x', m6RoS:'5-fringe span (4x)', m6RoDr:'Path diff Δr', m6RoSt:'Interference',
     m6StC:'Constructive', m6StD:'Destructive', m6StI:'Intermediate',
-    m6CvInt:'Intensity I', m6CvScr:'Screen',
+    m6CvInt:'Intensity I', m6CvScr:'Screen', m6CvLaser:'Laser',
     m6Note:'Sources must be <b>coherent</b> (constant phase difference). Constructive: Δr = <b>nλ</b>; destructive: Δr = <b>(n + ½)λ</b>. Hover or click the Screen to inspect P. Measure 5 fringes (= 4x) in Paper 3.',
-    // m7
     m7Title:'The Diffraction Grating',
     m7BtnM:'Monochromatic', m7BtnW:'White Light',
     m7LblN:'Grating lines N', m7LblL:'Wavelength λ',
     m7RoD:'Slit spacing d', m7RoT1:'1st order θ₁', m7RoNm:'Max order n_max', m7RoTot:'Total maxima',
-    m7None:'None', m7Cont:'Spectrum', m7CvWhite:'White Light', m7CvMono:'Monochromatic', m7CvGr:'Grating', m7CvZero:'n=0 (White)',
+    m7None:'None', m7Cont:'Spectrum', m7CvWhite:'White Light', m7CvMono:'Laser Beam', m7CvGr:'Grating', m7CvZero:'n=0 (White)',
     m7Note:'Convert N (lines mm⁻¹) to lines m⁻¹ first: <b>d = 1 / (N × 10³)</b>. Since sin θ ≤ 1, <b>n_max = ⌊d/λ⌋</b>. White light gives white n = 0 and spectra with violet deflected least, red most.',
     colors:{Violet:'Violet',Blue:'Blue',Cyan:'Cyan',Green:'Green',Yellow:'Yellow',Orange:'Orange',Red:'Red'}
   },
@@ -830,7 +869,6 @@ const I18N={
     tab4:'驻波实验', tab5:'单缝衍射', tab6:'杨氏双缝', tab7:'衍射光栅',
     formulaTag:'官方核心公式', kpTitle:'9702 考纲要点',
     pause:'暂停', play:'继续', reset:'重置',
-    // m1
     m1Title:'行波与 CRO 示波器',
     m1BtnT:'横波', m1BtnL:'纵波', m1BtnC:'CRO 示波器',
     m1LblA:'振幅 A', m1LblL:'波长 λ', m1LblF:'频率 f', m1LblDx:'探针间距 Δx',
@@ -840,32 +878,29 @@ const I18N={
     m1Note:'<b>行波</b>传递能量但不净迁移介质；上方为位移-距离图（y–x），下方为质点 P 的位移-时间图（y–t）；光强满足 <b>I ∝ A²</b>。纵向拖拽波形可直接调振幅 A。',
     m1NoteCro:'<b>CRO 读数要点：</b>周期 <b>T = 横向格数 × time-base</b>，频率 <b>f = 1/T</b>，峰值电压 <b>V₀ = 纵向格数 × y-gain</b>。',
     m1CvYX:'y–x 位移-距离', m1CvLong:'密部 (C) 与疏部 (R)', m1CvYT:'y–t (质点 P)',
-    // m2
     m2Title:'声波多普勒效应',
     m2BtnP:'经过观察者', m2BtnT:'逼近', m2BtnA:'远离',
     m2LblFs:'声源频率 fₛ', m2LblVs:'声源速度 vₛ', m2LblV:'声速 v',
     m2RoFa:'逼近频率 fₒ', m2RoFr:'远离频率 fₒ', m2RoLf:'前方 λ / λ₀', m2RoLb:'后方 λ / λ₀',
     m2Note:'CIE 9702 仅考<b>运动声源 + 静止观察者</b>：fₒ = fₛ · v / (v ∓ vₛ)。前方波前压缩（频率升高），后方波前拉伸（频率降低）。',
-    m2CvSrcR:'声源 →', m2CvSrcL:'← 声源', m2CvObs:'观察者', m2CvGraph:'观察频率 fₒ 随时间变化',
+    m2CvSrcR:'声源 →', m2CvSrcL:'← 声源', m2CvObs:'观察者', m2CvGraph:'观察频率 fₒ',
     m2Fmt:(a,r)=>`fₒ = fₛ · v / (v ∓ vₛ)<br>逼近 <i>${a} Hz</i> · 远离 <i>${r} Hz</i>`,
-    // m3
-    m3Title:'电磁波谱与光的偏振',
+    m3Title:'3D 偏振与马吕斯定律',
     m3Btn2:'2 片偏振片', m3Btn3:'3 片串联 (0°→θ→90°)',
     m3LblA2:'检偏角 θ', m3LblA3:'中间片夹角 θ',
     m3RoI:'相对光强 I / I₀', m3RoA:'振幅比 A / A₀', m3RoT:'透射率',
     m3RoW:'适用波型', m3WaveType:'仅横波',
-    m3Note:'<b>偏振</b>证明电磁波是横波（纵波不能偏振）。<b>马吕斯定律</b>：I = I₀cos²θ（振幅 A = A₀cosθ），3 片串联在正交片间插入 45° 偏振片可透光 25%。',
-    emPrefix:'自由空间 λ', emAll:'全为横波，真空光速 c = <b>3.0 × 10⁸ m s⁻¹</b>',
-    // m4
+    m3Note:'<b>偏振</b>证明电磁波是横波（纵波不能偏振）。观察 3D 电场振动面穿过每一片玻璃偏振片时的旋转与投影衰减：<b>I = I₀cos²θ</b>，<b>A = A₀cosθ</b>。',
+    emPrefix:'自由空间 λ', emAll:'横波 · c = <b>3.0 × 10⁸ m s⁻¹</b>',
+    m3CvP1:'起偏器 0°', m3CvA1:'检偏器', m3CvA2:'检偏器 90°',
     m4Title:'驻波实验',
     m4BtnS:'绷紧弦', m4BtnC:'闭口管', m4BtnO:'开口管', m4BtnM:'微波',
-    m4Chk:'显示两列波',
+    m4Chk:'显示两列反向行波',
     m4LblN:'谐波序号 n', m4LblL:'长度 L',
     m4RoL:'波长 λ', m4RoNs:'相邻波节距 (λ/2)', m4RoNd:'波节数 (N)', m4RoAn:'波腹数 (A)',
     m4Note:'由两列同频、同幅、反向传播的行波<b>叠加</b>形成；相邻波节（或波腹）间距 = <b>λ/2</b>；9702 不考管口端校正。',
     m4CvModes:{string:'绷紧弦 (N — N)',closed:'闭口管 (N — A)',open:'开口管 (A — A)',microwave:'微波反射 (发射器 → 金属板)'},
     m4CvPlate:'金属反射板',
-    // m5
     m5Title:'单缝衍射（水波槽）',
     m5LblW:'缝宽 w', m5LblL:'波长 λ',
     m5RoR:'缝宽波长比 w / λ', m5RoD:'衍射程度', m5RoV:'波速与 λ', m5Unchanged:'保持不变',
@@ -873,20 +908,18 @@ const I18N={
     m5CvLam:'过缝不变',
     m5Fmt:r=>`w / λ = <i>${r}</i><br>（w ≈ λ 时衍射最显著）`,
     m5Note:'当缝宽 <b>w ≈ λ</b>（或 w &lt; λ）时衍射最明显；当 <b>w ≫ λ</b> 时近似直线传播。衍射不改变波速、频率与波长。',
-    // m6
     m6Title:'杨氏双缝干涉（λ = ax / D）',
     m6LblL:'波长 λ', m6LblA:'双缝间距 a', m6LblD:'缝屏距 D',
     m6BtnR:'重置探针',
     m6RoX:'条纹间距 x', m6RoS:'5 条纹跨度 (4x)', m6RoDr:'波程差 Δr', m6RoSt:'干涉状态',
     m6StC:'相长 (亮纹)', m6StD:'相消 (暗纹)', m6StI:'中间过渡',
-    m6CvInt:'光强 I', m6CvScr:'观察屏',
+    m6CvInt:'光强 I', m6CvScr:'观察屏', m6CvLaser:'激光',
     m6Note:'两波源须<b>相干（恒定相位差）</b>。相长：Δr = <b>nλ</b>；相消：Δr = <b>(n + ½)λ</b>。悬停或点击观察屏探测 P 点；Paper 3 测 5 条亮纹（= 4x）可减小误差。',
-    // m7
     m7Title:'衍射光栅（d sin θ = nλ）',
     m7BtnM:'单色光', m7BtnW:'白光光谱',
     m7LblN:'刻线密度 N', m7LblL:'波长 λ',
     m7RoD:'光栅常数 d', m7RoT1:'一级角 θ₁', m7RoNm:'最高级数 n_max', m7RoTot:'总亮纹数',
-    m7None:'无', m7Cont:'连续光谱', m7CvWhite:'白光', m7CvMono:'单色光', m7CvGr:'光栅', m7CvZero:'n=0 (白)',
+    m7None:'无', m7Cont:'连续光谱', m7CvWhite:'白光', m7CvMono:'激光束', m7CvGr:'光栅', m7CvZero:'n=0 (白)',
     m7Note:'先将 N（lines mm⁻¹）换算为每米刻线数：<b>d = 1 / (N × 10³)</b>；由 sin θ ≤ 1 得 <b>n_max = ⌊d/λ⌋</b>。白光 0 级为白色，高阶紫内红外。',
     colors:{Violet:'紫光',Blue:'蓝光',Cyan:'青光',Green:'绿光',Yellow:'黄光',Orange:'橙光',Red:'红光'}
   }
@@ -896,22 +929,25 @@ const EM_BANDS=[
   {en:'Radio',zh:'无线电波',wl:'> 10⁻¹ m',col:'#64748b',useEn:'Broadcasting & comms',useZh:'广播与远距通信'},
   {en:'Microwave',zh:'微波',wl:'10⁻¹–10⁻³ m',col:'#8b5cf6',useEn:'Satellites & standing-wave lab',useZh:'卫星与驻波实验'},
   {en:'Infrared',zh:'红外',wl:'10⁻³–7×10⁻⁷ m',col:'#ef4444',useEn:'Thermal imaging & optical fibres',useZh:'热成像与光纤'},
-  {en:'Visible',zh:'可见光',wl:'400–700 nm',col:'#34d399',useEn:'Double-slit & grating labs',useZh:'双缝与光栅实验'},
+  {en:'Visible',zh:'可见光',wl:'400–700 nm',col:'#10b981',useEn:'Double-slit & grating labs',useZh:'双缝与光栅实验'},
   {en:'UV',zh:'紫外',wl:'4×10⁻⁷–10⁻⁸ m',col:'#6366f1',useEn:'Fluorescence & photoelectric',useZh:'荧光与光电效应'},
-  {en:'X-ray',zh:'X 射线',wl:'10⁻⁸–10⁻¹² m',col:'#38bdf8',useEn:'Medical imaging & crystals',useZh:'医学拍片与晶体'},
-  {en:'γ-ray',zh:'γ 射线',wl:'< 10⁻¹² m',col:'#10b981',useEn:'Nuclear decay & radiotherapy',useZh:'核衰变与放疗'}
+  {en:'X-ray',zh:'X 射线',wl:'10⁻⁸–10⁻¹² m',col:'#0ea5e9',useEn:'Medical imaging & crystals',useZh:'医学拍片与晶体'},
+  {en:'γ-ray',zh:'γ 射线',wl:'< 10⁻¹² m',col:'#14b8a6',useEn:'Nuclear decay & radiotherapy',useZh:'核衰变与放疗'}
 ];
 
 let lang=(()=>{try{return localStorage.getItem('cie9702_lang')==='zh'?'zh':'en';}catch{return 'en';}})();
+let theme=(()=>{try{return localStorage.getItem('cie9702_theme')==='dark'?'dark':'light';}catch{return 'light';}})();
 const T=k=>I18N[lang][k];
 
 /* ---------- utils ---------- */
 const $=id=>document.getElementById(id);
 const TAU=Math.PI*2;
 function fit(c){
-  const r=c.getBoundingClientRect(), d=devicePixelRatio||1;
-  const w=Math.max(1,Math.round(r.width));
-  const h=parseInt(c.getAttribute('height'),10)||340;
+  const d=devicePixelRatio||1;
+  const w=Math.max(1,Math.round(c.clientWidth||c.getBoundingClientRect().width));
+  const h=parseInt(c.dataset.h||c.getAttribute('height'),10)||450;
+  c.dataset.h=String(h);
+  c.style.height=h+'px';
   c.width=Math.round(w*d); c.height=Math.round(h*d);
   const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0);
   return {ctx:x,w,h};
@@ -941,16 +977,56 @@ function paintAllSliders(){document.querySelectorAll('input[type=range]').forEac
 function setBtnPlay(id,run){$(id).innerHTML=(run?ICO.pause:ICO.play)+`<span>${run?T('pause'):T('play')}</span>`;}
 function setBtnReset(id,txt){$(id).innerHTML=ICO.reset+`<span>${txt||T('reset')}</span>`;}
 
-/* ---------- state ---------- */
+/* ---------- theme ---------- */
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',theme);
+  $('themeBtn').innerHTML=theme==='light'?ICO.moon:ICO.sun;
+  $('themeBtn').title=theme==='light'?(lang==='zh'?'切换暗黑模式':'Switch to Dark Studio'):(lang==='zh'?'切换亮白模式':'Switch to Light Studio');
+}
+$('themeBtn').onclick=()=>{
+  theme=theme==='light'?'dark':'light';
+  try{localStorage.setItem('cie9702_theme',theme);}catch{}
+  applyTheme();
+};
+
+/* ---------- state + Spring / Lerp smooth motion engine ---------- */
+const MONO='"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace';
 const S={
   m1Mode:'transverse', a1:2.0, l1:8.0, f1:1.0, dx1:4.0, v01:4.0, tb1:2.0, yg1:2.0,
   m2Mode:'passby', fs2:500, vs2:60, v2:340,
-  m3Mode:'two', a3:0, emIdx:3,
+  m3Mode:'two', a3:35, emIdx:3,
   m4Mode:'string', n4:1, l4:60, sup4:true,
   w5:3.0, l5:3.0,
   l6:550, a6:1.0, D6:2.0, probeY6:0.5,
   m7Mode:'mono', N7:500, l7:550
 };
+// Critically-damped spring state for tactile physical transitions across all 7 modules
+const SP={};
+function initSpring(key, val){SP[key]={x:val, v:0};}
+function stepSpring(key, target, dt, omega=15){
+  const s=SP[key];
+  if(dt<=0)return s.x;
+  // Exact closed-form analytical critically-damped spring (unconditionally stable for any dt & omega)
+  const x0=s.x-target;
+  const b=s.v+omega*x0;
+  const e=Math.exp(-omega*dt);
+  s.x=target+e*(x0+b*dt);
+  s.v=e*(s.v-omega*b*dt);
+  if(Math.abs(target-s.x)<1e-3 && Math.abs(s.v)<1e-3){s.x=target; s.v=0;}
+  return s.x;
+}
+[
+  ['a1',S.a1],['l1',S.l1],['dx1',S.dx1],['v01',S.v01],['tb1',S.tb1],['yg1',S.yg1],
+  ['fs2',S.fs2],['vs2',S.vs2],['v2',S.v2],
+  ['a3',S.a3],['m3Three',0],
+  ['n4',S.n4],['l4',S.l4],
+  ['w5',S.w5],['l5',S.l5],
+  ['l6',S.l6],['a6',S.a6],['D6',S.D6],['probeY6',S.probeY6],
+  ['N7',S.N7],['l7',S.l7],
+  ['tabX',0],['tabW',120]
+].forEach(([k,v])=>initSpring(k,v));
+const V=k=>SP[k].x;
+
 const M={
   m1:{run:true,t:0}, m2:{run:true,t:0}, m3:{run:true,t:0},
   m4:{run:true,t:0}, m5:{run:true,t:0}, m6:{run:true,t:0}, m7:{run:true,t:0}
@@ -961,13 +1037,63 @@ const canvases={m1:$('c1'),m2:$('c2'),m3:$('c3'),m4:$('c4'),m5:$('c5'),m6:$('c6'
 const views={};
 function ensureCanvas(mod){
   const c=canvases[mod];
-  const r=c.getBoundingClientRect();
-  if(r.width<=0)return null;
-  if(!views[mod]||Math.abs(views[mod].w-Math.round(r.width))>1){
+  const cw=Math.round(c.clientWidth);
+  if(cw<=0)return null;
+  if(!views[mod]||Math.abs(views[mod].w-cw)>1){
     views[mod]=fit(c);
     if(mod==='m6')d6Cache.key='';
   }
   return views[mod];
+}
+
+/* ---------- precision ruler & subtle darkroom grid helpers (8%-12% hierarchy) ---------- */
+function drawDarkroomGrid(c,w,h,step=48){
+  c.strokeStyle='rgba(203,213,225,.05)'; c.lineWidth=1;
+  c.beginPath();
+  for(let x=step;x<w;x+=step){c.moveTo(x+0.5,0); c.lineTo(x+0.5,h);}
+  for(let y=step;y<h;y+=step){c.moveTo(0,y+0.5); c.lineTo(w,y+0.5);}
+  c.stroke();
+}
+function drawHRuler(c, x0, x1, y, minV, maxV, majorStep, minorDiv, unit='', above=false){
+  const len=x1-x0;
+  c.strokeStyle='rgba(203,213,225,.11)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(x0,y+0.5); c.lineTo(x1,y+0.5);
+  const totalMinor=Math.round((maxV-minV)/(majorStep/minorDiv));
+  const dir=above?-1:1;
+  for(let i=0;i<=totalMinor;i++){
+    const val=minV+i*(majorStep/minorDiv);
+    const px=x0+((val-minV)/(maxV-minV))*len;
+    const isMajor=(i%minorDiv===0);
+    c.moveTo(px+0.5,y); c.lineTo(px+0.5,y+dir*(isMajor?6:3));
+  }
+  c.stroke();
+  c.fillStyle='rgba(148,163,184,.58)'; c.font=`500 10px ${MONO}`; c.textAlign='center';
+  for(let v=minV; v<=maxV+1e-6; v+=majorStep){
+    const px=x0+((v-minV)/(maxV-minV))*len;
+    const lbl=(Math.abs(v-Math.round(v))<1e-3?Math.round(v):v.toFixed(1))+(Math.abs(v-maxV)<1e-3&&unit?' '+unit:'');
+    c.fillText(lbl, px, y+dir*(above?10:15));
+  }
+}
+function drawVRuler(c, x, y0, y1, minV, maxV, majorStep, minorDiv, alignRight=false){
+  const len=y1-y0;
+  c.strokeStyle='rgba(203,213,225,.11)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(x+0.5,y0); c.lineTo(x+0.5,y1);
+  const totalMinor=Math.round((maxV-minV)/(majorStep/minorDiv));
+  const dir=alignRight?-1:1;
+  for(let i=0;i<=totalMinor;i++){
+    const val=minV+i*(majorStep/minorDiv);
+    const py=y1-((val-minV)/(maxV-minV))*len;
+    const isMajor=(i%minorDiv===0);
+    c.moveTo(x,py+0.5); c.lineTo(x+dir*(isMajor?6:3),py+0.5);
+  }
+  c.stroke();
+  c.fillStyle='rgba(148,163,184,.55)'; c.font=`500 9.5px ${MONO}`;
+  c.textAlign=alignRight?'right':'left';
+  for(let v=minV; v<=maxV+1e-6; v+=majorStep){
+    const py=y1-((v-minV)/(maxV-minV))*len;
+    const lbl=Math.abs(v-Math.round(v))<1e-3?String(Math.round(v)):v.toFixed(1);
+    c.fillText(lbl, x+dir*9, py+3.5);
+  }
 }
 
 /* ---------- apply language ---------- */
@@ -987,9 +1113,11 @@ function applyLang(){
   $('r3w').textContent=T('m3WaveType');
   $('r5v').textContent=T('m5Unchanged');
   $('n1').innerHTML=S.m1Mode==='cro'?T('m1NoteCro'):T('m1Note');
+  applyTheme();
   buildEMBar();
   upd();
   drawActive(0);
+  syncTabTarget(false);
 }
 document.querySelectorAll('.lang-btn').forEach(btn=>btn.onclick=()=>{
   lang=btn.dataset.lang;
@@ -997,15 +1125,201 @@ document.querySelectorAll('.lang-btn').forEach(btn=>btn.onclick=()=>{
   applyLang();
 });
 
-/* ---------- tabs ---------- */
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.module').forEach(x=>x.classList.remove('active'));
-  t.classList.add('active');
-  activeMod=t.dataset.m;
-  $(activeMod).classList.add('active');
-  ensureCanvas(activeMod);
+/* ---------- Apple Keynote Style A Tab Choreography ---------- */
+const tabList=Array.from(document.querySelectorAll('.tab'));
+const modOrder=tabList.map(t=>t.dataset.m);
+const tabBar=$('tabBar'), tabPill=$('tabPill'), tabInk=$('tabInk'), stageViewport=$('stageViewport');
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let tabTargetX=0, tabTargetW=120, tabInitDone=false;
+let transitionToken=0, exitTimer=null, enterTimer=null, exitingEl=null;
+
+function syncTabTarget(snap=false){
+  const activeTab=tabBar.querySelector('.tab.active');
+  if(!activeTab)return;
+  tabTargetX=activeTab.offsetLeft;
+  tabTargetW=activeTab.offsetWidth;
+  if(snap||!tabInitDone){
+    SP.tabX.x=tabTargetX; SP.tabX.v=0;
+    SP.tabW.x=tabTargetW; SP.tabW.v=0;
+    tabInitDone=true;
+    renderTabIndicator();
+    tabBar.classList.add('ready');
+  }
+}
+function renderTabIndicator(){
+  // Subtle velocity-driven fluid stretch (Apple Spring feel)
+  const vx=SP.tabX.v;
+  const stretch=Math.min(22, Math.abs(vx)*0.011);
+  const x=SP.tabX.x - (vx>0 ? stretch*0.35 : stretch*0.65);
+  const w=Math.max(12, SP.tabW.x + stretch);
+  tabPill.style.transform=`translate3d(${x.toFixed(2)}px,0,0) scaleX(${w.toFixed(2)})`;
+  const inkW=Math.max(10, w-18);
+  tabInk.style.transform=`translate3d(${(x+9).toFixed(2)}px,0,0) scaleX(${inkW.toFixed(2)})`;
+}
+
+function clearModuleStyles(el){
+  if(!el)return;
+  el.style.transition=''; el.style.transform=''; el.style.opacity=''; el.style.filter='';
+  el.querySelectorAll('.optical-chamber,.inspector,.em-ribbon,.inspector > .seg,.inspector > .controls,.inspector > .formula-block').forEach(node=>{
+    node.style.transition=''; node.style.transform=''; node.style.opacity=''; node.style.filter='';
+  });
+}
+
+function switchTab(newMod){
+  if(newMod===activeMod)return;
+  const oldMod=activeMod;
+  const oldIdx=modOrder.indexOf(oldMod), newIdx=modOrder.indexOf(newMod);
+  const dir=newIdx>oldIdx?1:-1;
+  const oldEl=$(oldMod), newEl=$(newMod);
+
+  // Update tab bar active class & spring indicator target immediately
+  tabList.forEach(x=>x.classList.toggle('active',x.dataset.m===newMod));
+  const activeTab=tabBar.querySelector('.tab.active');
+  if(activeTab && activeTab.scrollIntoView){
+    activeTab.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'});
+  }
+  syncTabTarget(false);
+
+  // Interrupt any previous in-flight transition cleanly
+  transitionToken++;
+  const myToken=transitionToken;
+  if(exitTimer){clearTimeout(exitTimer); exitTimer=null;}
+  if(enterTimer){clearTimeout(enterTimer); enterTimer=null;}
+  if(exitingEl && exitingEl!==oldEl){
+    exitingEl.classList.remove('exiting');
+    clearModuleStyles(exitingEl);
+    exitingEl=null;
+  }
+  clearModuleStyles(oldEl);
+  clearModuleStyles(newEl);
+
+  activeMod=newMod;
+
+  if(reducedMotion.matches){
+    oldEl.classList.remove('active','exiting');
+    newEl.classList.add('active');
+    ensureCanvas(newMod);
+    drawActive(0);
+    return;
+  }
+
+  // 1. Lock viewport height to old height for smooth height interpolation (e.g. Tab 3 EM ribbon)
+  const oldH=stageViewport.offsetHeight;
+  stageViewport.style.height=oldH+'px';
+
+  // 2. Move outgoing module to absolute overlay & start depth-blur exit
+  oldEl.classList.remove('active');
+  oldEl.classList.add('exiting');
+  exitingEl=oldEl;
+  oldEl.style.transform='translate3d(0,0,0) scale(1)';
+  oldEl.style.opacity='1';
+  oldEl.style.filter='blur(0px)';
+
+  // 3. Activate incoming module & pre-render its Canvas BEFORE frame 1 (zero black flash!)
+  newEl.classList.remove('exiting');
+  newEl.classList.add('active');
+  ensureCanvas(newMod);
   drawActive(0);
+  const newH=newEl.offsetHeight;
+
+  // 4. Prime Keynote Staggered Parallax starting poses on incoming layers
+  const chamber=newEl.querySelector('.optical-chamber');
+  const inspector=newEl.querySelector('.inspector');
+  const ribbon=newEl.querySelector('.em-ribbon');
+  const inspItems=newEl.querySelectorAll('.inspector > .seg, .inspector > .controls, .inspector > .formula-block');
+
+  if(ribbon){
+    ribbon.style.transition='none';
+    ribbon.style.transform=`translate3d(${22*dir}px,-8px,0)`;
+    ribbon.style.opacity='0';
+    ribbon.style.filter='blur(2.5px)';
+  }
+  if(chamber){
+    chamber.style.transition='none';
+    chamber.style.transform=`translate3d(${34*dir}px,0,0) scale(0.986)`;
+    chamber.style.opacity='0';
+    chamber.style.filter='blur(3.5px)';
+  }
+  if(inspector){
+    inspector.style.transition='none';
+    inspector.style.transform=`translate3d(${46*dir}px,5px,0) scale(0.988)`;
+    inspector.style.opacity='0';
+    inspector.style.filter='blur(2.5px)';
+  }
+  inspItems.forEach(item=>{
+    item.style.transition='none';
+    item.style.transform='translate3d(0,8px,0)';
+    item.style.opacity='0';
+  });
+
+  // Force style flush once so initial poses commit cleanly
+  void newEl.offsetWidth;
+
+  // 5. Launch synchronized GPU transitions on next frame
+  requestAnimationFrame(()=>{
+    if(myToken!==transitionToken)return;
+    stageViewport.style.height=newH+'px';
+
+    // Outgoing cinematic depth retreat
+    oldEl.style.transition='transform .34s cubic-bezier(0.32,0.72,0,1), opacity .28s ease-out, filter .30s ease-out';
+    oldEl.style.transform=`translate3d(${-28*dir}px,0,0) scale(0.984)`;
+    oldEl.style.opacity='0';
+    oldEl.style.filter='blur(4px)';
+
+    // Incoming Keynote staggered layers
+    const easeOut='cubic-bezier(0.16, 1, 0.3, 1)';
+    if(ribbon){
+      ribbon.style.transition=`transform .42s ${easeOut}, opacity .34s ease-out, filter .36s ease-out`;
+      ribbon.style.transform='translate3d(0,0,0)';
+      ribbon.style.opacity='1';
+      ribbon.style.filter='blur(0px)';
+    }
+    if(chamber){
+      chamber.style.transition=`transform .46s ${easeOut} .02s, opacity .36s ease-out .02s, filter .38s ease-out .02s`;
+      chamber.style.transform='translate3d(0,0,0) scale(1)';
+      chamber.style.opacity='1';
+      chamber.style.filter='blur(0px)';
+    }
+    if(inspector){
+      inspector.style.transition=`transform .48s ${easeOut} .065s, opacity .38s ease-out .065s, filter .38s ease-out .065s`;
+      inspector.style.transform='translate3d(0,0,0) scale(1)';
+      inspector.style.opacity='1';
+      inspector.style.filter='blur(0px)';
+    }
+    inspItems.forEach((item,idx)=>{
+      const delay=(0.085+idx*0.028).toFixed(3);
+      item.style.transition=`transform .38s ${easeOut} ${delay}s, opacity .30s ease-out ${delay}s`;
+      item.style.transform='translate3d(0,0,0)';
+      item.style.opacity='1';
+    });
+  });
+
+  // 6. Clean up outgoing layer & release inline compositing styles once settled
+  exitTimer=setTimeout(()=>{
+    if(myToken!==transitionToken)return;
+    oldEl.classList.remove('exiting');
+    clearModuleStyles(oldEl);
+    exitingEl=null;
+  },360);
+
+  enterTimer=setTimeout(()=>{
+    if(myToken!==transitionToken)return;
+    clearModuleStyles(newEl);
+    stageViewport.style.height='';
+  },580);
+}
+
+tabList.forEach(t=>t.onclick=()=>switchTab(t.dataset.m));
+
+// Keynote-style keyboard navigation (← / → and 1–7, skipped while focused on sliders)
+window.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const tag=document.activeElement?document.activeElement.tagName:'';
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+  const idx=modOrder.indexOf(activeMod);
+  if(e.key==='ArrowRight'){e.preventDefault(); switchTab(modOrder[(idx+1)%modOrder.length]);}
+  else if(e.key==='ArrowLeft'){e.preventDefault(); switchTab(modOrder[(idx-1+modOrder.length)%modOrder.length]);}
+  else if(e.key>='1'&&e.key<='7'){switchTab(modOrder[parseInt(e.key,10)-1]);}
 });
 
 /* ---------- EM Spectrum bar (7.4) ---------- */
@@ -1026,135 +1340,190 @@ function buildEMBar(){
   $('emInfo').innerHTML=`<span><b>${nm}</b> · ${T('emPrefix')}: <b>${cur.wl}</b></span><span>${T('emAll')} · ${use}</span>`;
 }
 
-/* ---------- 1. 7.1-7.2 PROGRESSIVE & CRO ---------- */
+/* ---------- 1. 7.1-7.2 PROGRESSIVE & CRT CRO ---------- */
 function d1(){
   const v=ensureCanvas('m1'); if(!v)return;
   const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
-  const t=M.m1.t;
+  const t=M.m1.t, amp=V('a1'), lam=V('l1'), dx=V('dx1');
 
   if(S.m1Mode==='cro'){
-    const padX=44, padY=26, gw=w-padX*2, gh=h-padY*2;
-    const cols=10, rows=8, dx=gw/cols, dy=gh/rows;
-    c.fillStyle='#03110a'; c.fillRect(padX,padY,gw,gh);
-    c.strokeStyle='rgba(52,211,153,.15)'; c.lineWidth=1;
-    for(let i=0;i<=cols;i++){const x=padX+i*dx; c.beginPath(); c.moveTo(x,padY); c.lineTo(x,padY+gh); c.stroke();}
-    for(let j=0;j<=rows;j++){const y=padY+j*dy; c.beginPath(); c.moveTo(padX,y); c.lineTo(padX+gw,y); c.stroke();}
-    const midY=padY+gh/2, midX=padX+gw/2;
-    c.strokeStyle='rgba(52,211,153,.42)'; c.lineWidth=1.4;
-    c.beginPath(); c.moveTo(padX,midY); c.lineTo(padX+gw,midY);
-    c.moveTo(midX,padY); c.lineTo(midX,padY+gh); c.stroke();
+    const padX=48, padY=36, gw=w-padX*2, gh=h-padY*2;
+    const cols=10, rows=8, dxG=gw/cols, dyG=gh/rows;
+    const v0=V('v01'), tb=V('tb1'), yg=V('yg1');
+    const bg=c.createRadialGradient(w/2,h/2,20,w/2,h/2,gw*0.7);
+    bg.addColorStop(0,'#062115'); bg.addColorStop(1,'#020c08');
+    c.fillStyle=bg; c.fillRect(padX,padY,gw,gh);
 
-    const fHz=S.f1*100, Tms=1000/fHz, divsPerT=Tms/S.tb1, ampDivs=S.v01/S.yg1;
-    c.save(); c.beginPath(); c.rect(padX,padY,gw,gh); c.clip();
-    c.strokeStyle='#34d399'; c.lineWidth=2.6; c.shadowColor='#34d399'; c.shadowBlur=10;
+    c.strokeStyle='rgba(52,211,153,.09)'; c.lineWidth=1;
     c.beginPath();
-    for(let px=0;px<=gw;px+=2){
-      const timeMs=(px/dx)*S.tb1;
-      const volts=S.v01*Math.sin(TAU*(timeMs/Tms - t*0.5));
-      const py=midY-(volts/S.yg1)*dy;
-      px?c.lineTo(padX+px,py):c.moveTo(padX+px,py);
-    }
-    c.stroke(); c.restore();
+    for(let i=0;i<=cols;i++){const x=padX+i*dxG; c.moveTo(x+0.5,padY); c.lineTo(x+0.5,padY+gh);}
+    for(let j=0;j<=rows;j++){const y=padY+j*dyG; c.moveTo(padX,y+0.5); c.lineTo(padX+gw,y+0.5);}
+    c.stroke();
 
-    c.fillStyle='#fbbf24'; c.font='600 11.5px -apple-system,sans-serif'; c.textAlign='left';
-    c.fillText(`${S.tb1.toFixed(1)} ms/div  ·  ${S.yg1.toFixed(1)} V/div  ·  1T = ${divsPerT.toFixed(2)} div  ·  V₀ = ${ampDivs.toFixed(2)} div`,padX,17);
-    c.strokeStyle='rgba(52,211,153,.28)'; c.lineWidth=1.5; c.strokeRect(padX,padY,gw,gh);
+    const midY=padY+gh/2, midX=padX+gw/2;
+    c.strokeStyle='rgba(52,211,153,.22)'; c.lineWidth=1;
+    c.beginPath();
+    c.moveTo(padX,midY+0.5); c.lineTo(padX+gw,midY+0.5);
+    c.moveTo(midX+0.5,padY); c.lineTo(midX+0.5,padY+gh);
+    for(let x=padX;x<=padX+gw+0.5;x+=dxG/5){c.moveTo(x+0.5,midY-3); c.lineTo(x+0.5,midY+3);}
+    for(let y=padY;y<=padY+gh+0.5;y+=dyG/5){c.moveTo(midX-3,y+0.5); c.lineTo(midX+3,y+0.5);}
+    c.stroke();
+
+    c.fillStyle='rgba(148,163,184,.52)'; c.font=`500 9.5px ${MONO}`; c.textAlign='center';
+    for(let i=0;i<=cols;i+=2)c.fillText(`${i-5}`,padX+i*dxG,padY+gh+14);
+    c.textAlign='right';
+    for(let j=0;j<=rows;j+=2)c.fillText(`${4-j}`,padX-8,padY+j*dyG+3.5);
+
+    const fHz=S.f1*100, Tms=1000/fHz, divsPerT=Tms/tb, ampDivs=v0/yg;
+    c.save(); c.beginPath(); c.rect(padX,padY,gw,gh); c.clip();
+    const drawTrace=(lw,col,blur)=>{
+      c.strokeStyle=col; c.lineWidth=lw; c.shadowColor='#34d399'; c.shadowBlur=blur;
+      c.beginPath();
+      for(let px=0;px<=gw;px+=2){
+        const timeMs=(px/dxG)*tb;
+        const volts=v0*Math.sin(TAU*(timeMs/Tms - t*0.45));
+        const py=midY-(volts/yg)*dyG;
+        px?c.lineTo(padX+px,py):c.moveTo(padX+px,py);
+      }
+      c.stroke();
+    };
+    drawTrace(6,'rgba(52,211,153,.24)',18);
+    drawTrace(2.4,'#34d399',10);
+    c.restore();
+
+    c.fillStyle='#fbbf24'; c.font=`600 11px ${MONO}`; c.textAlign='left';
+    c.fillText(`TB ${tb.toFixed(1)} ms/div · YG ${yg.toFixed(1)} V/div · 1T = ${divsPerT.toFixed(2)} div · V₀ = ${ampDivs.toFixed(2)} div`,padX,22);
+    c.strokeStyle='rgba(52,211,153,.24)'; c.lineWidth=1.2; c.strokeRect(padX+0.5,padY+0.5,gw,gh);
     return;
   }
 
-  const splitY=Math.round(h*0.66), topMid=splitY/2, sc=w/20;
-  const xP=4, xQ=Math.min(19.5,xP+S.dx1);
-  c.strokeStyle='rgba(255,255,255,.1)'; c.lineWidth=1;
-  c.beginPath(); c.moveTo(0,splitY); c.lineTo(w,splitY); c.stroke();
+  drawDarkroomGrid(c,w,h,48);
+  const padL=40, padR=18, usableW=w-padL-padR;
+  const splitY=Math.round(h*0.66), topMid=splitY/2-6, sc=usableW/20;
+  const xP=4, xQ=Math.min(19.5,xP+dx);
+
+  c.strokeStyle='rgba(203,213,225,.09)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(0,splitY+0.5); c.lineTo(w,splitY+0.5); c.stroke();
 
   if(S.m1Mode==='transverse'){
-    c.strokeStyle='rgba(255,255,255,.1)'; c.beginPath(); c.moveTo(0,topMid); c.lineTo(w,topMid); c.stroke();
-    c.strokeStyle='#38bdf8'; c.lineWidth=2.6; c.beginPath();
-    for(let px=0;px<=w;px+=2){
-      const x=px/sc, y=S.a1*Math.sin(TAU*(x/S.l1 - t*S.f1));
-      const py=topMid-y*19;
-      px?c.lineTo(px,py):c.moveTo(px,py);
+    c.strokeStyle='rgba(203,213,225,.10)'; c.beginPath(); c.moveTo(padL,topMid+0.5); c.lineTo(w-padR,topMid+0.5); c.stroke();
+    drawVRuler(c, padL, topMid-100, topMid+100, -4, 4, 2, 2, true);
+    drawHRuler(c, padL, w-padR, splitY-20, 0, 20, 5, 5, 'cm', false);
+
+    const areaG=c.createLinearGradient(0,topMid-100,0,topMid+100);
+    areaG.addColorStop(0,'rgba(56,189,248,.16)');
+    areaG.addColorStop(0.5,'rgba(56,189,248,.01)');
+    areaG.addColorStop(1,'rgba(129,140,248,.16)');
+    c.fillStyle=areaG; c.beginPath(); c.moveTo(padL,topMid);
+    for(let px=0;px<=usableW;px+=2){
+      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - t*S.f1));
+      c.lineTo(padL+px,topMid-y*25);
     }
-    c.stroke();
-    c.fillStyle='#818cf8';
-    for(let px=0;px<=w;px+=sc){
-      const x=px/sc, y=S.a1*Math.sin(TAU*(x/S.l1 - t*S.f1));
-      c.beginPath(); c.arc(px,topMid-y*19,3.3,0,TAU); c.fill();
+    c.lineTo(padL+usableW,topMid); c.closePath(); c.fill();
+
+    c.save(); c.shadowColor='#38bdf8'; c.shadowBlur=14;
+    c.strokeStyle='#38bdf8'; c.lineWidth=2.8; c.beginPath();
+    for(let px=0;px<=usableW;px+=2){
+      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - t*S.f1));
+      const py=topMid-y*25;
+      px?c.lineTo(padL+px,py):c.moveTo(padL+px,py);
     }
-    const yP=S.a1*Math.sin(TAU*(xP/S.l1 - t*S.f1));
-    const yQ=S.a1*Math.sin(TAU*(xQ/S.l1 - t*S.f1));
-    c.fillStyle='#34d399'; c.beginPath(); c.arc(xP*sc,topMid-yP*19,6,0,TAU); c.fill();
-    c.fillStyle='#fbbf24'; c.beginPath(); c.arc(xQ*sc,topMid-yQ*19,6,0,TAU); c.fill();
-    c.font='600 12px -apple-system,sans-serif'; c.textAlign='center';
-    c.fillStyle='#34d399'; c.fillText('P',xP*sc,topMid-yP*19-10);
-    c.fillStyle='#fbbf24'; c.fillText('Q',xQ*sc,topMid-yQ*19-10);
-    c.strokeStyle='rgba(251,191,36,.65)'; c.lineWidth=1.2;
-    c.beginPath(); c.moveTo(xP*sc,26); c.lineTo(xQ*sc,26);
-    c.moveTo(xP*sc,21); c.lineTo(xP*sc,31); c.moveTo(xQ*sc,21); c.lineTo(xQ*sc,31); c.stroke();
-    c.fillStyle='#fbbf24'; c.fillText(`Δx = ${S.dx1.toFixed(1)} cm`,(xP+xQ)*sc/2,17);
-    c.fillStyle='#7c88a1'; c.textAlign='left'; c.fillText(T('m1CvYX'),12,18);
+    c.stroke(); c.restore();
+
+    c.fillStyle='rgba(165,180,252,.78)';
+    for(let px=0;px<=usableW;px+=sc){
+      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - t*S.f1));
+      c.beginPath(); c.arc(padL+px,topMid-y*25,3,0,TAU); c.fill();
+    }
+
+    const yP=amp*Math.sin(TAU*(xP/lam - t*S.f1));
+    const yQ=amp*Math.sin(TAU*(xQ/lam - t*S.f1));
+    const drawProbe=(xPx,yPx,col,lbl)=>{
+      c.save(); c.shadowColor=col; c.shadowBlur=14;
+      c.fillStyle=col; c.beginPath(); c.arc(xPx,yPx,6,0,TAU); c.fill();
+      c.fillStyle='#fff'; c.beginPath(); c.arc(xPx,yPx,2.3,0,TAU); c.fill();
+      c.restore();
+      c.font=`700 11px ${MONO}`; c.textAlign='center';
+      c.fillStyle=col; c.fillText(lbl,xPx,yPx-11);
+    };
+    drawProbe(padL+xP*sc,topMid-yP*25,'#34d399','P');
+    drawProbe(padL+xQ*sc,topMid-yQ*25,'#fbbf24','Q');
+
+    c.strokeStyle='rgba(251,191,36,.42)'; c.lineWidth=1;
+    c.beginPath(); c.moveTo(padL+xP*sc,28); c.lineTo(padL+xQ*sc,28);
+    c.moveTo(padL+xP*sc,23); c.lineTo(padL+xP*sc,33); c.moveTo(padL+xQ*sc,23); c.lineTo(padL+xQ*sc,33); c.stroke();
+    c.fillStyle='#fbbf24'; c.font=`600 11px ${MONO}`; c.textAlign='center';
+    c.fillText(`Δx = ${dx.toFixed(1)} cm`,padL+(xP+xQ)*sc/2,19);
+    c.fillStyle='rgba(148,163,184,.58)'; c.textAlign='left'; c.fillText(T('m1CvYX'),padL+6,19);
   } else {
-    c.fillStyle='#7c88a1'; c.font='12px -apple-system,sans-serif'; c.textAlign='left';
-    c.fillText(T('m1CvLong'),12,18);
-    const cols=52, rows=4, spacing=w/cols, maxShift=S.a1*7.5;
-    for(let r=0;r<rows;r++){
-      const rowY=topMid-30+r*20;
-      for(let i=0;i<=cols;i++){
-        const x0=i*spacing, xCm=x0/sc;
-        const disp=Math.sin(TAU*(xCm/S.l1 - t*S.f1));
-        const px=x0+disp*maxShift;
-        const isP=(i===Math.round(xP*sc/spacing)&&r===1);
-        const isQ=(i===Math.round(xQ*sc/spacing)&&r===1);
-        c.fillStyle=isP?'#34d399':isQ?'#fbbf24':'#38bdf8';
-        c.beginPath(); c.arc(px,rowY,isP||isQ?5.5:3,0,TAU); c.fill();
+    drawHRuler(c, padL, w-padR, splitY-20, 0, 20, 5, 5, 'cm', false);
+    c.fillStyle='rgba(148,163,184,.58)'; c.font=`600 11px ${MONO}`; c.textAlign='left';
+    c.fillText(T('m1CvLong'),padL,19);
+    for(let k=-2;k<=6;k++){
+      const cX=padL+(t*S.f1+k+0.25)*lam*sc;
+      if(cX>padL-60&&cX<w+60){
+        const cg=c.createRadialGradient(cX,topMid,4,cX,topMid,lam*sc*0.26);
+        cg.addColorStop(0,'rgba(251,113,133,.20)'); cg.addColorStop(1,'rgba(251,113,133,0)');
+        c.fillStyle=cg; c.fillRect(cX-lam*sc*0.3,topMid-70,lam*sc*0.6,140);
       }
     }
-    c.font='700 12px -apple-system,sans-serif'; c.textAlign='center';
+    const cols=54, rows=5, spacing=usableW/cols, maxShift=amp*8;
+    for(let r=0;r<rows;r++){
+      const rowY=topMid-42+r*21;
+      for(let i=0;i<=cols;i++){
+        const x0=padL+i*spacing, xCm=(i*spacing)/sc;
+        const disp=Math.sin(TAU*(xCm/lam - t*S.f1));
+        const px=x0+disp*maxShift;
+        const isP=(i===Math.round(xP*sc/spacing)&&r===2);
+        const isQ=(i===Math.round(xQ*sc/spacing)&&r===2);
+        c.fillStyle=isP?'#34d399':isQ?'#fbbf24':'#38bdf8';
+        c.beginPath(); c.arc(px,rowY,isP||isQ?5.8:2.9,0,TAU); c.fill();
+      }
+    }
+    c.font=`700 11.5px ${MONO}`; c.textAlign='center';
     for(let k=-2;k<=6;k++){
-      const cX=(t*S.f1+k+0.25)*S.l1*sc, rX=(t*S.f1+k+0.75)*S.l1*sc;
-      if(cX>16&&cX<w-16){c.fillStyle='#fb7185'; c.fillText('C',cX,topMid+58);}
-      if(rX>16&&rX<w-16){c.fillStyle='#34d399'; c.fillText('R',rX,topMid+58);}
+      const cX=padL+(t*S.f1+k+0.25)*lam*sc, rX=padL+(t*S.f1+k+0.75)*lam*sc;
+      if(cX>padL&&cX<w-padR){c.fillStyle='#fb7185'; c.fillText('C',cX,topMid+70);}
+      if(rX>padL&&rX<w-padR){c.fillStyle='#34d399'; c.fillText('R',rX,topMid+70);}
     }
-    c.strokeStyle='rgba(129,140,248,.28)'; c.lineWidth=1.5; c.beginPath();
-    for(let px=0;px<=w;px+=3){
-      const x=px/sc, y=S.a1*Math.sin(TAU*(x/S.l1 - t*S.f1));
-      px?c.lineTo(px,topMid-y*14):c.moveTo(px,topMid-y*14);
-    }
-    c.stroke();
   }
 
-  const botH=h-splitY, botMid=splitY+botH/2;
-  c.strokeStyle='rgba(255,255,255,.09)'; c.lineWidth=1;
-  c.beginPath(); c.moveTo(40,botMid); c.lineTo(w-14,botMid); c.stroke();
-  c.fillStyle='#34d399'; c.font='600 11px -apple-system,sans-serif'; c.textAlign='left';
-  c.fillText(T('m1CvYT'),12,splitY+16);
+  const botH=h-splitY, botMid=splitY+botH/2-4;
+  c.strokeStyle='rgba(203,213,225,.09)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(padL,botMid+0.5); c.lineTo(w-padR,botMid+0.5); c.stroke();
+  drawHRuler(c, padL, w-padR, h-20, 0, 3, 1, 5, 's', false);
+  c.fillStyle='rgba(52,211,153,.82)'; c.font=`600 10.5px ${MONO}`; c.textAlign='left';
+  c.fillText(T('m1CvYT'),padL,splitY+16);
   const tSpan=3.0;
-  c.strokeStyle='#34d399'; c.lineWidth=2.2; c.beginPath();
-  for(let px=40;px<=w-14;px+=2){
-    const tau=((px-40)/(w-54))*tSpan;
-    const y=S.a1*Math.sin(TAU*(xP/S.l1 - tau*S.f1));
-    const py=botMid-y*8.5;
-    px===40?c.moveTo(px,py):c.lineTo(px,py);
+  c.save(); c.shadowColor='#34d399'; c.shadowBlur=11;
+  c.strokeStyle='#34d399'; c.lineWidth=2.4; c.beginPath();
+  for(let px=0;px<=usableW;px+=2){
+    const tau=(px/usableW)*tSpan;
+    const y=amp*Math.sin(TAU*(xP/lam - tau*S.f1));
+    const py=botMid-y*10;
+    px===0?c.moveTo(padL+px,py):c.lineTo(padL+px,py);
   }
-  c.stroke();
-  const tMod=t%tSpan, curX=40+(tMod/tSpan)*(w-54);
-  const curY=botMid-S.a1*Math.sin(TAU*(xP/S.l1 - tMod*S.f1))*8.5;
-  c.fillStyle='#fff'; c.beginPath(); c.arc(curX,curY,4,0,TAU); c.fill();
+  c.stroke(); c.restore();
+  const tMod=t%tSpan, curX=padL+(tMod/tSpan)*usableW;
+  const curY=botMid-amp*Math.sin(TAU*(xP/lam - tMod*S.f1))*10;
+  c.fillStyle='#fff'; c.beginPath(); c.arc(curX,curY,4.2,0,TAU); c.fill();
 }
 
-/* ---------- 2. 7.3 DOPPLER EFFECT ---------- */
+/* ---------- 2. 7.3 DOPPLER EFFECT (LUMINOUS ACOUSTIC CHAMBER) ---------- */
 let waves2=[], emitAcc2=0, srcX2=80;
 function d2(dt){
   const v=ensureCanvas('m2'); if(!v)return;
   const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
-  const splitY=Math.round(h*0.64), cy=splitY/2;
-  const obsX=S.m2Mode==='passby'?w*0.52:(S.m2Mode==='towards'?w-64:64);
-  const vVis=140, vsVis=vVis*(S.vs2/S.v2), dir=S.m2Mode==='away'?-1:1;
+  drawDarkroomGrid(c,w,h,48);
+  const splitY=Math.round(h*0.66), cy=splitY/2-4;
+  const obsX=S.m2Mode==='passby'?w*0.52:(S.m2Mode==='towards'?w-68:68);
+  const fs=V('fs2'), vs=V('vs2'), vSnd=V('v2');
+  const vVis=150, vsVis=vVis*(vs/vSnd), dir=S.m2Mode==='away'?-1:1;
 
   if(M.m2.run&&dt>0){
     srcX2+=dir*vsVis*dt;
-    if(dir>0&&srcX2>w+20){srcX2=-20; waves2=[];}
-    if(dir<0&&srcX2<-20){srcX2=w+20; waves2=[];}
+    if(dir>0&&srcX2>w+24){srcX2=-24; waves2=[];}
+    if(dir<0&&srcX2<-24){srcX2=w+24; waves2=[];}
     emitAcc2+=dt;
     while(emitAcc2>=0.22){emitAcc2-=0.22; waves2.push({x:srcX2,r:0});}
     waves2.forEach(wv=>{wv.r+=vVis*dt;});
@@ -1162,166 +1531,310 @@ function d2(dt){
   }
 
   c.save(); c.beginPath(); c.rect(0,0,w,splitY); c.clip();
+  c.strokeStyle='rgba(203,213,225,.09)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(20,cy+0.5); c.lineTo(w-20,cy+0.5); c.stroke();
+
+  c.globalCompositeOperation='lighter';
   waves2.forEach(wv=>{
-    const alpha=Math.max(0,0.88*(1-wv.r/(w*0.85)));
-    c.strokeStyle=`rgba(56,189,248,${alpha.toFixed(3)})`; c.lineWidth=1.6;
+    const alpha=Math.max(0,0.85*(1-wv.r/(w*0.85)));
+    c.strokeStyle=`rgba(56,189,248,${alpha.toFixed(3)})`; c.lineWidth=1.9;
     c.beginPath(); c.arc(wv.x,cy,wv.r,0,TAU); c.stroke();
   });
-  c.fillStyle='#fb7185'; c.beginPath(); c.arc(srcX2,cy,8,0,TAU); c.fill();
-  c.fillStyle='#f8fafc'; c.font='600 12px -apple-system,sans-serif'; c.textAlign='center';
-  c.fillText(dir>0?T('m2CvSrcR'):T('m2CvSrcL'),srcX2,cy-14);
-  c.fillStyle='#34d399'; c.beginPath(); c.arc(obsX,cy,7,0,TAU); c.fill();
-  c.fillText(T('m2CvObs'),obsX,cy+22);
+  c.globalCompositeOperation='source-over';
+
+  const trailG=c.createLinearGradient(srcX2-dir*55,cy,srcX2,cy);
+  trailG.addColorStop(0,'rgba(251,113,133,0)'); trailG.addColorStop(1,'rgba(251,113,133,.58)');
+  c.strokeStyle=trailG; c.lineWidth=4; c.beginPath(); c.moveTo(srcX2-dir*55,cy); c.lineTo(srcX2,cy); c.stroke();
+
+  c.save(); c.shadowColor='#fb7185'; c.shadowBlur=16;
+  c.fillStyle='#fb7185'; c.beginPath(); c.arc(srcX2,cy,8.5,0,TAU); c.fill();
+  c.fillStyle='#fff'; c.beginPath(); c.arc(srcX2,cy,3,0,TAU); c.fill();
+  c.restore();
+  c.fillStyle='#f8fafc'; c.font=`600 11px ${MONO}`; c.textAlign='center';
+  c.fillText(dir>0?T('m2CvSrcR'):T('m2CvSrcL'),srcX2,cy-16);
+
+  c.save(); c.shadowColor='#34d399'; c.shadowBlur=14;
+  c.fillStyle='#34d399'; c.beginPath(); c.arc(obsX,cy,7.5,0,TAU); c.fill();
+  c.restore();
+  c.fillStyle='#34d399'; c.fillText(T('m2CvObs'),obsX,cy+22);
   c.restore();
 
-  c.strokeStyle='rgba(255,255,255,.1)'; c.lineWidth=1;
-  c.beginPath(); c.moveTo(0,splitY); c.lineTo(w,splitY); c.stroke();
+  c.strokeStyle='rgba(203,213,225,.09)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(0,splitY+0.5); c.lineTo(w,splitY+0.5); c.stroke();
 
-  const gx=58, gy=splitY+22, gw=w-78, gh=h-splitY-34;
-  const fApp=S.fs2*S.v2/(S.v2-S.vs2), fRec=S.fs2*S.v2/(S.v2+S.vs2);
-  const fMax=Math.max(1200,fApp*1.15);
+  const gx=62, gy=splitY+24, gw=w-86, gh=h-splitY-42;
+  const fApp=fs*vSnd/(vSnd-vs), fRec=fs*vSnd/(vSnd+vs);
+  const fMax=Math.max(1200,Math.ceil(fApp/200)*200+200);
   const mapF=f=>gy+gh-(f/fMax)*gh;
 
-  const yFs=mapF(S.fs2);
-  c.strokeStyle='rgba(255,255,255,.22)'; c.setLineDash([4,4]);
-  c.beginPath(); c.moveTo(gx,yFs); c.lineTo(gx+gw,yFs); c.stroke(); c.setLineDash([]);
-  c.fillStyle='#7c88a1'; c.font='11px -apple-system,sans-serif'; c.textAlign='right';
-  c.fillText(`fₛ=${S.fs2}`,gx-6,yFs+4);
+  drawVRuler(c, gx, gy, gy+gh, 0, fMax, Math.round(fMax/3/100)*100||400, 2, true);
+  c.strokeStyle='rgba(203,213,225,.10)'; c.beginPath(); c.moveTo(gx,gy+gh+0.5); c.lineTo(gx+gw,gy+gh+0.5); c.stroke();
+
+  const yFs=mapF(fs);
+  c.strokeStyle='rgba(203,213,225,.12)'; c.setLineDash([4,4]);
+  c.beginPath(); c.moveTo(gx,yFs+0.5); c.lineTo(gx+gw,yFs+0.5); c.stroke(); c.setLineDash([]);
+  c.fillStyle='rgba(148,163,184,.58)'; c.font=`500 10px ${MONO}`; c.textAlign='right';
+  c.fillText(`fₛ=${Math.round(fs)}`,gx+gw,yFs-5);
 
   const yApp=mapF(fApp), yRec=mapF(fRec), midG=gx+gw*0.5;
-  c.strokeStyle='#fbbf24'; c.lineWidth=2.5; c.beginPath();
-  if(S.m2Mode==='passby'){
-    c.moveTo(gx,yApp); c.lineTo(midG-6,yApp); c.lineTo(midG+6,yRec); c.lineTo(gx+gw,yRec);
-  } else if(S.m2Mode==='towards'){
-    c.moveTo(gx,yApp); c.lineTo(gx+gw,yApp);
-  } else {
-    c.moveTo(gx,yRec); c.lineTo(gx+gw,yRec);
-  }
-  c.stroke();
+  c.save();
+  c.fillStyle='rgba(251,191,36,.09)';
+  c.beginPath(); c.moveTo(gx,gy+gh);
+  if(S.m2Mode==='passby'){c.lineTo(gx,yApp); c.lineTo(midG-6,yApp); c.lineTo(midG+6,yRec); c.lineTo(gx+gw,yRec);}
+  else if(S.m2Mode==='towards'){c.lineTo(gx,yApp); c.lineTo(gx+gw,yApp);}
+  else {c.lineTo(gx,yRec); c.lineTo(gx+gw,yRec);}
+  c.lineTo(gx+gw,gy+gh); c.closePath(); c.fill();
+
+  c.shadowColor='#fbbf24'; c.shadowBlur=11;
+  c.strokeStyle='#fbbf24'; c.lineWidth=2.6; c.beginPath();
+  if(S.m2Mode==='passby'){c.moveTo(gx,yApp); c.lineTo(midG-6,yApp); c.lineTo(midG+6,yRec); c.lineTo(gx+gw,yRec);}
+  else if(S.m2Mode==='towards'){c.moveTo(gx,yApp); c.lineTo(gx+gw,yApp);}
+  else {c.moveTo(gx,yRec); c.lineTo(gx+gw,yRec);}
+  c.stroke(); c.restore();
 
   const approaching=(dir>0&&srcX2<obsX)||(dir<0&&srcX2>obsX);
   const curF=approaching?fApp:fRec;
   const dotX=S.m2Mode==='passby'?(gx+Math.max(0,Math.min(1,srcX2/w))*gw):(gx+gw*0.5);
   c.fillStyle='#34d399'; c.beginPath(); c.arc(dotX,mapF(curF),5,0,TAU); c.fill();
-  c.fillStyle='#fbbf24'; c.textAlign='left';
-  c.fillText(`${T('m2CvGraph')} · ${curF.toFixed(1)} Hz`,gx,splitY+15);
+  c.fillStyle='#fbbf24'; c.font=`600 11px ${MONO}`; c.textAlign='left';
+  c.fillText(`${T('m2CvGraph')} · ${curF.toFixed(1)} Hz`,gx+4,splitY+16);
 }
 
-/* ---------- 3. 7.4-7.5 POLARISATION ---------- */
+/* ---------- 3. 7.4-7.5 TRUE 3D PERSPECTIVE POLARISATION ---------- */
 function d3(){
   const v=ensureCanvas('m3'); if(!v)return;
   const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
-  const t=M.m3.t, th=S.a3*Math.PI/180, splitX=Math.round(w*0.65), cy=h/2;
+  drawDarkroomGrid(c,w,h,48);
 
-  c.strokeStyle='rgba(255,255,255,.1)'; c.lineWidth=1;
-  c.beginPath(); c.moveTo(16,cy); c.lineTo(splitX-16,cy); c.stroke();
+  const t=M.m3.t;
+  const thDeg=V('a3');
+  const th=thDeg*Math.PI/180;
+  const mix3=Math.max(0,Math.min(1,V('m3Three')));
 
-  const px=56, ax1=S.m3Mode==='two'?splitX-95:Math.round(splitX*0.44), ax2=splitX-68;
-  c.strokeStyle='#38bdf8'; c.lineWidth=2.3; c.beginPath();
-  for(let x=16;x<px;x+=2){const y=28*Math.sin(TAU*(x/56-t*2)); x===16?c.moveTo(x,cy+y):c.lineTo(x,cy+y);}
+  const z0x=w*0.08, z1x=w*0.90;
+  const z0y=h*0.54, z1y=h*0.44;
+  const proj=(z,x,y)=>({
+    X: z0x + z*(z1x-z0x) + x*0.44,
+    Y: z0y + z*(z1y-z0y) - y*0.92 + x*0.24
+  });
+
+  const pStart=proj(-0.03,0,0), pEnd=proj(1.03,0,0);
+  c.strokeStyle='rgba(203,213,225,.11)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(pStart.X,pStart.Y); c.lineTo(pEnd.X,pEnd.Y);
+  for(let z=0;z<=1.001;z+=0.05){
+    const a=proj(z,0,-4), b=proj(z,0,4);
+    c.moveTo(a.X,a.Y); c.lineTo(b.X,b.Y);
+  }
   c.stroke();
-  c.fillStyle='#1e293b'; c.fillRect(px-4,cy-48,8,96);
-  c.strokeStyle='#34d399'; c.lineWidth=2.5;
-  c.beginPath(); c.moveTo(px,cy-38); c.lineTo(px,cy+38); c.stroke();
-  c.fillStyle='#34d399'; c.font='600 11px -apple-system,sans-serif'; c.textAlign='center';
-  c.fillText('0°',px,cy+62);
 
-  c.strokeStyle='#38bdf8'; c.lineWidth=2.3; c.beginPath();
-  for(let x=px+8;x<ax1-8;x+=2){const y=28*Math.sin(TAU*(x/56-t*2)); x===px+8?c.moveTo(x,cy+y):c.lineTo(x,cy+y);}
-  c.stroke();
+  function drawGlassFilter(zPos, ang, rimCol, label, alpha=1, showScale=false){
+    if(alpha<0.02)return;
+    c.save(); c.globalAlpha=alpha;
+    const R=74, segs=48;
+    c.beginPath();
+    for(let i=0;i<=segs;i++){
+      const a=(i/segs)*TAU;
+      const pt=proj(zPos, R*Math.sin(a), R*Math.cos(a));
+      i===0?c.moveTo(pt.X,pt.Y):c.lineTo(pt.X,pt.Y);
+    }
+    c.closePath();
+    c.fillStyle='rgba(10,16,32,.48)'; c.fill();
+    c.fillStyle=rimCol.replace('1)','0.07)'); c.fill();
 
-  c.save(); c.translate(ax1,cy); c.rotate(th);
-  c.fillStyle='#1e293b'; c.fillRect(-4,-48,8,96);
-  c.strokeStyle='#fbbf24'; c.lineWidth=2.5;
-  c.beginPath(); c.moveTo(0,-38); c.lineTo(0,38); c.stroke();
-  c.restore();
-  c.strokeStyle='rgba(251,191,36,.75)'; c.lineWidth=1.4;
-  c.beginPath(); c.arc(ax1,cy,50,-Math.PI/2,-Math.PI/2+th); c.stroke();
-  c.fillStyle='#fbbf24'; c.fillText(`θ=${S.a3}°`,ax1,cy-56);
+    if(showScale){
+      c.strokeStyle='rgba(203,213,225,.18)'; c.lineWidth=1;
+      c.beginPath();
+      for(let deg=0;deg<360;deg+=15){
+        const rad=deg*Math.PI/180;
+        const rIn=(deg%45===0)?R+1:R+3, rOut=(deg%45===0)?R+9:R+6;
+        const a=proj(zPos, rIn*Math.sin(rad), rIn*Math.cos(rad));
+        const b=proj(zPos, rOut*Math.sin(rad), rOut*Math.cos(rad));
+        c.moveTo(a.X,a.Y); c.lineTo(b.X,b.Y);
+      }
+      c.stroke();
+      c.fillStyle='rgba(148,163,184,.58)'; c.font=`500 9.5px ${MONO}`; c.textAlign='center';
+      [0,90].forEach(deg=>{
+        const rad=deg*Math.PI/180;
+        const rLbl=deg===90?R+22:R+16;
+        const pt=proj(zPos,rLbl*Math.sin(rad),rLbl*Math.cos(rad));
+        c.fillText(`${deg}°`,pt.X,pt.Y+3);
+      });
+    }
+
+    const dx=Math.sin(ang), dy=Math.cos(ang);
+    const px=Math.cos(ang), py=-Math.sin(ang);
+    c.strokeStyle=rimCol.replace('1)','0.22)'); c.lineWidth=1;
+    for(let off=-56; off<=56; off+=14){
+      const chord=Math.sqrt(Math.max(0,R*R-off*off));
+      const a=proj(zPos, px*off - dx*chord, py*off - dy*chord);
+      const b=proj(zPos, px*off + dx*chord, py*off + dy*chord);
+      c.beginPath(); c.moveTo(a.X,a.Y); c.lineTo(b.X,b.Y); c.stroke();
+    }
+
+    const axA=proj(zPos,-dx*(R-6),-dy*(R-6)), axB=proj(zPos,dx*(R-6),dy*(R-6));
+    c.save(); c.shadowColor=rimCol; c.shadowBlur=10;
+    c.strokeStyle=rimCol; c.lineWidth=2.3;
+    c.beginPath(); c.moveTo(axA.X,axA.Y); c.lineTo(axB.X,axB.Y); c.stroke();
+    c.restore();
+
+    c.beginPath();
+    for(let i=0;i<=segs;i++){
+      const a=(i/segs)*TAU;
+      const pt=proj(zPos, R*Math.sin(a), R*Math.cos(a));
+      i===0?c.moveTo(pt.X,pt.Y):c.lineTo(pt.X,pt.Y);
+    }
+    c.closePath();
+    c.strokeStyle=rimCol; c.lineWidth=2.4; c.stroke();
+
+    const lblPt=proj(zPos,0,-R-24);
+    c.fillStyle=rimCol; c.font=`600 11px ${MONO}`; c.textAlign='center';
+    c.fillText(label,lblPt.X,lblPt.Y);
+    c.restore();
+  }
+
+  function drawWave3D(zA, zB, ang, ampPx, rgbStr, alphaScale=1){
+    if(alphaScale<0.02)return;
+    const steps=90, dx=Math.sin(ang), dy=Math.cos(ang);
+    c.beginPath();
+    const p0=proj(zA,0,0); c.moveTo(p0.X,p0.Y);
+    for(let i=0;i<=steps;i++){
+      const z=zA+(i/steps)*(zB-zA);
+      const val=ampPx*Math.sin(TAU*(z*4.8 - t*1.5));
+      const p=proj(z, dx*val, dy*val);
+      c.lineTo(p.X,p.Y);
+    }
+    const p1=proj(zB,0,0); c.lineTo(p1.X,p1.Y); c.closePath();
+    c.fillStyle=`rgba(${rgbStr},${(0.16*alphaScale).toFixed(3)})`;
+    c.fill();
+
+    c.strokeStyle=`rgba(${rgbStr},${(0.36*alphaScale).toFixed(3)})`; c.lineWidth=1;
+    for(let i=2;i<steps;i+=5){
+      const z=zA+(i/steps)*(zB-zA);
+      const val=ampPx*Math.sin(TAU*(z*4.8 - t*1.5));
+      const base=proj(z,0,0), tip=proj(z,dx*val,dy*val);
+      c.beginPath(); c.moveTo(base.X,base.Y); c.lineTo(tip.X,tip.Y); c.stroke();
+    }
+
+    c.save();
+    c.shadowColor=`rgba(${rgbStr},0.95)`; c.shadowBlur=13*alphaScale;
+    c.strokeStyle=`rgba(${rgbStr},${Math.max(0.14,alphaScale).toFixed(3)})`;
+    c.lineWidth=2.8;
+    c.beginPath();
+    for(let i=0;i<=steps;i++){
+      const z=zA+(i/steps)*(zB-zA);
+      const val=ampPx*Math.sin(TAU*(z*4.8 - t*1.5));
+      const p=proj(z, dx*val, dy*val);
+      i===0?c.moveTo(p.X,p.Y):c.lineTo(p.X,p.Y);
+    }
+    c.stroke(); c.restore();
+  }
+
+  const A0=58, zP1=0.22;
+  const zA1=0.60 - mix3*0.08;
+  const zA2=0.80;
+
+  drawWave3D(0.0, zP1, Math.PI/2, A0*0.52, '148,163,184', 0.25);
+  drawWave3D(0.0, zP1, 0, A0, '56,189,248', 0.95);
+  drawGlassFilter(zP1, 0, 'rgba(52,211,153,1)', T('m3CvP1'), 1, false);
+
+  drawWave3D(zP1, zA1, 0, A0, '56,189,248', 1.0);
+  drawGlassFilter(zA1, th, 'rgba(251,191,36,1)', `${T('m3CvA1')} ${Math.round(thDeg)}°`, 1, true);
 
   const cos1=Math.cos(th), I1=cos1*cos1;
-  let Ifinal=I1;
-  if(S.m3Mode==='two'){
-    c.strokeStyle=`rgba(251,191,36,${0.18+0.82*I1})`; c.lineWidth=2.3; c.beginPath();
-    for(let x=ax1+8;x<splitX-16;x+=2){const y=28*Math.sin(TAU*(x/56-t*2))*cos1; x===ax1+8?c.moveTo(x,cy+y):c.lineTo(x,cy+y);}
-    c.stroke();
+  const amp2=cos1*Math.sin(th), I2=amp2*amp2;
+  const Ifinal=I1*(1-mix3) + I2*mix3;
+
+  if(mix3<0.02){
+    drawWave3D(zA1, 1.0, th, A0*cos1, '251,191,36', 0.22+0.78*I1);
   } else {
-    c.strokeStyle=`rgba(251,191,36,${0.2+0.8*I1})`; c.lineWidth=2.3; c.beginPath();
-    for(let x=ax1+8;x<ax2-8;x+=2){const y=28*Math.sin(TAU*(x/56-t*2))*cos1; x===ax1+8?c.moveTo(x,cy+y):c.lineTo(x,cy+y);}
-    c.stroke();
-    c.save(); c.translate(ax2,cy); c.rotate(Math.PI/2);
-    c.fillStyle='#1e293b'; c.fillRect(-4,-48,8,96);
-    c.strokeStyle='#fb7185'; c.lineWidth=2.5;
-    c.beginPath(); c.moveTo(0,-38); c.lineTo(0,38); c.stroke();
-    c.restore();
-    c.fillStyle='#fb7185'; c.fillText('90°',ax2,cy+62);
-    const amp2=cos1*Math.sin(th); Ifinal=amp2*amp2;
-    c.strokeStyle=`rgba(52,211,153,${0.18+0.82*Ifinal})`; c.lineWidth=2.3; c.beginPath();
-    for(let x=ax2+8;x<splitX-16;x+=2){const y=28*Math.sin(TAU*(x/56-t*2))*amp2; x===ax2+8?c.moveTo(x,cy+y):c.lineTo(x,cy+y);}
-    c.stroke();
+    drawWave3D(zA1, zA2, th, A0*cos1, '251,191,36', 0.22+0.78*I1);
+    if(mix3<0.98)drawWave3D(zA2, 1.0, th, A0*cos1, '251,191,36', (1-mix3)*(0.22+0.78*I1));
+    drawGlassFilter(zA2, Math.PI/2, 'rgba(251,113,133,1)', T('m3CvA2'), mix3, false);
+    drawWave3D(zA2, 1.0, Math.PI/2, A0*amp2, '52,211,153', mix3*(0.18+0.82*I2));
   }
 
-  c.strokeStyle='rgba(255,255,255,.1)'; c.lineWidth=1;
-  c.beginPath(); c.moveTo(splitX,16); c.lineTo(splitX,h-16); c.stroke();
-  const gx=splitX+34, gy=40, gw=w-gx-20, gh=h-82;
-  c.strokeStyle='#475569'; c.beginPath();
-  c.moveTo(gx,gy); c.lineTo(gx,gy+gh); c.lineTo(gx+gw,gy+gh); c.stroke();
-  c.strokeStyle='#34d399'; c.lineWidth=2.4; c.beginPath();
-  for(let deg=0;deg<=180;deg+=2){
+  const iw=182, ih=98, ix=w-iw-16, iy=h-ih-14;
+  c.fillStyle='rgba(5,9,18,.84)';
+  c.strokeStyle='rgba(203,213,225,.11)'; c.lineWidth=1;
+  c.beginPath(); c.roundRect(ix,iy,iw,ih,10); c.fill(); c.stroke();
+
+  const gx=ix+26, gy=iy+22, gw=iw-38, gh=ih-40;
+  c.strokeStyle='rgba(203,213,225,.12)';
+  c.beginPath(); c.moveTo(gx,gy); c.lineTo(gx,gy+gh); c.lineTo(gx+gw,gy+gh); c.stroke();
+  c.save(); c.shadowColor='#34d399'; c.shadowBlur=8;
+  c.strokeStyle='#34d399'; c.lineWidth=2.1; c.beginPath();
+  for(let deg=0;deg<=180;deg+=3){
     const rad=deg*Math.PI/180;
-    const val=S.m3Mode==='two'?Math.pow(Math.cos(rad),2):Math.pow(Math.cos(rad)*Math.sin(rad),2);
-    const pxG=gx+(deg/180)*gw, pyG=gy+gh-val*gh;
-    deg===0?c.moveTo(pxG,pyG):c.lineTo(pxG,pyG);
+    const vTwo=Math.pow(Math.cos(rad),2), vThree=Math.pow(Math.cos(rad)*Math.sin(rad),2);
+    const val=vTwo*(1-mix3)+vThree*mix3;
+    const px=gx+(deg/180)*gw, py=gy+gh-val*gh;
+    deg===0?c.moveTo(px,py):c.lineTo(px,py);
   }
-  c.stroke();
-  const mx=gx+(S.a3/180)*gw, my=gy+gh-Ifinal*gh;
-  c.fillStyle='#fbbf24'; c.beginPath(); c.arc(mx,my,5.5,0,TAU); c.fill();
-  c.fillStyle='#7c88a1'; c.font='11px -apple-system,sans-serif'; c.textAlign='center';
-  c.fillText('0°',gx,gy+gh+14); c.fillText('90°',gx+gw/2,gy+gh+14); c.fillText('180°',gx+gw,gy+gh+14);
-  c.fillStyle='#f8fafc'; c.fillText(S.m3Mode==='two'?'I/I₀ = cos²θ':'I/I₀ = cos²θ·sin²θ',gx+gw/2,24);
-  c.textAlign='right'; c.fillStyle='#7c88a1';
-  c.fillText('1.0',gx-6,gy+4); c.fillText('0',gx-6,gy+gh+4);
+  c.stroke(); c.restore();
+  const mx=gx+(thDeg/180)*gw, my=gy+gh-Ifinal*gh;
+  c.fillStyle='#fbbf24'; c.beginPath(); c.arc(mx,my,4.5,0,TAU); c.fill();
+  c.fillStyle='#cbd5e1'; c.font=`600 9.5px ${MONO}`; c.textAlign='center';
+  c.fillText(mix3>0.5?'I/I₀ = cos²θ·sin²θ':'I/I₀ = cos²θ',ix+iw/2,iy+14);
+  c.fillStyle='rgba(148,163,184,.58)'; c.font=`500 9px ${MONO}`;
+  c.fillText('0°',gx,gy+gh+12); c.fillText('90°',gx+gw/2,gy+gh+12); c.fillText('180°',gx+gw,gy+gh+12);
 }
 
-/* ---------- 4. 8.1 STATIONARY WAVES ---------- */
+/* ---------- 4. 8.1 STATIONARY WAVES (SMOOTH HARMONIC MORPHING + RULER) ---------- */
 function d4(){
   const v=ensureCanvas('m4'); if(!v)return;
   const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
-  const mid=h/2, pad=46, usableW=Math.max(60,w-pad*2), A=76, t=M.m4.t;
-  const mode=S.m4Mode, n=S.n4;
-  const spatial=u=>{
-    if(mode==='string')return Math.sin(Math.PI*n*u);
-    if(mode==='closed')return Math.sin(Math.PI*(2*n-1)*0.5*u);
-    if(mode==='open')return Math.cos(Math.PI*n*u);
-    return Math.sin(Math.PI*n*(1-u));
+  drawDarkroomGrid(c,w,h,48);
+  const mid=h/2-8, pad=54, usableW=Math.max(60,w-pad*2), A=94, t=M.m4.t;
+  const mode=S.m4Mode, nSmooth=V('n4'), nTarget=S.n4, Lsmooth=V('l4');
+  const spatial=(u,nVal)=>{
+    if(mode==='string')return Math.sin(Math.PI*nVal*u);
+    if(mode==='closed')return Math.sin(Math.PI*(2*nVal-1)*0.5*u);
+    if(mode==='open')return Math.cos(Math.PI*nVal*u);
+    return Math.sin(Math.PI*nVal*(1-u));
   };
-  const kFactor=mode==='closed'?(2*n-1)*0.5*Math.PI:n*Math.PI;
+  const kFactor=mode==='closed'?(2*nSmooth-1)*0.5*Math.PI:nSmooth*Math.PI;
 
-  c.strokeStyle='rgba(255,255,255,.1)'; c.lineWidth=1;
-  c.beginPath(); c.moveTo(pad,mid); c.lineTo(pad+usableW,mid); c.stroke();
+  c.strokeStyle='rgba(203,213,225,.10)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(pad,mid+0.5); c.lineTo(pad+usableW,mid+0.5); c.stroke();
+  drawHRuler(c, pad, pad+usableW, h-28, 0, Math.round(Lsmooth), Math.max(10,Math.round(Lsmooth/4/5)*5), 4, 'cm', false);
 
-  c.strokeStyle='#475569'; c.lineWidth=3;
+  c.strokeStyle='rgba(203,213,225,.22)'; c.lineWidth=2.5;
   if(mode==='string'){
     c.beginPath();
     c.moveTo(pad,mid-A-18); c.lineTo(pad,mid+A+18);
     c.moveTo(pad+usableW,mid-A-18); c.lineTo(pad+usableW,mid+A+18); c.stroke();
   } else if(mode==='closed'||mode==='open'){
+    c.fillStyle='rgba(203,213,225,.03)';
+    c.fillRect(pad,mid-A-16,usableW,2*(A+16));
     c.beginPath();
     c.moveTo(pad,mid-A-16); c.lineTo(pad+usableW,mid-A-16);
     c.moveTo(pad,mid+A+16); c.lineTo(pad+usableW,mid+A+16);
     if(mode==='closed'){c.moveTo(pad,mid-A-16); c.lineTo(pad,mid+A+16);}
     c.stroke();
   } else {
-    c.fillStyle='#1e293b'; c.fillRect(pad-28,mid-22,28,44);
-    c.fillStyle='#94a3b8'; c.fillRect(pad+usableW,mid-A-16,8,2*(A+16));
-    c.font='600 11px -apple-system,sans-serif'; c.textAlign='center';
-    c.fillStyle='#f8fafc'; c.fillText('Tx',pad-14,mid+4);
-    c.fillText(T('m4CvPlate'),pad+usableW-12,mid-A-22);
+    c.fillStyle='rgba(30,41,59,.8)'; c.fillRect(pad-32,mid-24,32,48);
+    c.strokeStyle='rgba(56,189,248,.45)'; c.lineWidth=1.4; c.strokeRect(pad-32,mid-24,32,48);
+    c.fillStyle='rgba(148,163,184,.55)'; c.fillRect(pad+usableW,mid-A-16,7,2*(A+16));
+    c.font=`600 10.5px ${MONO}`; c.textAlign='center';
+    c.fillStyle='#f8fafc'; c.fillText('Tx',pad-16,mid+4);
+    c.fillStyle='rgba(148,163,184,.65)'; c.fillText(T('m4CvPlate'),pad+usableW-16,mid-A-24);
   }
+
+  c.fillStyle='rgba(56,189,248,.055)';
+  c.beginPath();
+  for(let px=0;px<=usableW;px+=2){
+    const u=px/usableW, env=A*Math.abs(spatial(u,nSmooth));
+    px===0?c.moveTo(pad+px,mid-env):c.lineTo(pad+px,mid-env);
+  }
+  for(let px=usableW;px>=0;px-=2){
+    const u=px/usableW, env=A*Math.abs(spatial(u,nSmooth));
+    c.lineTo(pad+px,mid+env);
+  }
+  c.closePath(); c.fill();
 
   if(S.sup4){
     const drawComp=(dir,col)=>{
-      c.strokeStyle=col; c.lineWidth=1.4; c.setLineDash([5,4]); c.beginPath();
+      c.strokeStyle=col; c.lineWidth=1.2; c.setLineDash([4,4]); c.beginPath();
       for(let px=0;px<=usableW;px+=2){
         const u=px/usableW;
         let y;
@@ -1332,16 +1845,16 @@ function d4(){
       }
       c.stroke();
     };
-    drawComp(1,'rgba(52,211,153,.55)');
-    drawComp(-1,'rgba(251,113,133,.55)');
+    drawComp(1,'rgba(52,211,153,.32)');
+    drawComp(-1,'rgba(251,113,133,.32)');
     c.setLineDash([]);
   }
 
-  c.strokeStyle='rgba(251,191,36,.32)'; c.lineWidth=1.2; c.setLineDash([3,4]);
+  c.strokeStyle='rgba(251,191,36,.16)'; c.lineWidth=1; c.setLineDash([3,4]);
   for(const sgn of [1,-1]){
     c.beginPath();
     for(let px=0;px<=usableW;px+=2){
-      const u=px/usableW, env=sgn*A*spatial(u);
+      const u=px/usableW, env=sgn*A*spatial(u,nSmooth);
       px?c.lineTo(pad+px,mid-env):c.moveTo(pad+px,mid-env);
     }
     c.stroke();
@@ -1349,241 +1862,358 @@ function d4(){
   c.setLineDash([]);
 
   const cosT=Math.cos(TAU*t);
-  c.strokeStyle='#38bdf8'; c.lineWidth=2.8; c.beginPath();
+  c.save(); c.shadowColor='#38bdf8'; c.shadowBlur=15;
+  c.strokeStyle='#38bdf8'; c.lineWidth=3; c.beginPath();
   for(let px=0;px<=usableW;px+=2){
-    const u=px/usableW, y=A*spatial(u)*cosT;
+    const u=px/usableW, y=A*spatial(u,nSmooth)*cosT;
     px?c.lineTo(pad+px,mid-y):c.moveTo(pad+px,mid-y);
   }
-  c.stroke();
+  c.stroke(); c.restore();
 
-  const nodes=[], antis=[];
-  if(mode==='string'||mode==='microwave'){
-    for(let i=0;i<=n;i++)nodes.push(i/n);
-    for(let i=0;i<n;i++)antis.push((i+0.5)/n);
-  } else if(mode==='closed'){
-    const m=2*n-1;
-    for(let i=0;i<n;i++)nodes.push((2*i)/m);
-    for(let i=0;i<n;i++)antis.push((2*i+1)/m);
-  } else {
-    for(let i=0;i<n;i++)nodes.push((i+0.5)/n);
-    for(let i=0;i<=n;i++)antis.push(i/n);
+  const settleAlpha=Math.max(0, 1 - Math.abs(nSmooth-nTarget)*2.2);
+  if(settleAlpha>0.02){
+    const nodes=[], antis=[];
+    if(mode==='string'||mode==='microwave'){
+      for(let i=0;i<=nTarget;i++)nodes.push(i/nTarget);
+      for(let i=0;i<nTarget;i++)antis.push((i+0.5)/nTarget);
+    } else if(mode==='closed'){
+      const m=2*nTarget-1;
+      for(let i=0;i<nTarget;i++)nodes.push((2*i)/m);
+      for(let i=0;i<nTarget;i++)antis.push((2*i+1)/m);
+    } else {
+      for(let i=0;i<nTarget;i++)nodes.push((i+0.5)/nTarget);
+      for(let i=0;i<=nTarget;i++)antis.push(i/nTarget);
+    }
+    c.save(); c.globalAlpha=settleAlpha;
+    c.font=`700 10.5px ${MONO}`; c.textAlign='center';
+    nodes.forEach(u=>{
+      const x=pad+u*usableW;
+      c.save(); c.shadowColor='#fb7185'; c.shadowBlur=10;
+      c.fillStyle='#fb7185'; c.beginPath(); c.arc(x,mid,5,0,TAU); c.fill();
+      c.restore(); c.fillStyle='#fb7185'; c.fillText('N',x,mid+18);
+    });
+    antis.forEach(u=>{
+      const x=pad+u*usableW, y=A*spatial(u,nTarget)*cosT;
+      c.save(); c.shadowColor='#34d399'; c.shadowBlur=10;
+      c.fillStyle='#34d399'; c.beginPath(); c.arc(x,mid-y,5,0,TAU); c.fill();
+      c.restore(); c.fillStyle='#34d399'; c.fillText('A',x,mid-A-24);
+    });
+    c.restore();
   }
-  c.font='600 11px -apple-system,sans-serif'; c.textAlign='center';
-  nodes.forEach(u=>{
-    const x=pad+u*usableW;
-    c.fillStyle='#fb7185'; c.beginPath(); c.arc(x,mid,5,0,TAU); c.fill();
-    c.fillText('N',x,mid+18);
-  });
-  antis.forEach(u=>{
-    const x=pad+u*usableW, y=A*spatial(u)*cosT;
-    c.fillStyle='#34d399'; c.beginPath(); c.arc(x,mid-y,5,0,TAU); c.fill();
-    c.fillText('A',x,mid-A-22);
-  });
 
-  c.textAlign='left'; c.fillStyle='#7c88a1';
-  c.fillText(I18N[lang].m4CvModes[mode],12,18);
+  c.textAlign='left'; c.fillStyle='rgba(148,163,184,.58)'; c.font=`600 11px ${MONO}`;
+  c.fillText(`${I18N[lang].m4CvModes[mode]} · n=${nTarget}`,14,22);
 }
 
-/* ---------- 5. 8.2 DIFFRACTION ---------- */
+/* ---------- 5. 8.2 ILLUMINATED RIPPLE TANK DIFFRACTION ---------- */
 function d5(){
   const v=ensureCanvas('m5'); if(!v)return;
   const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
-  const t=M.m5.t, bx=Math.round(w*0.30), cy=h/2;
-  const pxPerCm=22, lamPx=S.l5*pxPerCm, gapPx=Math.min(h-40,S.w5*pxPerCm);
+  drawDarkroomGrid(c,w,h,48);
+  const t=M.m5.t, wGap=V('w5'), lam=V('l5');
+  const bx=Math.round(w*0.30), cy=h/2+6;
+  const pxPerCm=26, lamPx=lam*pxPerCm, gapPx=Math.min(h-68,wGap*pxPerCm);
   const phase=(t*1.2)%1;
 
-  c.strokeStyle='#38bdf8'; c.lineWidth=2.5;
+  const totalCm=Math.round((w-32)/pxPerCm);
+  drawHRuler(c, 16, 16+totalCm*pxPerCm, 26, 0, totalCm, 5, 5, 'cm', true);
+
+  const tankG=c.createRadialGradient(bx,cy,10,bx+160,cy,w*0.8);
+  tankG.addColorStop(0,'rgba(14,165,233,.13)');
+  tankG.addColorStop(1,'rgba(2,6,23,0)');
+  c.fillStyle=tankG; c.fillRect(0,32,w,h-32);
+
   for(let x=phase*lamPx; x<bx-4; x+=lamPx){
-    c.beginPath(); c.moveTo(x,18); c.lineTo(x,h-18); c.stroke();
+    c.strokeStyle='rgba(56,189,248,.16)'; c.lineWidth=9;
+    c.beginPath(); c.moveTo(x,34); c.lineTo(x,h-20); c.stroke();
+    c.strokeStyle='#38bdf8'; c.lineWidth=2.5;
+    c.beginPath(); c.moveTo(x,34); c.lineTo(x,h-20); c.stroke();
   }
 
-  const ratio=S.w5/S.l5;
-  const maxAngle=Math.min(Math.PI/2,Math.max(0.18,1.35/Math.pow(Math.max(0.5,ratio),0.85)));
+  const ratio=wGap/lam;
+  const maxAngle=Math.min(Math.PI/2,Math.max(0.16,1.38/Math.pow(Math.max(0.5,ratio),0.85)));
   const flatHalf=Math.max(0,(gapPx/2)*Math.min(1,Math.max(0,(ratio-0.8)/3.0)));
-  const maxR=w-bx+40;
+  const maxR=w-bx+60;
 
-  c.save(); c.beginPath(); c.rect(bx,16,w-bx,h-32); c.clip();
+  c.save(); c.beginPath(); c.rect(bx,34,w-bx,h-54); c.clip();
   for(let r=phase*lamPx; r<maxR; r+=lamPx){
-    const alpha=Math.max(0.15,1-r/(w*0.85));
-    c.strokeStyle=`rgba(56,189,248,${alpha.toFixed(3)})`; c.lineWidth=2.4;
-    c.beginPath();
-    if(flatHalf<2){
-      c.arc(bx,cy,r,-maxAngle,maxAngle);
-    } else {
-      const topY=cy-flatHalf, botY=cy+flatHalf;
-      c.arc(bx,topY,r,-maxAngle,0); c.lineTo(bx+r,botY); c.arc(bx,botY,r,0,maxAngle);
-    }
-    c.stroke();
+    const alpha=Math.max(0.14,1-r/(w*0.85));
+    const drawWave=(lw,col)=>{
+      c.strokeStyle=col; c.lineWidth=lw; c.beginPath();
+      if(flatHalf<2){
+        c.arc(bx,cy,r,-maxAngle,maxAngle);
+      } else {
+        const topY=cy-flatHalf, botY=cy+flatHalf;
+        c.arc(bx,topY,r,-maxAngle,0); c.lineTo(bx+r,botY); c.arc(bx,botY,r,0,maxAngle);
+      }
+      c.stroke();
+    };
+    drawWave(9,`rgba(56,189,248,${(alpha*0.18).toFixed(3)})`);
+    drawWave(2.5,`rgba(56,189,248,${alpha.toFixed(3)})`);
   }
   c.restore();
 
-  c.fillStyle='#334155';
-  c.fillRect(bx-5,14,10,Math.max(0,cy-gapPx/2-14));
-  c.fillRect(bx-5,cy+gapPx/2,10,Math.max(0,h-14-(cy+gapPx/2)));
-  c.strokeStyle='#fbbf24'; c.lineWidth=1.5;
-  c.beginPath(); c.moveTo(bx-14,cy-gapPx/2); c.lineTo(bx-14,cy+gapPx/2); c.stroke();
-  c.fillStyle='#fbbf24'; c.font='600 12px -apple-system,sans-serif'; c.textAlign='right';
-  c.fillText(`w=${S.w5.toFixed(1)}`,bx-18,cy+4);
-  c.fillStyle='#34d399'; c.textAlign='left';
-  c.fillText(`λ = ${S.l5.toFixed(1)} cm (${T('m5CvLam')})`,14,h-10);
+  const barG=c.createLinearGradient(bx-5,0,bx+5,0);
+  barG.addColorStop(0,'#1e293b'); barG.addColorStop(0.5,'#475569'); barG.addColorStop(1,'#1e293b');
+  c.fillStyle=barG;
+  c.fillRect(bx-5,34,10,Math.max(0,cy-gapPx/2-34));
+  c.fillRect(bx-5,cy+gapPx/2,10,Math.max(0,h-20-(cy+gapPx/2)));
+
+  c.strokeStyle='rgba(251,191,36,.7)'; c.lineWidth=1.4;
+  c.beginPath(); c.moveTo(bx-14,cy-gapPx/2); c.lineTo(bx-14,cy+gapPx/2);
+  c.moveTo(bx-18,cy-gapPx/2); c.lineTo(bx-10,cy-gapPx/2);
+  c.moveTo(bx-18,cy+gapPx/2); c.lineTo(bx-10,cy+gapPx/2); c.stroke();
+  c.fillStyle='#fbbf24'; c.font=`600 11px ${MONO}`; c.textAlign='right';
+  c.fillText(`w=${wGap.toFixed(1)}`,bx-22,cy+4);
+  c.fillStyle='rgba(52,211,153,.85)'; c.textAlign='left';
+  c.fillText(`λ = ${lam.toFixed(1)} cm (${T('m5CvLam')})`,16,h-8);
 }
 
-/* ---------- 6. 8.3 DOUBLE-SLIT ---------- */
+/* ---------- 6. 8.3 LUMINOUS OPTICAL DARKROOM DOUBLE-SLIT (ADAPTIVE 60FPS SPRING) ---------- */
 const d6Cache={key:'',canvas:document.createElement('canvas')};
-let d6Geom={sx:56,ex:400,sy:177,gap:30,lamPx:18};
+let d6Geom={sx:92,ex:440,sy:225,gap:30,lamPx:18};
 function d6(){
   const v=ensureCanvas('m6'); if(!v)return;
   const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
-  const sx=56, sy=h/2, plotW=Math.min(190,Math.round(w*0.22));
-  const fieldRightMax=w-plotW-24;
-  const gap=12+(S.a6/3.0)*52;
-  const minEx=Math.min(fieldRightMax-20,sx+120);
-  const ex=Math.round(minEx+((S.D6-0.5)/4.5)*Math.max(20,fieldRightMax-minEx));
+  const aVal=V('a6'), DVal=V('D6'), lVal=V('l6'), pYNorm=V('probeY6');
+  const moving=(Math.abs(S.a6-aVal)>0.004||Math.abs(S.D6-DVal)>0.004||Math.abs(S.l6-lVal)>0.4);
+
+  const sx=92, sy=h/2, plotW=Math.min(176,Math.round(w*0.22));
+  const fieldRightMax=w-plotW-34;
+  const gap=14+(aVal/3.0)*58;
+  const minEx=Math.min(fieldRightMax-20,sx+130);
+  const ex=Math.round(minEx+((DVal-0.5)/4.5)*Math.max(20,fieldRightMax-minEx));
   const fieldW=Math.max(1,ex-sx);
-  const [R,G,B]=nmRGB(S.l6), col=`rgb(${R},${G},${B})`;
-  const lamPx=(S.l6/550)*18;
+  const [R,G,B]=nmRGB(lVal), col=`rgb(${R},${G},${B})`;
+  const lamPx=(lVal/550)*18;
   d6Geom={sx,ex,sy,gap,lamPx};
 
-  const cacheKey=`${w}|${h}|${S.l6}|${S.a6}|${S.D6}`;
+  c.fillStyle='#161e2e'; c.strokeStyle='rgba(203,213,225,.18)'; c.lineWidth=1.2;
+  c.beginPath(); c.roundRect(14,sy-16,36,32,6); c.fill(); c.stroke();
+  c.fillStyle='rgba(148,163,184,.78)'; c.font=`600 9.5px ${MONO}`; c.textAlign='center';
+  c.fillText(T('m6CvLaser'),32,sy+3.5);
+  const beamG=c.createLinearGradient(50,sy,sx,sy);
+  beamG.addColorStop(0,`rgba(${R},${G},${B},.58)`);
+  beamG.addColorStop(1,`rgba(${R},${G},${B},.16)`);
+  c.fillStyle=beamG;
+  c.beginPath(); c.moveTo(50,sy-5); c.lineTo(sx,sy-gap/2-12); c.lineTo(sx,sy+gap/2+12); c.lineTo(50,sy+5); c.closePath(); c.fill();
+
+  const scale=moving?0.5:1;
+  const cw=Math.max(1,Math.round(fieldW*scale)), ch=Math.max(1,Math.round(h*scale));
+  const cacheKey=`${cw}|${ch}|${Math.round(lVal)}|${aVal.toFixed(2)}|${DVal.toFixed(2)}`;
   if(d6Cache.key!==cacheKey){
     d6Cache.key=cacheKey;
-    d6Cache.canvas.width=fieldW; d6Cache.canvas.height=h;
+    d6Cache.canvas.width=cw; d6Cache.canvas.height=ch;
     const oc=d6Cache.canvas.getContext('2d');
-    const img=oc.createImageData(fieldW,h), data=img.data;
-    const s1y=sy-gap/2, s2y=sy+gap/2;
-    for(let py=0;py<h;py++){
+    const img=oc.createImageData(cw,ch), data=img.data;
+    const s1y=(sy-gap/2)*scale, s2y=(sy+gap/2)*scale, lamS=lamPx*scale, fadeS=64*scale;
+    for(let py=0;py<ch;py++){
       const dy1=py-s1y, dy2=py-s2y, d1sq=dy1*dy1, d2sq=dy2*dy2;
-      for(let px=0;px<fieldW;px++){
+      for(let px=0;px<cw;px++){
         const dxsq=px*px;
         const r1=Math.sqrt(dxsq+d1sq), r2=Math.sqrt(dxsq+d2sq);
-        const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
-        const fade=Math.min(1,px/70);
-        const idx=(py*fieldW+px)*4;
+        const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamS),2);
+        const fade=Math.min(1,px/fadeS);
+        const idx=(py*cw+px)*4;
         data[idx]=R; data[idx+1]=G; data[idx+2]=B;
-        data[idx+3]=Math.round(inten*fade*195);
+        data[idx+3]=Math.round(inten*fade*215);
       }
     }
     oc.putImageData(img,0,0);
   }
+  c.save(); c.globalCompositeOperation='lighter';
   c.drawImage(d6Cache.canvas,sx,0,fieldW,h);
+  c.restore();
+
+  c.strokeStyle='rgba(203,213,225,.09)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(sx,sy+0.5); c.lineTo(ex,sy+0.5); c.stroke();
 
   const slitHalf=4;
-  c.fillStyle='#334155';
+  c.fillStyle='#293548';
   c.fillRect(sx-4,16,8,Math.max(0,sy-gap/2-slitHalf-16));
   if(gap>slitHalf*2)c.fillRect(sx-4,sy-gap/2+slitHalf,8,gap-slitHalf*2);
   c.fillRect(sx-4,sy+gap/2+slitHalf,8,Math.max(0,h-16-(sy+gap/2+slitHalf)));
-  c.fillStyle=col;
+  c.save(); c.shadowColor=col; c.shadowBlur=12; c.fillStyle=col;
   c.beginPath(); c.arc(sx,sy-gap/2,4,0,TAU); c.fill();
   c.beginPath(); c.arc(sx,sy+gap/2,4,0,TAU); c.fill();
+  c.restore();
 
-  c.fillStyle='#121621'; c.fillRect(ex-2,16,14,h-32);
-  for(let py=20;py<h-20;py++){
+  c.fillStyle='#0c1322'; c.fillRect(ex-2,18,14,h-36);
+  for(let py=22;py<h-22;py++){
     const r1=Math.hypot(ex-sx,py-(sy-gap/2)), r2=Math.hypot(ex-sx,py-(sy+gap/2));
     const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
     c.fillStyle=`rgba(${R},${G},${B},${inten.toFixed(3)})`;
     c.fillRect(ex,py,10,1.5);
   }
+  drawVRuler(c, ex+14, 22, h-22, -20, 20, 10, 5, false);
 
-  const ix0=ex+24, iw=w-ix0-16;
-  if(iw>40){
-    c.strokeStyle='rgba(255,255,255,.14)'; c.lineWidth=1;
-    c.beginPath(); c.moveTo(ix0,20); c.lineTo(ix0,h-20); c.stroke();
-    c.strokeStyle=col; c.lineWidth=2.2; c.beginPath();
-    for(let py=20;py<h-20;py+=2){
+  const ix0=ex+44, iw=w-ix0-16;
+  if(iw>44){
+    c.strokeStyle='rgba(203,213,225,.10)'; c.lineWidth=1;
+    c.beginPath(); c.moveTo(ix0+0.5,22); c.lineTo(ix0+0.5,h-22); c.stroke();
+    drawHRuler(c, ix0, ix0+iw, h-22, 0, 1, 0.5, 2, '', false);
+
+    const ig=c.createLinearGradient(ix0,0,ix0+iw,0);
+    ig.addColorStop(0,`rgba(${R},${G},${B},.04)`);
+    ig.addColorStop(1,`rgba(${R},${G},${B},.38)`);
+    c.fillStyle=ig; c.beginPath(); c.moveTo(ix0,22);
+    for(let py=22;py<h-22;py+=2){
+      const r1=Math.hypot(ex-sx,py-(sy-gap/2)), r2=Math.hypot(ex-sx,py-(sy+gap/2));
+      const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
+      c.lineTo(ix0+inten*iw,py);
+    }
+    c.lineTo(ix0,h-22); c.closePath(); c.fill();
+
+    c.save(); c.shadowColor=col; c.shadowBlur=11;
+    c.strokeStyle=col; c.lineWidth=2.3; c.beginPath();
+    for(let py=22;py<h-22;py+=2){
       const r1=Math.hypot(ex-sx,py-(sy-gap/2)), r2=Math.hypot(ex-sx,py-(sy+gap/2));
       const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
       const px=ix0+inten*iw;
-      py===20?c.moveTo(px,py):c.lineTo(px,py);
+      py===22?c.moveTo(px,py):c.lineTo(px,py);
     }
-    c.stroke();
-    c.fillStyle='#7c88a1'; c.font='11px -apple-system,sans-serif'; c.textAlign='center';
+    c.stroke(); c.restore();
+    c.fillStyle='rgba(148,163,184,.58)'; c.font=`600 10.5px ${MONO}`; c.textAlign='center';
     c.fillText(T('m6CvInt'),ix0+iw/2,14);
   }
 
-  const probePy=Math.max(20,Math.min(h-20,S.probeY6*h));
-  c.strokeStyle='rgba(255,255,255,.72)'; c.lineWidth=1.3; c.setLineDash([4,3]);
+  const probePy=Math.max(22,Math.min(h-22,pYNorm*h));
+  c.strokeStyle='rgba(255,255,255,.28)'; c.lineWidth=1; c.setLineDash([4,4]);
   c.beginPath();
   c.moveTo(sx,sy-gap/2); c.lineTo(ex,probePy);
   c.moveTo(sx,sy+gap/2); c.lineTo(ex,probePy);
   c.stroke(); c.setLineDash([]);
-  c.fillStyle='#fff'; c.beginPath(); c.arc(ex+5,probePy,5,0,TAU); c.fill();
-  c.fillStyle='#fbbf24'; c.font='700 12px -apple-system,sans-serif'; c.textAlign='left';
-  c.fillText('P',ex+12,probePy+4);
+  c.save(); c.shadowColor='#fbbf24'; c.shadowBlur=12;
+  c.fillStyle='#fff'; c.beginPath(); c.arc(ex+5,probePy,4.8,0,TAU); c.fill();
+  c.restore();
 
-  c.fillStyle='#f8fafc'; c.font='600 12px -apple-system,sans-serif'; c.textAlign='center';
-  c.fillText('S₁',sx-18,sy-gap/2+4); c.fillText('S₂',sx-18,sy+gap/2+4);
-  c.fillText(T('m6CvScr'),ex+5,h-4);
+  const drLam=Math.abs(Math.hypot(ex-sx,probePy-(sy+gap/2))-Math.hypot(ex-sx,probePy-(sy-gap/2)))/lamPx;
+  const pillTxt=`P · Δr=${drLam.toFixed(2)}λ`;
+  c.font=`600 10px ${MONO}`;
+  const pw=c.measureText(pillTxt).width+14;
+  const pillX=Math.max(sx+12, ex-pw-12), pillY=Math.max(18,Math.min(h-36,probePy-11));
+  c.fillStyle='rgba(5,9,18,.88)'; c.strokeStyle='rgba(251,191,36,.48)'; c.lineWidth=1;
+  c.beginPath(); c.roundRect(pillX,pillY,pw,22,6); c.fill(); c.stroke();
+  c.fillStyle='#fbbf24'; c.textAlign='left'; c.fillText(pillTxt,pillX+7,pillY+14.5);
+
+  c.fillStyle='rgba(203,213,225,.75)'; c.font=`600 11px ${MONO}`; c.textAlign='center';
+  c.fillText('S₁',sx-16,sy-gap/2+4); c.fillText('S₂',sx-16,sy+gap/2+4);
+  c.fillText(T('m6CvScr'),ex+5,h-5);
 }
 
-/* ---------- 7. 8.4 DIFFRACTION GRATING ---------- */
+/* ---------- 7. 8.4 LUMINOUS DIFFRACTION GRATING (SMOOTH SPRING ORDERS + PROTRACTOR) ---------- */
 function d7(){
   const v=ensureCanvas('m7'); if(!v)return;
   const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
+  drawDarkroomGrid(c,w,h,48);
   const gx=Math.round(w*0.24), cy=h/2;
-  const Rarc=Math.min(w-gx-78,h*0.45);
-  const d_m=1/(S.N7*1000);
+  const Rarc=Math.min(w-gx-98,h*0.43);
+  const Nval=V('N7'), lVal=V('l7');
+  const d_m=1/(Nval*1000);
 
-  c.strokeStyle=S.m7Mode==='white'?'#ffffff':nmColor(S.l7); c.lineWidth=3.5;
-  c.beginPath(); c.moveTo(20,cy); c.lineTo(gx-4,cy); c.stroke();
-  c.fillStyle='#7c88a1'; c.font='11px -apple-system,sans-serif'; c.textAlign='left';
-  c.fillText(S.m7Mode==='white'?T('m7CvWhite'):T('m7CvMono'),22,cy-12);
+  c.strokeStyle='rgba(203,213,225,.12)'; c.lineWidth=2;
+  c.beginPath(); c.arc(gx,cy,Rarc,-Math.PI/2+0.03,Math.PI/2-0.03); c.stroke();
+  c.strokeStyle='rgba(203,213,225,.11)'; c.lineWidth=1;
+  c.beginPath();
+  for(let deg=-85;deg<=85;deg+=5){
+    const rad=deg*Math.PI/180, isMajor=(deg%15===0);
+    const r0=Rarc-(isMajor?8:4), r1=Rarc+(isMajor?3:1);
+    c.moveTo(gx+r0*Math.cos(rad),cy-r0*Math.sin(rad));
+    c.lineTo(gx+r1*Math.cos(rad),cy-r1*Math.sin(rad));
+  }
+  c.stroke();
+  c.fillStyle='rgba(148,163,184,.42)'; c.font=`500 9.5px ${MONO}`; c.textAlign='center';
+  [-60,-30,30,60].forEach(deg=>{
+    const rad=deg*Math.PI/180;
+    c.fillText(`${deg>0?'+':''}${deg}°`, gx+(Rarc-24)*Math.cos(rad), cy-(Rarc-24)*Math.sin(rad)+3);
+  });
 
-  c.strokeStyle='#475569'; c.lineWidth=5;
-  c.beginPath(); c.moveTo(gx,cy-70); c.lineTo(gx,cy+70); c.stroke();
-  c.strokeStyle='#34d399'; c.lineWidth=1;
-  for(let y=-55;y<=55;y+=8){c.beginPath(); c.moveTo(gx-4,cy+y); c.lineTo(gx+4,cy+y); c.stroke();}
-  c.fillStyle='#f8fafc'; c.textAlign='center';
-  c.fillText(`${T('m7CvGr')} (${S.N7}/mm)`,gx,cy+88);
+  c.strokeStyle='rgba(203,213,225,.09)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(20,cy+0.5); c.lineTo(gx+Rarc,cy+0.5); c.stroke();
 
-  c.strokeStyle='rgba(255,255,255,.15)'; c.lineWidth=4;
-  c.beginPath(); c.arc(gx,cy,Rarc,-Math.PI/2+0.05,Math.PI/2-0.05); c.stroke();
+  const incCol=S.m7Mode==='white'?'#ffffff':nmColor(lVal);
+  c.save(); c.shadowColor=incCol; c.shadowBlur=16;
+  c.strokeStyle=incCol; c.lineWidth=3.8;
+  c.beginPath(); c.moveTo(22,cy); c.lineTo(gx-5,cy); c.stroke();
+  c.restore();
+  c.fillStyle='rgba(148,163,184,.68)'; c.font=`600 10.5px ${MONO}`; c.textAlign='left';
+  c.fillText(S.m7Mode==='white'?T('m7CvWhite'):T('m7CvMono'),24,cy-14);
+
+  c.fillStyle='#1e293b'; c.fillRect(gx-5,cy-76,10,152);
+  c.strokeStyle='#34d399'; c.lineWidth=1.2;
+  for(let y=-62;y<=62;y+=7){c.beginPath(); c.moveTo(gx-4,cy+y); c.lineTo(gx+4,cy+y); c.stroke();}
+  c.fillStyle='rgba(203,213,225,.82)'; c.font=`600 10.5px ${MONO}`; c.textAlign='center';
+  c.fillText(`${T('m7CvGr')} (${Math.round(Nval)}/mm)`,gx,cy+96);
 
   if(S.m7Mode==='mono'){
-    const lam=S.l7*1e-9, nMax=Math.floor(d_m/lam), col=nmColor(S.l7);
-    for(let n=-nMax;n<=nMax;n++){
+    const lam=lVal*1e-9, col=nmColor(lVal);
+    const maxScan=Math.min(10, Math.ceil(d_m/lam));
+    c.save(); c.globalCompositeOperation='lighter';
+    for(let n=-maxScan;n<=maxScan;n++){
       const sinTh=(n*lam)/d_m;
-      if(Math.abs(sinTh)>1)continue;
+      if(Math.abs(sinTh)>=0.999)continue;
+      const edgeAlpha=Math.min(1, (1 - Math.abs(sinTh)) / 0.08);
       const th=Math.asin(sinTh);
       const ex=gx+Rarc*Math.cos(th), ey=cy-Rarc*Math.sin(th);
-      c.strokeStyle=col; c.lineWidth=n===0?2.8:1.9;
+      c.globalAlpha=edgeAlpha;
+      c.shadowColor=col; c.shadowBlur=14*edgeAlpha;
+      c.strokeStyle=col; c.lineWidth=n===0?3:2;
       c.beginPath(); c.moveTo(gx,cy); c.lineTo(ex,ey); c.stroke();
-      c.fillStyle=col; c.beginPath(); c.arc(ex,ey,n===0?5.5:4,0,TAU); c.fill();
-      const lx=gx+(Rarc+24)*Math.cos(th), ly=cy-(Rarc+24)*Math.sin(th);
-      c.fillStyle='#f8fafc'; c.font='11px -apple-system,sans-serif'; c.textAlign='left';
-      c.fillText(`n=${n} (${(th*180/Math.PI).toFixed(1)}°)`,lx-6,ly+4);
+      c.fillStyle=col; c.beginPath(); c.arc(ex,ey,n===0?6.5:5,0,TAU); c.fill();
+      c.fillStyle='#fff'; c.beginPath(); c.arc(ex,ey,2,0,TAU); c.fill();
     }
-    if(nMax>=1){
+    c.restore();
+
+    for(let n=-maxScan;n<=maxScan;n++){
+      const sinTh=(n*lam)/d_m;
+      if(Math.abs(sinTh)>=0.995)continue;
+      const edgeAlpha=Math.min(1, (1 - Math.abs(sinTh)) / 0.08);
+      const th=Math.asin(sinTh);
+      const lx=gx+(Rarc+22)*Math.cos(th), ly=cy-(Rarc+22)*Math.sin(th);
+      c.fillStyle=`rgba(226,232,240,${edgeAlpha.toFixed(3)})`;
+      c.font=`600 10.5px ${MONO}`; c.textAlign='left';
+      c.fillText(`n=${n} (${(th*180/Math.PI).toFixed(1)}°)`,lx-4,ly+3.5);
+    }
+    if(lam/d_m<0.99){
       const th1=Math.asin(lam/d_m);
-      c.strokeStyle='#fbbf24'; c.lineWidth=1.5;
-      c.beginPath(); c.arc(gx,cy,55,-th1,0); c.stroke();
-      c.fillStyle='#fbbf24'; c.fillText('θ₁',gx+60,cy-10);
+      c.strokeStyle='rgba(251,191,36,.75)'; c.lineWidth=1.4;
+      c.beginPath(); c.arc(gx,cy,56,-th1,0); c.stroke();
+      c.fillStyle='#fbbf24'; c.font=`700 11px ${MONO}`; c.fillText('θ₁',gx+62,cy-10);
     }
   } else {
-    c.strokeStyle='#ffffff'; c.lineWidth=3;
+    c.save(); c.globalCompositeOperation='lighter';
+    c.shadowColor='#ffffff'; c.shadowBlur=14;
+    c.strokeStyle='#ffffff'; c.lineWidth=3.2;
     c.beginPath(); c.moveTo(gx,cy); c.lineTo(gx+Rarc,cy); c.stroke();
-    c.fillStyle='#ffffff'; c.beginPath(); c.arc(gx+Rarc,cy,5.5,0,TAU); c.fill();
-    c.fillStyle='#f8fafc'; c.font='11px -apple-system,sans-serif'; c.textAlign='left';
-    c.fillText(T('m7CvZero'),gx+Rarc+10,cy+4);
+    c.fillStyle='#ffffff'; c.beginPath(); c.arc(gx+Rarc,cy,6,0,TAU); c.fill();
 
     const maxPossible=Math.min(4,Math.floor(d_m/400e-9));
     for(let n=1;n<=maxPossible;n++){
       for(const sgn of [1,-1]){
-        for(let wl=400;wl<=700;wl+=10){
+        for(let wl=400;wl<=700;wl+=8){
           const sinTh=(n*wl*1e-9)/d_m;
-          if(sinTh>0.995)continue;
+          if(sinTh>=0.996)continue;
+          const edgeAlpha=Math.min(1, (1-sinTh)/0.07);
           const th=sgn*Math.asin(sinTh);
           const ex=gx+Rarc*Math.cos(th), ey=cy-Rarc*Math.sin(th);
-          c.strokeStyle=nmColor(wl); c.lineWidth=1.6;
-          c.globalAlpha=0.55; c.beginPath(); c.moveTo(gx,cy); c.lineTo(ex,ey); c.stroke();
-          c.globalAlpha=1;
-          c.fillStyle=nmColor(wl); c.beginPath(); c.arc(ex,ey,2.8,0,TAU); c.fill();
+          const col=nmColor(wl);
+          c.shadowBlur=0; c.strokeStyle=col; c.lineWidth=1.8; c.globalAlpha=0.45*edgeAlpha;
+          c.beginPath(); c.moveTo(gx,cy); c.lineTo(ex,ey); c.stroke();
+          c.globalAlpha=0.95*edgeAlpha; c.fillStyle=col; c.beginPath(); c.arc(ex,ey,3.2,0,TAU); c.fill();
         }
+      }
+    }
+    c.restore();
+    c.fillStyle='#f8fafc'; c.font=`600 10.5px ${MONO}`; c.textAlign='left';
+    c.fillText(T('m7CvZero'),gx+Rarc+12,cy+3.5);
+    const maxPossible2=Math.min(4,Math.floor(d_m/400e-9));
+    for(let n=1;n<=maxPossible2;n++){
+      for(const sgn of [1,-1]){
         const sinMid=(n*550e-9)/d_m;
         if(sinMid<=0.98){
           const th=sgn*Math.asin(sinMid);
-          const lx=gx+(Rarc+16)*Math.cos(th), ly=cy-(Rarc+16)*Math.sin(th);
-          c.fillStyle='#fbbf24'; c.font='11px -apple-system,sans-serif'; c.textAlign='left';
-          c.fillText(`n=${sgn*n}`,lx,ly+4);
+          const lx=gx+(Rarc+18)*Math.cos(th), ly=cy-(Rarc+18)*Math.sin(th);
+          c.fillStyle='#fbbf24'; c.fillText(`n=${sgn*n}`,lx,ly+3.5);
         }
       }
     }
@@ -1673,7 +2303,7 @@ function upd(){
   $('r6x').textContent=x_mm.toFixed(2)+' mm';
   $('r6s').textContent=(4*x_mm).toFixed(2)+' mm';
   $('f6box').innerHTML=`λ = ax / D<br>x = <i>${x_mm.toFixed(2)} mm</i> · <b style="color:${nmColor(S.l6)}">${nmName(S.l6)}</b>`;
-  const py6=S.probeY6*355;
+  const py6=S.probeY6*450;
   const r1=Math.hypot(d6Geom.ex-d6Geom.sx,py6-(d6Geom.sy-d6Geom.gap/2));
   const r2=Math.hypot(d6Geom.ex-d6Geom.sx,py6-(d6Geom.sy+d6Geom.gap/2));
   const drLam=Math.abs(r2-r1)/d6Geom.lamPx;
@@ -1762,24 +2392,25 @@ let drag1=false;
 function setAmp1(e){
   if(S.m1Mode==='cro')return;
   const r=canvases.m1.getBoundingClientRect(), y=e.clientY-r.top;
-  const topMid=(350*0.66)/2;
-  S.a1=Math.min(4,Math.max(0.5,Math.abs(topMid-y)/19));
-  $('s1a').value=S.a1.toFixed(1); paintSlider($('s1a')); upd(); drawActive(0);
+  const topMid=(r.height*0.66)/2;
+  S.a1=Math.min(4,Math.max(0.5,Math.abs(topMid-y)/25));
+  $('s1a').value=S.a1.toFixed(1); paintSlider($('s1a')); upd();
 }
 canvases.m1.addEventListener('pointerdown',e=>{drag1=true; canvases.m1.setPointerCapture(e.pointerId); setAmp1(e);});
 canvases.m1.addEventListener('pointermove',e=>{if(drag1)setAmp1(e);});
 canvases.m1.addEventListener('pointerup',()=>{drag1=false;});
 canvases.m1.addEventListener('pointercancel',()=>{drag1=false;});
 
-/* ---------- continuous drag: m3 angle ---------- */
+/* ---------- continuous drag: m3 3D analyser angle ---------- */
 let drag3=false;
 function setAng3(e){
   const r=canvases.m3.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
-  const splitX=r.width*0.65, ax=S.m3Mode==='two'?splitX-95:splitX*0.44;
-  let th=Math.atan2(y-158,x-ax)*180/Math.PI+90;
+  const zA1=S.m3Mode==='three'?0.52:0.60;
+  const cx=r.width*(0.08+zA1*0.82), cy=r.height*(0.54-zA1*0.10);
+  let th=Math.atan2(y-cy,x-cx)*180/Math.PI+90;
   if(th<0)th+=180; if(th>180)th-=180;
   S.a3=Math.round(Math.max(0,Math.min(180,th)));
-  $('s3a').value=S.a3; paintSlider($('s3a')); upd(); drawActive(0);
+  $('s3a').value=S.a3; paintSlider($('s3a')); upd();
 }
 canvases.m3.addEventListener('pointerdown',e=>{drag3=true; canvases.m3.setPointerCapture(e.pointerId); setAng3(e);});
 canvases.m3.addEventListener('pointermove',e=>{if(drag3)setAng3(e);});
@@ -1795,7 +2426,7 @@ function setProbe6(e){
 canvases.m6.addEventListener('pointermove',e=>{if(activeMod==='m6')setProbe6(e);});
 canvases.m6.addEventListener('pointerdown',e=>{setProbe6(e);});
 
-/* ---------- loop ---------- */
+/* ---------- loop with critically-damped Spring physics across all modules ---------- */
 const drawers={m1:d1,m2:d2,m3:d3,m4:d4,m5:d5,m6:d6,m7:d7};
 function drawActive(dt){drawers[activeMod](dt);}
 let prevTs=null;
@@ -1803,12 +2434,24 @@ function loop(ts){
   if(prevTs===null)prevTs=ts;
   const dt=Math.min((ts-prevTs)/1000,0.05);
   prevTs=ts;
+  stepSpring('a1',S.a1,dt,16); stepSpring('l1',S.l1,dt,15); stepSpring('dx1',S.dx1,dt,18);
+  stepSpring('v01',S.v01,dt,16); stepSpring('tb1',S.tb1,dt,15); stepSpring('yg1',S.yg1,dt,15);
+  stepSpring('fs2',S.fs2,dt,14); stepSpring('vs2',S.vs2,dt,14); stepSpring('v2',S.v2,dt,14);
+  stepSpring('a3',S.a3,dt,13); stepSpring('m3Three',S.m3Mode==='three'?1:0,dt,12);
+  stepSpring('n4',S.n4,dt,11); stepSpring('l4',S.l4,dt,14);
+  stepSpring('w5',S.w5,dt,14); stepSpring('l5',S.l5,dt,14);
+  stepSpring('l6',S.l6,dt,16); stepSpring('a6',S.a6,dt,15); stepSpring('D6',S.D6,dt,15); stepSpring('probeY6',S.probeY6,dt,24);
+  stepSpring('N7',S.N7,dt,13); stepSpring('l7',S.l7,dt,15);
+  stepSpring('tabX',tabTargetX,dt,19); stepSpring('tabW',tabTargetW,dt,19);
+  renderTabIndicator();
+
   if(M[activeMod].run)M[activeMod].t+=dt;
   drawActive(dt);
   requestAnimationFrame(loop);
 }
 
 /* ---------- init ---------- */
+$('s3a').value=S.a3;
 paintAllSliders();
 ensureCanvas(activeMod);
 window.onresize=()=>{
@@ -1816,8 +2459,10 @@ window.onresize=()=>{
   d6Cache.key='';
   ensureCanvas(activeMod);
   drawActive(0);
+  syncTabTarget(true);
 };
 applyLang();
+syncTabTarget(true);
 requestAnimationFrame(loop);
 </script>
 </body>
