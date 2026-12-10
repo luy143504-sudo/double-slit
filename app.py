@@ -2,19 +2,20 @@ import streamlit as st
 import numpy as np
 import matplotlib.pyplot as plt
 
-st.set_page_config(page_title="Young's Double-Slit Interference", layout="wide")
-st.title("🔬 Young's Double-Slit Interference Model")
+st.set_page_config(page_title="CIE AS Physics (9702) — Young's Double-Slit", layout="wide")
+st.title("🔬 CIE AS Physics (9702) — 8.3 Young's Double-Slit Interference")
 
-st.sidebar.header("Parameters")
-wavelength = st.sidebar.slider("Wavelength λ (nm)", 380, 780, 550, 1)
-d = st.sidebar.slider("Slit separation d (mm)", 0.1, 5.0, 1.0, 0.1)
+st.sidebar.header("Parameters (CIE 9702 Notation)")
+wavelength = st.sidebar.slider("Wavelength λ (nm)", 400, 700, 550, 1)
+a = st.sidebar.slider("Slit separation a (mm)", 0.2, 5.0, 1.0, 0.1)
 D = st.sidebar.slider("Screen distance D (m)", 0.5, 5.0, 2.0, 0.1)
 
 lam = wavelength * 1e-9
-d_m = d * 1e-3
-fringe_spacing = lam * D / d_m
+a_m = a * 1e-3
+fringe_width = lam * D / a_m
 
-st.sidebar.metric("Fringe spacing Δy", f"{fringe_spacing*1e3:.3f} mm")
+st.sidebar.metric("Fringe width x = λD / a", f"{fringe_width*1e3:.3f} mm")
+st.sidebar.metric("5-fringe span (4x)", f"{4*fringe_width*1e3:.3f} mm")
 
 def wl_to_rgb(wl):
     if wl < 440:
@@ -40,7 +41,7 @@ color = wl_to_rgb(wavelength)
 hex_color = '#%02x%02x%02x' % color
 
 y = np.linspace(-0.02, 0.02, 2000)
-I = np.cos(np.pi * d_m * y / (lam * D)) ** 2
+I = np.cos(np.pi * a_m * y / (lam * D)) ** 2
 
 rgb_norm = np.array(color, dtype=float) / 255.0
 pattern_rgb = I[np.newaxis, :, np.newaxis] * rgb_norm[np.newaxis, np.newaxis, :]
@@ -56,16 +57,16 @@ axes[1].plot(y * 1000, I, color=hex_color, linewidth=1.5)
 axes[1].fill_between(y * 1000, 0, I, color=hex_color, alpha=0.4)
 axes[1].set_xlabel("Position on screen (mm)")
 axes[1].set_ylabel("Intensity")
-axes[1].set_title("Intensity Distribution  I = I₀ cos²(πdy/λD)")
+axes[1].set_title("Intensity Distribution  I = I₀ cos²(πay/λD)")
 axes[1].set_xlim(-20, 20)
 axes[1].grid(True, alpha=0.3)
 
 st.pyplot(fig)
 
 st.markdown(f"""
-### Key Formula
-$$\\Delta y = \\frac{{\\lambda D}}{{d}} = \\frac{{{wavelength} \\times 10^{{-9}} \\times {D}}}{{{d} \\times 10^{{-3}}}} = {fringe_spacing * 1e3:.3f} \\text{{mm}}$$
-- **λ** = {wavelength} nm (color: <span style="color:{hex_color}">■</span>)
-- **d** = {d} mm
-- **D** = {D} m
+### CIE 9702 Key Formula (8.3 Interference)
+$$\\lambda = \\frac{{ax}}{{D}} \\implies x = \\frac{{\\lambda D}}{{a}} = \\frac{{{wavelength} \\times 10^{{-9}} \\times {D}}}{{{a} \\times 10^{{-3}}}} = {fringe_width * 1e3:.3f} \\text{{ mm}}$$
+- **λ** (wavelength) = {wavelength} nm (color: <span style="color:{hex_color}">■</span>)
+- **a** (slit separation) = {a} mm
+- **D** (slit-to-screen distance) = {D} m
 """, unsafe_allow_html=True)

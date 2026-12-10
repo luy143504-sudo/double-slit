@@ -1,269 +1,157 @@
-# AS Physics Waves Lab（double-slit）项目白皮书
+# CIE AS Physics (9702) Waves & Superposition Lab 项目白皮书
 
-> **文档版本**：v1.1（已完成全部 9 项基线 Bug 修复）  
-> **基准代码提交**：`9e80566` (`main` 分支) + 本地 Bug 修复工作区  
+> **文档版本**：v2.0（CIE AS Physics 9702 全考纲 7 模块重构版）  
+> **适用考纲**：Cambridge International AS & A Level Physics (9702) 2025–2027 Syllabus — Topic 7 (Waves) & Topic 8 (Superposition)  
 > **上游仓库**：<https://github.com/luy143504-sudo/double-slit>  
-> **编写原则**：本文档记录仓库完整架构、物理模型、审计发现及已落地的修复状态，作为后续迭代开发与功能扩展的技术基线。
+> **文档说明**：本文档与当前本地最新代码完全同步，涵盖系统架构、CIE 9702 逐节考纲映射、7 大交互物理模块数学模型、本地运行与协作提交流程及后续演进规划。
 
 ---
 
 ## 1. 项目概览与定位
 
-**double-slit（AS Physics Waves Lab）** 是一个面向 **AS Level / 高中物理波动与光学** 教学场景的交互式物理实验可视化项目。项目的核心目标是将抽象的波动方程、干涉场、驻波包络、多普勒波前及偏振光强衰减转化为可实时调节参数、可直观观察现象的交互式数字实验室。
+**CIE AS Physics (9702) Waves & Superposition Lab（double-slit）** 是一个严格对标 **剑桥国际 AS 物理（9702）Topic 7 & Topic 8 考纲** 的交互式数字物理实验室。项目将波动与叠加单元的全部 9 个考纲小节转化为实时可交互的客户端仿真实验，帮助学生直观掌握公式推导、图象判读、实验测量与常见考场易错点。
 
-该项目当前在同一个代码仓库中并存**两条独立的技术实现轨道**：
-
-1. **Python / Streamlit 科学计算原型（`app.py` + `requirements.txt`）**  
-   聚焦于**杨氏双缝干涉（Young's Double-Slit Interference）**单模块，借助 `NumPy` 进行一维光强分布计算，使用 `Matplotlib` 绘制二维干涉条纹与光强曲线，并通过 `Streamlit` 提供侧边栏滑块与 LaTeX 公式联动展示。
-2. **零依赖 HTML5 / Canvas 交互式 Web 实验室（`index.html`）**  
-   单文件架构，内置暗黑玻璃拟态（Dark Glassmorphism）界面与完整的物理仿真引擎，将实验范围从双缝干涉扩展为覆盖 **AS 物理波动单元的 5 大核心实验模块**：
-   - 横波传播与简谐振动（Transverse Wave）
-   - 驻波与谐波模态（Stationary Wave）
-   - 杨氏双缝干涉与二维干涉场（Double-Slit Interference）
-   - 多普勒效应与激波锥（Doppler Effect）
-   - 光的偏振与马吕斯定律（Polarisation & Malus's Law）
+仓库当前维持**双轨统一规范架构**：
+1. **主平台 — 零依赖 HTML5 / Canvas 交互实验室（`index.html`）**：单文件运行，暗黑玻璃拟态 UI，完整覆盖 **7.1–7.5 & 8.1–8.4 全部 9 个考纲小节**（集成于 7 个核心 Tab 与多子实验模式）。
+2. **辅助原型 — Python / Streamlit 双缝干涉脚本（`app.py` + `requirements.txt`）**：聚焦 8.3 杨氏双缝干涉的 `NumPy` + `Matplotlib` 科学计算与高分辨率单色光条纹绘图，已统一同步为 CIE 9702 官方公式符号 $\lambda = \frac{ax}{D}$。
 
 ---
 
-## 2. 项目目录结构与演进历史
-
-### 2.1 目录结构
-
-当前项目已完整封装于单一根目录 `double-slit/` 下，结构如下：
+## 2. 项目目录结构与版本演进
 
 ```text
 double-slit/
-├── .git/                  # 完整 Git 版本库（保留上游提交历史与远程跟踪）
-├── app.py                 # 轨道 A：Streamlit 杨氏双缝干涉仿真应用（64 行）
-├── requirements.txt       # 轨道 A：Python 依赖清单（streamlit, numpy, matplotlib）
-├── index.html             # 轨道 B：HTML5/Canvas AS 物理波动实验室单文件应用（517 行）
-└── PROJECT_WHITEPAPER.md  # 本项目白皮书（新增，未改动任何原有文件）
+├── .git/                  # 完整 Git 版本库（保留上游提交历史）
+├── index.html             # 主平台：CIE 9702 7 大物理模块单文件 Web 实验室
+├── app.py                 # 辅助原型：Streamlit 杨氏双缝干涉模型（CIE 9702 符号规范）
+├── requirements.txt       # Python 依赖（streamlit, numpy, matplotlib）
+└── PROJECT_WHITEPAPER.md  # 本项目白皮书（v2.0）
 ```
 
-### 2.2 Git 演进脉络
-
-通过提交历史可以清晰看到项目从“单一 Python 原型”向“多模块前端交互实验室”的演进过程：
-
-| 提交哈希 | 提交说明 | 涉及文件 | 阶段特征 |
-| :--- | :--- | :--- | :--- |
-| `1167466` | Implement Young's Double-Slit Interference model | `app.py` | 初始版本：使用 Streamlit + Matplotlib 实现杨氏双缝干涉模型 |
-| `9283d3e` | Add Streamlit, NumPy, and Matplotlib to requirements | `requirements.txt` | 补齐 Python 运行环境依赖声明 |
-| `bdcc347` | Add initial HTML structure for Physics Lab mode 2 | `index.html` | 开启前端路线：构建多模块物理实验室初始 HTML 结构（498 行） |
-| `c83b602` | Upgrade UI: dark mode, live readouts, real interference field | `index.html` | 视觉与功能升级：引入暗黑主题、实时读数卡片与二维干涉场计算 |
-| `9e80566` | Refactor wave rendering and update wavelength display | `index.html` | 当前 `HEAD`：重构波动渲染逻辑并更新波长显示与交互细节（517 行） |
+**演进里程碑**：
+- **v0.x（上游 `1167466`–`9e80566`）**：由单一 Streamlit 双缝干涉脚本演进为包含 5 个基础物理模块的 HTML5 单文件原型。
+- **v1.1（本地基线修复）**：修复原始仓库全部 9 项渲染、高分屏 DPR、状态时钟与物理模型 Bug。
+- **v2.0（当前版本，CIE 9702 全考纲重构）**：严格对标 2025–2027 考纲，剔除超纲项、统一 CIE 官方公式符号（如 $\lambda = ax/D$ 区分于 $d\sin\theta = n\lambda$），扩展为覆盖 Topic 7 & Topic 8 全部 9 个小节的 7 大交互实验模块。
 
 ---
 
-## 3. 系统架构与技术栈
+## 3. CIE 9702 考纲全景映射与架构总览
 
-### 3.1 架构总览
+### 3.1 考纲覆盖对照表（100% 覆盖 Topic 7 & Topic 8）
+
+| 考纲编号 | 考纲小节 | 对应 Lab 模块 | 核心仿真能力与官方公式 |
+| :--- | :--- | :--- | :--- |
+| **7.1** | Progressive waves | **Tab 1 (`#m1`)** | $v = f\lambda$、$T=1/f$、$I \propto A^2$、$y\text{-}x$ 与 $y\text{-}t$ 双图、相位差 $\Delta\phi$、**虚拟 CRO 示波器（time-base & y-gain）** |
+| **7.2** | Transverse & longitudinal | **Tab 1 (`#m1`)** | 横波 / 纵波一键切换，直观标注密部（C）与疏部（R） |
+| **7.3** | Doppler effect (sound) | **Tab 2 (`#m2`)** | 运动声源 + 静止观察者：$f_o = f_s\frac{v}{v \pm v_s}$、逼近/经过/远离模式与 **$f_o(t)$ 阶跃频率图** |
+| **7.4** | Electromagnetic spectrum | **Tab 3 (`#m3`)** | 7 波段交互式电磁波谱条（Radio $\to$ $\gamma$-ray）、自由空间波长数量级、可见光 **$400\text{--}700\text{ nm}$**、$c = 3.0\times 10^8\text{ m s}^{-1}$ |
+| **7.5** | Polarisation | **Tab 3 (`#m3`)** | 马吕斯定律 $I = I_0\cos^2\theta$（2 片滤光片 & **3 片串联 $0^\circ \to \theta \to 90^\circ$**）、实时 $\cos^2\theta$ 曲线、仅横波可偏振 |
+| **8.1** | Stationary waves | **Tab 4 (`#m4`)** | **两列反向行波叠加分解图（graphical method）**、绷紧弦 / 闭口管 / 开口管 / 微波反射板 4 种实验装置 |
+| **8.2** | Diffraction | **Tab 5 (`#m5`)** | 水波槽（Ripple tank）单缝衍射：调节缝宽 $w$ 与波长 $\lambda$，定性对比 $w \approx \lambda$ 与 $w \gg \lambda$ |
+| **8.3** | Interference | **Tab 6 (`#m6`)** | 相干性、杨氏双缝 **$\lambda = \frac{ax}{D}$**、二维彩色干涉场 + 右侧一维光强曲线 + **悬停/点击程差与相位差探针** + 5 条纹跨度 $4x$ |
+| **8.4** | The diffraction grating | **Tab 7 (`#m7`)** | **$d\sin\theta = n\lambda$**、$N$（lines/mm）转 $d=1/N$、最大级数 $n_{\max} = \lfloor d/\lambda \rfloor$、单色光与**白光连续光谱** |
+
+### 3.2 系统架构图
 
 ```mermaid
 flowchart TD
-    Repo["double-slit 仓库"]
-    Repo --> TrackA["轨道 A: Python 科学计算原型"]
-    Repo --> TrackB["轨道 B: HTML5 单文件 Web 实验室"]
+    Repo["double-slit 仓库 (CIE 9702 v2.0)"]
+    Repo --> Web["主平台: index.html (零依赖 HTML5/Canvas)"]
+    Repo --> Py["辅助原型: app.py + requirements.txt (Streamlit)"]
 
-    TrackA --> Req["requirements.txt\n(streamlit / numpy / matplotlib)"]
-    TrackA --> AppPy["app.py\n杨氏双缝干涉模型"]
-    AppPy --> A1["侧边栏参数控制 (λ, d, D)"]
-    AppPy --> A2["光谱波长转 RGB (wl_to_rgb)"]
-    AppPy --> A3["Matplotlib 双子图\n(灰度条纹 + 光强曲线)"]
-    AppPy --> A4["LaTeX 公式实时渲染"]
+    Web --> Nav["顶部 7 模块考纲导航 + 响应式暗黑玻璃 UI"]
+    Web --> Engine["按需 DPR 画布管理 (ensureCanvas) + 独立模块时钟 M[mod]"]
+    Engine --> T1["7.1–7.2 Progressive & CRO\n(Transverse / Longitudinal / CRO)"]
+    Engine --> T2["7.3 Doppler (Sound)\n(Wavefronts + f_o Step Graph)"]
+    Engine --> T3["7.4–7.5 EM & Polarisation\n(EM Bar + 2/3-Filter Malus + Curve)"]
+    Engine --> T4["8.1 Stationary Waves\n(String / Closed / Open / Microwave)"]
+    Engine --> T5["8.2 Diffraction\n(Ripple Tank Aperture w/λ)"]
+    Engine --> T6["8.3 Double-Slit (λ=ax/D)\n(Cached 2D Field + I(y) + Probe P)"]
+    Engine --> T7["8.4 Diffraction Grating\n(Mono & White Light Spectrum)"]
 
-    TrackB --> Index["index.html (517 行, 零外部依赖)"]
-    Index --> UI["响应式暗黑 UI + 顶部 Tab 导航"]
-    Index --> State["全局状态 S & 滑块/按钮/指针事件"]
-    Index --> Loop["requestAnimationFrame 主渲染循环"]
-    Loop --> M1["1. 横波 (c1)"]
-    Loop --> M2["2. 驻波 (c2)"]
-    Loop --> M3["3. 双缝干涉 (c3)"]
-    Loop --> M4["4. 多普勒效应 (c4)"]
-    Loop --> M5["5. 偏振 (c5)"]
+    Py --> St["Streamlit 8.3 双缝干涉\n(λ=ax/D, RGB 条纹 + 精确对齐光强曲线)"]
 ```
 
-### 3.2 技术栈对比
+---
 
-| 维度 | 轨道 A（`app.py`） | 轨道 B（`index.html`） |
-| :--- | :--- | :--- |
-| **运行环境** | Python 3 + Streamlit 服务 | 任意现代浏览器（纯客户端静态运行） |
-| **外部依赖** | `streamlit`、`numpy`、`matplotlib` | 无（原生 HTML5 / CSS3 / ES6 / Canvas 2D） |
-| **渲染方式** | 后端生成静态图像并回传（交互时重跑脚本） | 客户端 60 FPS `requestAnimationFrame` 实时重绘 |
-| **覆盖主题** | 杨氏双缝干涉（1 个模块） | 横波、驻波、双缝干涉、多普勒、偏振（5 个模块） |
-| **适用场景** | 课堂公式推导、静态高精度光强曲线展示 | 浏览器零门槛打开、动态物理过程实时演示 |
+## 4. 七大物理实验模块详解（`index.html`）
+
+### 模块 1：7.1–7.2 Progressive Waves, Intensity & CRO（`#m1` / `c1`）
+- **三种模式**：`Transverse`（横波）、`Longitudinal`（纵波：质点水平振动并标注密部 `C` 与疏部 `R`）、`CRO Oscilloscope`（绿色荧光网格虚拟示波器）。
+- **核心公式与功能**：
+  - $v = f\lambda$，$T = 1/f$，相对光强 $I/I_0 = (A/A_0)^2$（直示 $I \propto A^2$）。
+  - $y\text{-}x$ 主图与底部质点 `P` 的 $y\text{-}t$ 位移-时间图联动；可调探针间距 $\Delta x$ 实时计算 `P`、`Q` 两点相位差 $\Delta\phi = \frac{\Delta x}{\lambda} \times 360^\circ$（同步输出弧度 $\pi$ 倍数）。
+  - CRO 模式支持独立调节峰值电压 $V_0$、信号频率 $f$、`Time-base`（ms/div）与 `Y-gain`（V/div），实时计算单周期占格数与峰值占格数。
+  - 支持在画布上连续拖拽调节振幅 $A$。
+
+### 模块 2：7.3 Doppler Effect for Sound Waves（`#m2` / `c2`）
+- **三种模式**：`Pass-by Observer`（经过静止观察者）、`Moving Towards`（逼近）、`Moving Away`（远离）。
+- **核心公式与功能**：
+  - 严格采用 CIE 公式 $f_o = f_s \frac{v}{v \pm v_s}$（默认 $f_s = 500\text{ Hz}$，$v_s = 60\text{ m/s}$，$v = 340\text{ m/s}$）。
+  - 上半区展示压缩/拉伸的圆形声波波前；下半区实时绘制观察者接收频率 $f_o(t)$ 的**阶跃折线图**（经过观察者瞬间由 $f_{\text{approach}}$ 陡降至 $f_{\text{recede}}$，配 $f_s$ 虚线参考）。
+
+### 模块 3：7.4 EM Spectrum & 7.5 Polarisation（`#m3` / `c3`）
+- **7.4 电磁波谱**：顶部 7 波段交互卡片，点击任意波段查看自由空间波长范围、频率数量级、真空光速 $c = 3.0\times 10^8\text{ m s}^{-1}$ 及典型应用（高亮可见光 $400\text{--}700\text{ nm}$）。
+- **7.5 偏振与马吕斯定律**：
+  - 支持 `2 Filters (Malus)`（$I/I_0 = \cos^2\theta$）与 `3 Filters (0° → θ → 90°)`（$I/I_0 = \cos^2\theta\cdot\sin^2\theta$，验证经典 3 偏振片消光恢复现象，如 $\theta = 45^\circ$ 时透射 25%）。
+  - 右侧同步绘制光强随角度变化曲线与当前状态圆点，画布支持连续拖拽旋转检偏角。
+
+### 模块 4：8.1 Stationary Waves（`#m4` / `c4`）
+- **四种官方实验装置**：
+  - `Stretched String`（两端固定弦：$L = n\lambda/2$）
+  - `Closed Pipe`（一端闭口一端开口气柱，仅奇次谐波：$L = (2n-1)\lambda/4$，闭口端为波节 N、开口端为波腹 A）
+  - `Open Pipe`（两端开口气柱：$L = n\lambda/2$，两端均为波腹 A）
+  - `Microwaves`（微波发射器 + 金属反射板，反射面为波节 N）
+- **叠加分解视图**：勾选 `Show 2 travelling waves` 可同时显示绿/红两列同频同幅反向行波，直观演示驻波由叠加原理形成的图形法（Graphical method）。
+
+### 模块 5：8.2 Diffraction — Ripple Tank（`#m5` / `c5`）
+- **核心仿真**：模拟水波槽中平面波通过宽度为 $w$ 的狭缝发生衍射，动态展示比值 $w/\lambda$ 对波前弯曲程度与几何阴影区的影响（$w \approx \lambda$ 时衍射最明显，$w \gg \lambda$ 时近似直线传播，且波速与波长保持不变）。
+
+### 模块 6：8.3 Two-Source Interference — Young's Double-Slit（`#m6` / `c6`）
+- **CIE 官方符号**：统一采用 $\lambda = \frac{ax}{D}$（$a$ 为缝距，$x$ 为条纹间距，$D$ 为缝屏距），波长限定在 CIE 可见光范围 $400\text{--}700\text{ nm}$。
+- **核心可视化与探针**：
+  - 离屏 Canvas + 脏检查缓存渲染高分屏 DPR 安全的二维彩色干涉场，实时联动 $a, D, \lambda$；
+  - 右侧叠加实时一维光强分布曲线 $I(y)$，读数新增 Paper 3 实验常用指标 `5-fringe span (4x)`；
+  - **交互式探针 P**：鼠标悬停或点击观察屏任意位置，实时绘制 $S_1P, S_2P$ 光线并输出当前点波程差 $\Delta r$（以 $\lambda$ 计）、相位差及相长/相消干涉状态。
+
+### 模块 7：8.4 The Diffraction Grating（`#m7` / `c7`）
+- **两种模式**：`Monochromatic`（单色激光）与 `White Light Spectrum`（白光光谱）。
+- **核心公式与功能**：
+  - 支持调节光栅密度 $N \in [100, 1000]\text{ lines/mm}$，自动换算 $d = \frac{1}{N \times 10^3}\text{ m}$；
+  - 基于 $d\sin\theta = n\lambda$ 实时绘制各衍射级次光线与角度 $\theta_n$，自动计算最大可见级数 $n_{\max} = \lfloor d/\lambda \rfloor$ 与总亮纹条数 $2n_{\max} + 1$；
+  - 白光模式下中央 $n=0$ 为白光，高阶呈现紫内（400 nm）红外（700 nm）连续光谱与级数重叠。
 
 ---
 
-## 4. 核心功能模块与物理数学模型详解
+## 5. 辅助原型说明（`app.py`）
 
-### 4.1 轨道 B：`index.html` 五大物理实验模块
-
-#### 模块 1：横波传播（Transverse Wave，`#m1` / `c1`）
-- **核心物理模型**：
-  $$y(x, t) = A \sin\left(2\pi\left(\frac{x}{\lambda} - f t\right)\right), \quad v = f\lambda, \quad T = \frac{1}{f}$$
-- **交互参数**：
-  - 振幅 $A \in [0.5, 4.0]\text{ cm}$（默认 `2.0`，支持滑块调节及点击画布调整）
-  - 波长 $\lambda \in [2.0, 16.0]\text{ cm}$（默认 `8.0`，步长 `0.5`）
-  - 频率 $f \in [0.2, 3.0]\text{ Hz}$（默认 `1.0`，步长 `0.1`）
-- **实时读数**：波速 $v$（cm/s）、周期 $T$（s）、振幅 $A$（cm）及动态公式 $v = f\lambda$。
-- **视觉呈现**：绘制蓝色行波曲线、紫色离散介质质点（演示质点仅做上下简谐振动 SHM 而波向右传播）以及底部绿色单波长 $\lambda$ 标尺。
-
-#### 模块 2：驻波（Stationary Wave，`#m2` / `c2`）
-- **核心物理模型**：
-  $$y(x, t) = A \sin\left(\frac{\pi n x}{L}\right)\cos(2\pi t), \quad \lambda_n = \frac{2L}{n}$$
-- **交互参数**：
-  - 谐波次数 $n \in [1, 5]$（默认 `1`，整数步进）
-  - 弦长 $L \in [20, 100]\text{ cm}$（默认 `50`，步长 `5`）
-- **实时读数**：谐波波长 $\lambda_n$、相邻波节间距 $\lambda_n / 2$、波腹数量 $n$。
-- **视觉呈现**：琥珀色虚线绘制上下包络线 $\pm A\sin(\pi n x/L)$，蓝色实线绘制瞬时波形，红色圆点标记波节（Nodes，共 $n+1$ 个），绿色圆点标记随时间振动的波腹（Anti-nodes，共 $n$ 个）。
-
-#### 模块 3：杨氏双缝干涉（Double-Slit Interference，`#m3` / `c3`）
-- **核心物理模型**：
-  - 条纹间距：$\Delta y = \frac{\lambda D}{d}$
-  - 相长干涉条件：程差 $\Delta r = n\lambda$；相消干涉条件：$\Delta r = \left(n + \frac{1}{2}\right)\lambda$
-  - 二维干涉场光强：
-    $$I(x, y) \propto \cos^2\left(\frac{\pi (r_2 - r_1)}{\lambda_{\text{px}}}\right)$$
-    其中 $r_1, r_2$ 为像素点到两相干点光源 $S_1, S_2$ 的欧氏距离。
-- **交互参数**：
-  - 波长 $\lambda \in [380, 700]\text{ nm}$（默认 `550`，步长 `10`）
-  - 双缝间距 $d \in [0.2, 3.0]\text{ mm}$（默认 `1.0`，步长 `0.1`）
-  - 缝屏距离 $D \in [0.5, 5.0]\text{ m}$（默认 `2.0`，步长 `0.1`）
-- **实时读数**：条纹间距 $\Delta y$、一级亮纹位置 $y_1$、二级亮纹位置 $y_2$、可见光颜色名称（Violet / Blue / Cyan / Green / Yellow / Orange / Red，且文本随波长动态着色）。
-- **视觉呈现**：左侧绘制双缝挡板与相干点光源 $S_1, S_2$，右侧绘制观察屏，中间区域使用 `createImageData` 逐像素渲染带距离渐显的二维彩色干涉场，并叠加 7 组发散参考光线。
-
-#### 模块 4：多普勒效应（Doppler Effect，`#m4` / `c4`）
-- **核心物理模型**：
-  $$f' = f \cdot \frac{v}{v \mp v_s}, \quad M = \frac{v_s}{v}$$
-- **交互参数**：
-  - 波源速度 $v_s \in [0, 8.0]$（默认 `3.0`，步长 `0.1`）
-  - 波速 $v \in [2.0, 10.0]$（默认 `5.0`，步长 `0.1`）
-- **实时读数**：马赫数（Mach number $= v_s/v$）、波源前方波长（Front $\lambda$）、波源后方波长（Back $\lambda$）。
-- **视觉呈现**：红色波源周期性自左向右循环移动（`(S.t * S.s4 * sc) % w`），以固定频率发射向外扩散的蓝色圆形波前（透明度随半径衰减），右侧固定绿色观察者。当 $v_s \ge v$ 时可直观看到波前叠加形成马赫激波锥（Shock Cone）。
-
-#### 模块 5：偏振与马吕斯定律（Polarisation，`#m5` / `c5`）
-- **核心物理模型**：
-  $$I = I_0 \cos^2\theta$$
-- **交互参数**：
-  - 检偏器夹角 $\theta \in [0^\circ, 180^\circ]$（默认 `0°`，步长 `1°`，支持滑块调节及点击画布调整）
-- **实时读数**：相对光强 $I/I_0$、$\cos^2\theta$、透射百分比（Transmitted %）。
-- **视觉呈现**：依次展示入射竖直偏振波 $\to$ 竖直起偏器（Polariser）$\to$ 中间波段 $\to$ 可旋转检偏器（Analyser）及角度弧线 $\to$ 透射波，左下角配有实时光强进度条。当 $\theta = 90^\circ$ 时正交消光，透射光强为 0。
+`app.py` 已与主平台同步统一为 CIE 9702 符号体系：
+- 侧边栏参数：$\lambda \in [400, 700]\text{ nm}$、$a \in [0.2, 5.0]\text{ mm}$、$D \in [0.5, 5.0]\text{ m}$；
+- 指标输出：`Fringe width x = λD / a` 与 `5-fringe span (4x)`；
+- 可视化：上方二维条纹采用当前波长单色光 RGB 渲染，并通过 `sharex=True` 与下方 $I = I_0\cos^2(\pi a y / \lambda D)$ 曲线垂直对齐。
 
 ---
 
-### 4.2 轨道 A：`app.py` 杨氏双缝干涉模型
+## 6. 本地运行与质量验证记录
 
-`app.py` 专注于杨氏双缝干涉的精确一维计算与学术风可视化：
-
-- **输入参数（侧边栏）**：
-  - $\lambda \in [380, 780]\text{ nm}$（默认 `550`，步长 `1`）
-  - $d \in [0.1, 5.0]\text{ mm}$（默认 `1.0`，步长 `0.1`）
-  - $D \in [0.5, 5.0]\text{ m}$（默认 `2.0`，步长 `0.1`）
-- **核心计算**：
-  - 在屏幕区间 $y \in [-20\text{ mm}, +20\text{ mm}]$ 内均匀采样 2000 个点，计算归一化光强 $I(y) = \cos^2\left(\frac{\pi d y}{\lambda D}\right)$。
-  - 通过 `wl_to_rgb(wl)` 将可见光波长映射为 24-bit RGB 颜色（含 380–420 nm 与 700–780 nm 边缘衰减及 $\gamma = 0.8$ 伽马校正）。
-- **输出视图**：
-  - 上图（高度比 3）：屏幕二维干涉条纹带（`axes[0].imshow`）。
-  - 下图（高度比 1）：带颜色填充的一维光强分布曲线（`axes[1].plot` + `fill_between`）。
-  - 底部：动态代入当前参数的 LaTeX 公式 $\Delta y = \frac{\lambda D}{d}$ 与色块提示。
-
----
-
-## 5. 前端 UI 规范、状态管理与渲染机制
-
-### 5.1 视觉与样式系统（`index.html`）
-- **配色体系**：基于 CSS Custom Properties 定义暗黑科技风主题：
-  - 背景色：`--bg: #0b0e1a`、`--bg2: #111330`，搭配径向渐变光晕
-  - 面板色：`--panel: #161a33`、`--panel2: #1c2142`、`--border: #2a3055`
-  - 强调色：`--accent: #5b8cff`（主蓝）、`--accent2: #7c5cff`（次紫）、`--good: #38d39f`（物理标注绿）、`--warn: #ffb454`（公式/角度琥珀）
-- **布局与响应式**：
-  - 顶部 `.header` 采用 `position: sticky` + `backdrop-filter: blur(12px)` 毛玻璃效果。
-  - 内容容器 `.wrap` 最大宽度 `1100px`，在 `@media(max-width:640px)` 下自动切换为移动端单列布局。
-  - 所有数字读数使用 `font-variant-numeric: tabular-nums`，避免实时刷新时的数字抖动。
-
-### 5.2 状态管理与生命周期
-- **集中式状态对象 `S`**（`index.html:239-240`）：
-  ```js
-  const S = {
-    t: 0, run: true,
-    a1: 2, l1: 8, f1: 1,       // 模块 1：横波
-    n2: 1, l2: 50,             // 模块 2：驻波
-    l3: 550, d3: 1, D3: 2,     // 模块 3：双缝干涉
-    s4: 3, v4: 5,              // 模块 4：多普勒
-    a5: 0                      // 模块 5：偏振
-  };
-  ```
-- **高分屏适配**：`fit(canvas)` 根据 `getBoundingClientRect()` 和 `window.devicePixelRatio` 重设画布像素尺寸，并通过 `ctx.setTransform(d, 0, 0, d, 0, 0)` 统一逻辑坐标系。
-- **渲染主循环**：通过 `requestAnimationFrame(loop)` 每帧推进时间 `S.t`，调用 `drawAll()` 与 `upd()` 更新全部画布与 DOM 读数。
-
----
-
-## 6. 本地运行与部署指南
-
-### 6.1 运行轨道 B（HTML5 Web 实验室，推荐）
-由于 `index.html` 为零依赖单文件应用，可任选以下方式启动：
-- **方式一（直接打开）**：直接在浏览器中打开 `/Users/ziang/.gemini/antigravity/scratch/double-slit/index.html`。
-- **方式二（本地静态服务器）**：
+### 6.1 运行方式
+- **Web 主平台**：直接用浏览器打开 `index.html`，或在项目根目录运行 `python3 -m http.server 8000` 后访问 `http://localhost:8000`。
+- **Streamlit 脚本**：
   ```bash
-  cd /Users/ziang/.gemini/antigravity/scratch/double-slit
-  python3 -m http.server 8000
-  # 浏览器访问 http://localhost:8000
+  python3 -m venv .venv && source .venv/bin/activate
+  pip install -r requirements.txt
+  streamlit run app.py
   ```
 
-### 6.2 运行轨道 A（Python / Streamlit 原型）
-```bash
-cd /Users/ziang/.gemini/antigravity/scratch/double-slit
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-streamlit run app.py
-```
+### 6.2 v2.0 验收结果
+- **静态语法校验**：`python3 -m py_compile app.py` 与 `node --check`（提取 `index.html` 全部脚本）均 0 报错通过。
+- **浏览器端到端验收**：全部 7 个模块及其子模式（Transverse / Longitudinal / CRO / Doppler Pass-by / EM Spectrum / 2 & 3 Filters / String & Closed Pipe & Microwaves / Ripple Tank Diffraction / Double-Slit Probe / Mono & White-Light Grating）均在 Retina 高分屏下渲染正常、读数精确，控制台 0 报错。
 
 ---
 
-## 7. 现状审计：已知问题修复记录（已全部完成）
+## 7. 后续演进路线（方向 2–4）
 
-以下 9 项在原始基线（`9e80566`）中审计发现的问题，**均已在当前本地工作区修复并通过语法检查与 5 模块浏览器实测验证**：
-
-### 7.1 功能与渲染类 Bug（✅ 全部已修复）
-
-1. **✅ 隐藏 Tab 画布初始化宽度为 0（`index.html`）**  
-   已改为按需初始化与尺寸校验（`ensureCanvas(activeMod)`），切换 Tab 与窗口缩放时自动重算画布 DPR 尺寸，且主循环仅渲染当前激活模块。
-2. **✅ 双缝干涉 RGB 字符串解析越界（`index.html`）**  
-   已新增 `nmRGB(n)` 直接返回 `[R, G, B]` 数值数组，彻底消除字符串切片越界导致的偏色或 `NaN`。
-3. **✅ 双缝干涉 `putImageData` 高分屏 DPR 错位及未联动 `d`/`D`（`index.html`）**  
-   已改用离屏 Canvas 渲染 + 参数脏检查缓存（`d3Cache`），通过 `drawImage` 正确适配高分屏 DPR；同时将 `d` 映射到缝间距、`D` 映射到屏距，补全双缝中间挡板与观察屏实时彩色条纹带。
-4. **✅ 全局时钟暂停/重置失效（`index.html`）**  
-   已拆分为 5 个模块独立的 `{ run, t }` 状态并改用 `dt` 增量计时（上限钳制 `0.05s`），各模块暂停、恢复与重置互不干扰且时间不跳变。
-
-### 7.2 性能与交互细节（✅ 全部已修复）
-
-5. **✅ 全模块每帧重绘与高频像素计算开销（`index.html`）**  
-   主循环改为仅重绘当前激活模块，双缝干涉场在参数不变时直接复用离屏缓存；DOM 读数仅在参数变化时更新。
-6. **✅ 画布连续拖拽交互补全（`index.html`）**  
-   模块 1（振幅）和模块 5（检偏角）已补全 `pointerdown` + `pointermove` + `pointerup` / `pointercancel` 与 `setPointerCapture`，并增加 `grab` / `grabbing` 手型反馈。
-
-### 7.3 物理模型严谨性（✅ 全部已修复）
-
-7. **✅ 多普勒暂停时波前冻结与相对波长读数修正（`index.html`）**  
-   波前发射与扩张严格受 `M.m4.run` 与 `dt` 控制；读数统一为相对波长 `Front λ/λ₀`、`Back λ/λ₀`，超音速（$M \ge 1$）时前方显示 `Shock` 而非负值。
-8. **✅ 偏振中间波段振幅修正（`index.html`）**  
-   起偏器与检偏器之间保持满幅竖直偏振，仅在通过检偏器后按 $\cos\theta$ 衰减振幅并按 $\cos^2\theta$ 衰减光强。
-9. **✅ 驻波右端边界对齐与 `app.py` 彩色条纹对齐（`index.html`, `app.py`）**  
-   - 驻波严格绘制在 $[0, L]$ 区间内，并增加左右固定端立柱。
-   - `app.py` 上方二维条纹图改为按当前波长单色光 RGB 渲染，并通过 `sharex=True` 与下方光强曲线垂直精确对齐。
-
----
-
-## 8. 后续演进方向与扩展建议
-
-基于当前良好的单文件原型与清晰的物理主题定位，后续开发可按三个阶段推进：
-
-1. **第一阶段：基线修复与体验打磨（Stability & Accuracy）**  
-   - 修复 Tab 切换 Canvas 尺寸初始化、双缝干涉 DPR 与 RGB 解析、以及独立的暂停/重置时间增量（`dt`）机制。
-   - 让双缝干涉画布实时响应 `d`、`D`、`λ` 参数变化，并补齐真正的 `pointermove` 拖拽交互与偏振/多普勒物理细节修正。
-2. **第二阶段：架构统一与工程化（Modularity）**  
-   - 明确项目主技术栈（以 Web 端为主体，或将 `app.py` 定位为独立 Python 教学脚本），在需要持续扩展时将 `index.html` 拆分为模块化目录（如 `src/modules/`、`src/physics/`、`src/styles/`）并引入轻量构建或测试工具。
-   - 优化渲染性能：仅渲染当前激活 Tab，对双缝干涉场实行参数脏检查（Dirty Flag）缓存。
-3. **第三阶段：教学能力增强（Pedagogy & Features）**  
-   - **双缝干涉增强**：增加屏幕光强分布曲线叠加（融合 `app.py` 优势）、单缝衍射包络调制、白光干涉光谱与光子逐个打点（量子双缝）模式。
-   - **实验记录与导出**：支持参数预设（如红/绿/紫激光、常见实验题目预设）、实验数据表格记录及画布截图导出，便于学生完成 AS Physics 实验报告。
+完成方向 1（CIE 9702 全考纲物理模块覆盖）后，后续可按以下三大方向继续深化：
+1. **方向 2 — 考场得分工具**：为每个模块嵌入 Mark Scheme 逐字采分点卡片、单位换算陷阱检查器以及 Paper 1 / Paper 2 画布联动微测验。
+2. **方向 3 — 工程化与双语支持**：将单文件拆分为 `src/physics/`（含公式单元测试）+ `src/modules/` 模块化源码与单文件打包构建，并增加 CIE 英文术语 + 中文解析一键切换。
+3. **方向 4 — 教学分发与 Paper 3 实验闭环**：支持 URL 参数直达特定真题参数预设，并在双缝、驻波、光栅模块加入虚拟标尺测量、多组数据表格记录与线性拟合导出（CSV / PNG）。
