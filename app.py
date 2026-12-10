@@ -30,7 +30,11 @@ def wl_to_rgb(wl):
     else:
         r, g, b = 1, 0, 0
     factor = 0.8 if 380 <= wl < 420 else 1.0 if 420 <= wl <= 700 else 0.8 if 700 < wl <= 780 else 0
-    return (int(255 * (r * factor) ** 0.8), int(255 * (g * factor) ** 0.8), int(255 * (b * factor) ** 0.8))
+    return (
+        int(255 * max(0.0, min(1.0, r * factor)) ** 0.8),
+        int(255 * max(0.0, min(1.0, g * factor)) ** 0.8),
+        int(255 * max(0.0, min(1.0, b * factor)) ** 0.8),
+    )
 
 color = wl_to_rgb(wavelength)
 hex_color = '#%02x%02x%02x' % color
@@ -38,19 +42,22 @@ hex_color = '#%02x%02x%02x' % color
 y = np.linspace(-0.02, 0.02, 2000)
 I = np.cos(np.pi * d_m * y / (lam * D)) ** 2
 
-fig, axes = plt.subplots(2, 1, figsize=(10, 7), gridspec_kw={'height_ratios': [3, 1]})
+rgb_norm = np.array(color, dtype=float) / 255.0
+pattern_rgb = I[np.newaxis, :, np.newaxis] * rgb_norm[np.newaxis, np.newaxis, :]
 
-axes[0].imshow(I[np.newaxis, :], aspect='auto', extent=[-20, 20, -20, 20],
-               cmap=plt.cm.gray, vmin=0, vmax=1)
+fig, axes = plt.subplots(2, 1, figsize=(10, 7), sharex=True, gridspec_kw={'height_ratios': [3, 1]})
+
+axes[0].imshow(pattern_rgb, aspect='auto', extent=[-20, 20, 0, 1])
 axes[0].set_title("Interference Pattern on Screen")
-axes[0].set_ylabel("Position (mm)")
-axes[0].set_xticks([])
+axes[0].set_yticks([])
+axes[0].set_xlim(-20, 20)
 
 axes[1].plot(y * 1000, I, color=hex_color, linewidth=1.5)
 axes[1].fill_between(y * 1000, 0, I, color=hex_color, alpha=0.4)
 axes[1].set_xlabel("Position on screen (mm)")
 axes[1].set_ylabel("Intensity")
 axes[1].set_title("Intensity Distribution  I = I₀ cos²(πdy/λD)")
+axes[1].set_xlim(-20, 20)
 axes[1].grid(True, alpha=0.3)
 
 st.pyplot(fig)

@@ -43,6 +43,8 @@
     box-shadow:0 10px 30px rgba(0,0,0,.35);
   }
   canvas{width:100%; border-radius:12px; background:#070912; display:block; touch-action:none;}
+  canvas.draggable{cursor:grab;}
+  canvas.draggable:active{cursor:grabbing;}
   .controls{display:flex; gap:18px; flex-wrap:wrap; margin-top:16px;}
   .ctrl{flex:1; min-width:200px;}
   .ctrl label{display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted); margin-bottom:6px;}
@@ -101,7 +103,7 @@
 <!-- ============ 1. TRANSVERSE ============ -->
 <section class="module active" id="m1">
   <div class="card">
-    <canvas id="c1" height="320"></canvas>
+    <canvas id="c1" class="draggable" height="320"></canvas>
     <div class="controls">
       <div class="ctrl"><label>Amplitude (drag graph) <b id="v1a">2.0</b></label>
         <input type="range" id="s1a" min="0.5" max="4" step="0.1" value="2"></div>
@@ -179,8 +181,8 @@
     <div class="btns"><button class="act" id="b4p">⏸ Pause</button><button class="act" id="b4r">↺ Reset</button></div>
     <div class="readouts">
       <div class="ro"><span>Mach number</span><b id="r4m">0.60</b></div>
-      <div class="ro"><span>Front λ</span><b id="r4f">0.40</b></div>
-      <div class="ro"><span>Back λ</span><b id="r4b">1.60</b></div>
+      <div class="ro"><span>Front λ/λ₀</span><b id="r4f">0.40</b></div>
+      <div class="ro"><span>Back λ/λ₀</span><b id="r4b">1.60</b></div>
     </div>
     <div class="note"><b>Front:</b> compressed wavefronts (higher observed frequency). <b>Back:</b> stretched wavefronts (lower observed frequency). If vₛ ≥ v a shock cone forms.</div>
     <div class="formula">f′ = f · v / (v ∓ vₛ)</div>
@@ -190,7 +192,7 @@
 <!-- ============ 5. POLARISATION ============ -->
 <section class="module" id="m5">
   <div class="card">
-    <canvas id="c5" height="320"></canvas>
+    <canvas id="c5" class="draggable" height="320"></canvas>
     <div class="controls">
       <div class="ctrl"><label>Analyser angle θ (drag circle) <b id="v5a">0°</b></label>
         <input type="range" id="s5a" min="0" max="180" step="1" value="0"></div>
@@ -212,47 +214,87 @@
 /* ---------- utils ---------- */
 const $=id=>document.getElementById(id);
 const TAU=Math.PI*2;
-function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;
-  c.width=r.width*d; c.height=c.getAttribute('height')*d;
-  const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); return x;}
-function nmColor(n){let r=0,g=0,b=0;
+function fit(c){
+  const r=c.getBoundingClientRect(), d=devicePixelRatio||1;
+  const w=Math.max(1, Math.round(r.width));
+  const h=parseInt(c.getAttribute('height'),10)||320;
+  c.width=Math.round(w*d); c.height=Math.round(h*d);
+  const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0);
+  return {ctx:x, w, h};
+}
+function nmRGB(n){
+  let r=0,g=0,b=0;
   if(n<440){r=-(n-440)/60;b=1;}
   else if(n<490){g=(n-440)/50;b=1;}
   else if(n<510){g=1;b=-(n-510)/20;}
   else if(n<580){r=(n-510)/70;g=1;}
   else if(n<645){r=1;g=-(n-645)/65;}
   else{r=1;}
-  let f=1; if(n>700)f=.3+.7*(750-n)/50; else if(n<420)f=.3+.7*(n-380)/40;
-  const c=v=>Math.round(255*Math.pow(v*f,.8));
-  return `rgb(${c(r)},${c(g)},${c(b)})`;}
+  let f=1;
+  if(n>700)f=.3+.7*Math.max(0,(750-n)/50);
+  else if(n<420)f=.3+.7*Math.max(0,(n-380)/40);
+  const c=v=>Math.round(255*Math.pow(Math.max(0,Math.min(1,v*f)),.8));
+  return [c(r),c(g),c(b)];
+}
+function nmColor(n){const [r,g,b]=nmRGB(n); return `rgb(${r},${g},${b})`;}
 function nmName(n){return n<450?'Violet':n<485?'Blue':n<500?'Cyan':n<565?'Green':n<590?'Yellow':n<625?'Orange':'Red';}
+
+/* ---------- state ---------- */
+const S={
+  a1:2,l1:8,f1:1,
+  n2:1,l2:50,
+  l3:550,d3:1,D3:2,
+  s4:3,v4:5,
+  a5:0
+};
+const M={
+  m1:{run:true,t:0},
+  m2:{run:true,t:0},
+  m3:{run:true,t:0},
+  m4:{run:true,t:0},
+  m5:{run:true,t:0}
+};
+let activeMod='m1';
+
+const canvases={m1:$('c1'),m2:$('c2'),m3:$('c3'),m4:$('c4'),m5:$('c5')};
+const views={};
+function ensureCanvas(mod){
+  const c=canvases[mod];
+  const r=c.getBoundingClientRect();
+  if(r.width<=0)return null;
+  if(!views[mod]||Math.abs(views[mod].w-Math.round(r.width))>1){
+    views[mod]=fit(c);
+    if(mod==='m3')d3Cache.key='';
+  }
+  return views[mod];
+}
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.module').forEach(x=>x.classList.remove('active'));
-  t.classList.add('active'); $(t.dataset.m).classList.add('active');
-  drawAll();
+  t.classList.add('active');
+  activeMod=t.dataset.m;
+  $(activeMod).classList.add('active');
+  ensureCanvas(activeMod);
+  drawActive(0);
 });
 
-/* ---------- state ---------- */
-const S={t:0,run:true,
-  a1:2,l1:8,f1:1, n2:1,l2:50, l3:550,d3:1,D3:2, s4:3,v4:5, a5:0};
-
 /* ---------- 1 transverse ---------- */
-const c1=$('c1'); let x1;
 function d1(){
-  const w=c1.clientWidth,h=320,c=x1; c.clearRect(0,0,w,h);
-  const mid=h/2, sc=w/20;
-  c.strokeStyle='#2a3055'; c.beginPath(); c.moveTo(0,mid); c.lineTo(w,mid); c.stroke();
+  const v=ensureCanvas('m1'); if(!v)return;
+  const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
+  const mid=h/2, sc=w/20, t=M.m1.t;
+  c.strokeStyle='#2a3055'; c.lineWidth=1; c.beginPath(); c.moveTo(0,mid); c.lineTo(w,mid); c.stroke();
   c.strokeStyle='#5b8cff'; c.lineWidth=2.5; c.beginPath();
   for(let px=0;px<=w;px+=2){
-    const x=px/sc, y=S.a1*Math.sin(TAU*(x/S.l1 - S.t*S.f1));
+    const x=px/sc, y=S.a1*Math.sin(TAU*(x/S.l1 - t*S.f1));
     px?c.lineTo(px,mid-y*sc/2):c.moveTo(px,mid-y*sc/2);
-  } c.stroke();
+  }
+  c.stroke();
   c.fillStyle='#7c5cff';
   for(let px=0;px<=w;px+=sc){
-    const x=px/sc, y=S.a1*Math.sin(TAU*(x/S.l1 - S.t*S.f1));
+    const x=px/sc, y=S.a1*Math.sin(TAU*(x/S.l1 - t*S.f1));
     c.beginPath(); c.arc(px,mid-y*sc/2,4,0,TAU); c.fill();
   }
   const y0=h-30, x0=w/2-S.l1*sc/2;
@@ -264,38 +306,45 @@ function d1(){
 }
 
 /* ---------- 2 stationary ---------- */
-const c2=$('c2'); let x2;
 function d2(){
-    const w=c2.clientWidth,h=320,c=x2; c.clearRect(0,0,w,h);
-  const mid=h/2, sc=w/(S.l2+10), A=60;
+  const v=ensureCanvas('m2'); if(!v)return;
+  const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
+  const mid=h/2, pad=36, usableW=Math.max(40,w-pad*2), sc=usableW/S.l2, A=68, t=M.m2.t;
+  // equilibrium line & fixed ends
   c.strokeStyle='#2a3055'; c.lineWidth=1;
-  c.beginPath(); c.moveTo(0,mid); c.lineTo(w,mid); c.stroke();
-  // envelope
-  c.strokeStyle='rgba(255,180,84,.5)'; c.setLineDash([4,4]);
+  c.beginPath(); c.moveTo(pad,mid); c.lineTo(pad+usableW,mid); c.stroke();
+  c.strokeStyle='#4c568a'; c.lineWidth=3;
   c.beginPath();
-  for(let px=0;px<=w;px+=2){
-    const x=px/sc, env=A*Math.sin(Math.PI*S.n2*x/S.l2);
-    px?c.lineTo(px,mid-env):c.moveTo(px,mid-env);
-  } c.stroke();
-  c.beginPath();
-  for(let px=0;px<=w;px+=2){
-    const x=px/sc, env=-A*Math.sin(Math.PI*S.n2*x/S.l2);
-    px?c.lineTo(px,mid-env):c.moveTo(px,mid-env);
-  } c.stroke(); c.setLineDash([]);
-  // wave
+  c.moveTo(pad,mid-A-16); c.lineTo(pad,mid+A+16);
+  c.moveTo(pad+usableW,mid-A-16); c.lineTo(pad+usableW,mid+A+16);
+  c.stroke();
+  // envelope strictly over [0, L]
+  c.strokeStyle='rgba(255,180,84,.5)'; c.lineWidth=1.5; c.setLineDash([4,4]);
+  for(const sign of [1,-1]){
+    c.beginPath();
+    for(let px=0;px<=usableW;px+=2){
+      const x=px/sc, env=sign*A*Math.sin(Math.PI*S.n2*x/S.l2);
+      px?c.lineTo(pad+px,mid-env):c.moveTo(pad+px,mid-env);
+    }
+    c.stroke();
+  }
+  c.setLineDash([]);
+  // wave strictly over [0, L]
+  const phase=Math.cos(TAU*t);
   c.strokeStyle='#5b8cff'; c.lineWidth=2.5; c.beginPath();
-  for(let px=0;px<=w;px+=2){
-    const x=px/sc, y=A*Math.sin(Math.PI*S.n2*x/S.l2)*Math.cos(TAU*S.t);
-    px?c.lineTo(px,mid-y):c.moveTo(px,mid-y);
-  } c.stroke();
+  for(let px=0;px<=usableW;px+=2){
+    const x=px/sc, y=A*Math.sin(Math.PI*S.n2*x/S.l2)*phase;
+    px?c.lineTo(pad+px,mid-y):c.moveTo(pad+px,mid-y);
+  }
+  c.stroke();
   // nodes & anti-nodes
   for(let i=0;i<=S.n2;i++){
-    const nx=i*S.l2/S.n2*sc;
+    const nx=pad+i*usableW/S.n2;
     c.fillStyle='#ff6b6b'; c.beginPath(); c.arc(nx,mid,5,0,TAU); c.fill();
   }
   for(let i=0;i<S.n2;i++){
-    const ax=(i+.5)*S.l2/S.n2*sc;
-    const y=A*Math.sin(Math.PI*S.n2*(ax/sc)/S.l2)*Math.cos(TAU*S.t);
+    const ax=pad+(i+.5)*usableW/S.n2;
+    const y=A*Math.sin(Math.PI*(i+.5))*phase;
     c.fillStyle='#38d39f'; c.beginPath(); c.arc(ax,mid-y,5,0,TAU); c.fill();
   }
   c.fillStyle='#9aa3c7'; c.font='12px sans-serif'; c.textAlign='left';
@@ -303,71 +352,111 @@ function d2(){
 }
 
 /* ---------- 3 double slit ---------- */
-const c3=$('c3'); let x3;
+const d3Cache={key:'',canvas:document.createElement('canvas')};
 function d3(){
-  const w=c3.clientWidth,h=340,c=x3; c.clearRect(0,0,w,h);
-  const sx=60, sy=h/2, ex=w-60, gap=30;
-  const col=nmColor(S.l3);
-  // sources
-  c.fillStyle=col;
-  c.beginPath(); c.arc(sx,sy-gap/2,6,0,TAU); c.fill();
-  c.beginPath(); c.arc(sx,sy+gap/2,6,0,TAU); c.fill();
-  // barrier
-  c.fillStyle='#2a3055';
-  c.fillRect(sx-4,20,8,sy-gap/2-26);
-  c.fillRect(sx-4,sy+gap/2+6,8,h-sy-gap/2-26);
-  // screen
-  c.fillStyle='#1c2142'; c.fillRect(ex-6,20,12,h-40);
-  // interference field (simple 2-source intensity)
-  const img=c.createImageData(ex-sx,h);
-  const dpx=gap, lam=S.l3/550*40; // scale wavelength to px
-  for(let py=0;py<h;py++){
-    for(let px=0;px<ex-sx;px++){
-      const x=px+sx, y=py;
-      const r1=Math.hypot(x-sx,y-(sy-gap/2));
-      const r2=Math.hypot(x-sx,y-(sy+gap/2));
-      const dr=r2-r1;
-      const inten=Math.pow(Math.cos(Math.PI*dr/lam),2);
-      const fade=Math.min(1,(x-sx)/120);
-      const i=(py*(ex-sx)+px)*4;
-      img.data[i]=parseInt(col.slice(4)); 
-      img.data[i+1]=parseInt(col.slice(8,col.indexOf(')')));
-      img.data[i+2]=parseInt(col.slice(col.lastIndexOf(',')+1,-1));
-      img.data[i+3]=inten*fade*180;
+  const v=ensureCanvas('m3'); if(!v)return;
+  const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
+  const sx=60, sy=h/2;
+  // Map d (0.2..3.0 mm) to visual slit gap (14..64 px) and D (0.5..5.0 m) to screen x
+  const gap=10+(S.d3/3.0)*54;
+  const minEx=Math.min(w-70, sx+120);
+  const maxEx=w-54;
+  const ex=Math.round(minEx+((S.D3-0.5)/4.5)*Math.max(20,maxEx-minEx));
+  const fieldW=Math.max(1,ex-sx);
+  const [R,G,B]=nmRGB(S.l3);
+  const col=`rgb(${R},${G},${B})`;
+  const lamPx=(S.l3/550)*18; // scaled wavelength in px so Δy ~ λD/d matches visual fringes
+  const cacheKey=`${w}|${h}|${S.l3}|${S.d3}|${S.D3}`;
+
+  if(d3Cache.key!==cacheKey){
+    d3Cache.key=cacheKey;
+    d3Cache.canvas.width=fieldW;
+    d3Cache.canvas.height=h;
+    const oc=d3Cache.canvas.getContext('2d');
+    const img=oc.createImageData(fieldW,h);
+    const data=img.data;
+    const s1y=sy-gap/2, s2y=sy+gap/2;
+    for(let py=0;py<h;py++){
+      const dy1=py-s1y, dy2=py-s2y;
+      const dy1sq=dy1*dy1, dy2sq=dy2*dy2;
+      for(let px=0;px<fieldW;px++){
+        const dxsq=px*px;
+        const r1=Math.sqrt(dxsq+dy1sq);
+        const r2=Math.sqrt(dxsq+dy2sq);
+        const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
+        const fade=Math.min(1,px/80);
+        const idx=(py*fieldW+px)*4;
+        data[idx]=R;
+        data[idx+1]=G;
+        data[idx+2]=B;
+        data[idx+3]=Math.round(inten*fade*190);
+      }
     }
+    oc.putImageData(img,0,0);
   }
-  c.putImageData(img,sx,0);
-  // rays to screen
-  c.strokeStyle='rgba(232,236,255,.15)'; c.lineWidth=1;
-  for(let k=-3;k<=3;k++){
-    const yy=sy+k*40;
+
+  // draw DPR-safe cached interference field
+  c.drawImage(d3Cache.canvas,sx,0,fieldW,h);
+
+  // barrier (top, middle between slits, bottom)
+  const slitHalf=4;
+  c.fillStyle='#2a3055';
+  c.fillRect(sx-4,16,8,Math.max(0,sy-gap/2-slitHalf-16));
+  const midTop=sy-gap/2+slitHalf, midH=Math.max(0,gap-slitHalf*2);
+  if(midH>0)c.fillRect(sx-4,midTop,8,midH);
+  c.fillRect(sx-4,sy+gap/2+slitHalf,8,Math.max(0,h-16-(sy+gap/2+slitHalf)));
+
+  // coherent sources S1, S2
+  c.fillStyle=col;
+  c.beginPath(); c.arc(sx,sy-gap/2,4.5,0,TAU); c.fill();
+  c.beginPath(); c.arc(sx,sy+gap/2,4.5,0,TAU); c.fill();
+
+  // screen with live fringe intensity strip
+  c.fillStyle='#1c2142'; c.fillRect(ex-2,16,14,h-32);
+  for(let py=20;py<h-20;py++){
+    const r1=Math.hypot(ex-sx,py-(sy-gap/2));
+    const r2=Math.hypot(ex-sx,py-(sy+gap/2));
+    const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
+    c.fillStyle=`rgba(${R},${G},${B},${inten.toFixed(3)})`;
+    c.fillRect(ex,py,10,1.5);
+  }
+
+  // faint rays to screen
+  c.strokeStyle='rgba(232,236,255,.14)'; c.lineWidth=1;
+  for(let k=-2;k<=2;k++){
+    const yy=sy+k*45;
     c.beginPath(); c.moveTo(sx,sy-gap/2); c.lineTo(ex,yy); c.stroke();
     c.beginPath(); c.moveTo(sx,sy+gap/2); c.lineTo(ex,yy); c.stroke();
   }
+
+  // labels
   c.fillStyle='#e8ecff'; c.font='12px sans-serif'; c.textAlign='center';
-  c.fillText('S₁',sx,sy-gap/2-12); c.fillText('S₂',sx,sy+gap/2+20);
-  c.fillText('Screen',ex-6,h-6);
+  c.fillText('S₁',sx-18,sy-gap/2+4); c.fillText('S₂',sx-18,sy+gap/2+4);
+  c.fillText('Screen',ex+5,h-4);
 }
 
 /* ---------- 4 doppler ---------- */
-const c4=$('c4'); let x4;
 let waves4=[];
-function d4(){
-  const w=c4.clientWidth,h=320,c=x4; c.clearRect(0,0,w,h);
+let emitAcc4=0;
+function d4(dt){
+  const v=ensureCanvas('m4'); if(!v)return;
+  const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
   const cy=h/2, sc=w/20;
-  // source position
-  const sx=(S.t*S.s4*sc)%w;
-  // emit waves
-  if(S.run && Math.floor(S.t*2)!==Math.floor((S.t-0.016)*2)){
-    waves4.push({x:sx,r:0});
+  const sx=(M.m4.t*S.s4*sc)%w;
+  if(M.m4.run && dt>0){
+    emitAcc4+=dt;
+    while(emitAcc4>=0.5){
+      emitAcc4-=0.5;
+      waves4.push({x:sx,r:0});
+    }
+    waves4.forEach(wv=>{wv.r+=S.v4*sc*dt;});
+    waves4=waves4.filter(wv=>wv.r<w);
   }
   waves4.forEach(wv=>{
-    wv.r+=S.v4*sc*0.016;
     c.strokeStyle=`rgba(91,140,255,${Math.max(0,1-wv.r/(w*.8))})`;
     c.lineWidth=1.5;
     c.beginPath(); c.arc(wv.x,cy,wv.r,0,TAU); c.stroke();
   });
-  waves4=waves4.filter(wv=>wv.r<w);
   // source
   c.fillStyle='#ff6b6b'; c.beginPath(); c.arc(sx,cy,8,0,TAU); c.fill();
   c.fillStyle='#e8ecff'; c.font='12px sans-serif'; c.textAlign='center';
@@ -378,45 +467,52 @@ function d4(){
 }
 
 /* ---------- 5 polarisation ---------- */
-const c5=$('c5'); let x5;
 function d5(){
-  const w=c5.clientWidth,h=320,c=x5; c.clearRect(0,0,w,h);
-  const cy=h/2, px=80, ax=w-120;
+  const v=ensureCanvas('m5'); if(!v)return;
+  const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
+  const cy=h/2, px=80, ax=w-120, t=M.m5.t;
   const th=S.a5*Math.PI/180;
-  const I=Math.pow(Math.cos(th),2);
+  const cosTh=Math.cos(th);
+  const I=cosTh*cosTh;
+  // optical axis
+  c.strokeStyle='#2a3055'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(20,cy); c.lineTo(w-20,cy); c.stroke();
   // incident wave (vertical)
   c.strokeStyle='#5b8cff'; c.lineWidth=2; c.beginPath();
   for(let x=20;x<px;x+=2){
-    const y=30*Math.sin(TAU*(x/60-S.t*2));
+    const y=30*Math.sin(TAU*(x/60-t*2));
     x===20?c.moveTo(x,cy+y):c.lineTo(x,cy+y);
-  } c.stroke();
+  }
+  c.stroke();
   // polariser (vertical slit)
   c.fillStyle='#2a3055'; c.fillRect(px-4,cy-50,8,100);
   c.strokeStyle='#38d39f'; c.lineWidth=2;
   c.beginPath(); c.moveTo(px,cy-40); c.lineTo(px,cy+40); c.stroke();
-  // between
-  c.strokeStyle=`rgba(91,140,255,${.3+.7*I})`; c.lineWidth=2; c.beginPath();
+  // between polariser and analyser: still full vertically polarised amplitude
+  c.strokeStyle='#5b8cff'; c.lineWidth=2; c.beginPath();
   for(let x=px+10;x<ax-10;x+=2){
-    const y=30*Math.sin(TAU*(x/60-S.t*2))*Math.cos(th);
+    const y=30*Math.sin(TAU*(x/60-t*2));
     x===px+10?c.moveTo(x,cy+y):c.lineTo(x,cy+y);
-  } c.stroke();
+  }
+  c.stroke();
   // analyser (rotated)
   c.save(); c.translate(ax,cy); c.rotate(th);
   c.fillStyle='#2a3055'; c.fillRect(-4,-50,8,100);
   c.strokeStyle='#ffb454'; c.lineWidth=2;
   c.beginPath(); c.moveTo(0,-40); c.lineTo(0,40); c.stroke();
   c.restore();
-  // transmitted
-  c.strokeStyle=`rgba(255,180,84,${I})`; c.lineWidth=2; c.beginPath();
+  // transmitted wave (attenuated by cos θ, intensity by cos²θ)
+  c.strokeStyle=`rgba(255,180,84,${0.15+0.85*I})`; c.lineWidth=2; c.beginPath();
   for(let x=ax+10;x<w-20;x+=2){
-    const y=30*Math.sin(TAU*(x/60-S.t*2))*Math.cos(th);
+    const y=30*Math.sin(TAU*(x/60-t*2))*cosTh;
     x===ax+10?c.moveTo(x,cy+y):c.lineTo(x,cy+y);
-  } c.stroke();
+  }
+  c.stroke();
   // angle arc
   c.strokeStyle='#ffb454'; c.lineWidth=1.5;
   c.beginPath(); c.arc(ax,cy,60,-Math.PI/2,-Math.PI/2+th); c.stroke();
   c.fillStyle='#ffb454'; c.font='13px sans-serif'; c.textAlign='left';
-  c.fillText('θ = '+S.a5+'°',ax+70,cy-60);
+  c.fillText('θ = '+S.a5+'°',Math.min(w-70,ax+65),cy-60);
   // intensity bar
   c.fillStyle='#1c2142'; c.fillRect(20,h-40,120,16);
   c.fillStyle='#38d39f'; c.fillRect(20,h-40,120*I,16);
@@ -455,8 +551,8 @@ function upd(){
   $('v4s').textContent=S.s4.toFixed(1); $('v4v').textContent=S.v4.toFixed(1);
   const mach=S.s4/S.v4;
   $('r4m').textContent=mach.toFixed(2);
-  $('r4f').textContent=(S.v4-S.s4).toFixed(2);
-  $('r4b').textContent=(S.v4+S.s4).toFixed(2);
+  $('r4f').textContent=mach>=1?'Shock':((S.v4-S.s4)/S.v4).toFixed(2);
+  $('r4b').textContent=((S.v4+S.s4)/S.v4).toFixed(2);
   // 5
   $('v5a').textContent=S.a5+'°';
   const I5=Math.pow(Math.cos(S.a5*Math.PI/180),2);
@@ -469,7 +565,12 @@ function upd(){
 
 /* ---------- bind sliders ---------- */
 function bind(id,key,parse=parseFloat){
-  const el=$(id); el.oninput=()=>{S[key]=parse(el.value); upd();};
+  const el=$(id);
+  el.oninput=()=>{
+    S[key]=parse(el.value);
+    upd();
+    drawActive(0);
+  };
 }
 bind('s1a','a1'); bind('s1l','l1'); bind('s1f','f1');
 bind('s2n','n2',parseInt); bind('s2l','l2',parseInt);
@@ -477,41 +578,77 @@ bind('s3l','l3',parseInt); bind('s3d','d3'); bind('s3D','D3');
 bind('s4s','s4'); bind('s4v','v4'); bind('s5a','a5',parseInt);
 
 /* ---------- buttons ---------- */
-function toggle(btn,key){$(btn).onclick=()=>{S.run=!S.run;$(btn).textContent=S.run?'⏸ Pause':'▶ Play';};}
-toggle('b1p'); toggle('b2p'); toggle('b3p'); toggle('b4p'); toggle('b5p');
-function reset(btn,fn){$(btn).onclick=()=>{S.t=0;waves4=[];fn();};}
-reset('b1r',d1); reset('b2r',d2); reset('b3r',d3); reset('b4r',d4); reset('b5r',d5);
+function toggle(btn,mod){
+  $(btn).onclick=()=>{
+    M[mod].run=!M[mod].run;
+    $(btn).textContent=M[mod].run?'⏸ Pause':'▶ Play';
+  };
+}
+toggle('b1p','m1'); toggle('b2p','m2'); toggle('b3p','m3'); toggle('b4p','m4'); toggle('b5p','m5');
+function resetMod(btn,mod){
+  $(btn).onclick=()=>{
+    M[mod].t=0;
+    if(mod==='m4'){waves4=[];emitAcc4=0;}
+    drawActive(0);
+  };
+}
+resetMod('b1r','m1'); resetMod('b2r','m2'); resetMod('b3r','m3'); resetMod('b4r','m4'); resetMod('b5r','m5');
 
-/* ---------- drag amplitude (module 1) ---------- */
-c1.addEventListener('pointerdown',e=>{
-  const r=c1.getBoundingClientRect(), y=e.clientY-r.top;
+/* ---------- continuous drag amplitude (module 1) ---------- */
+let drag1=false;
+function setAmpFromEvent(e){
+  const r=canvases.m1.getBoundingClientRect(), y=e.clientY-r.top;
   const mid=160, sc=r.width/20;
   S.a1=Math.min(4,Math.max(.5,Math.abs(mid-y)/(sc/2)));
-  $('s1a').value=S.a1; upd();
+  $('s1a').value=S.a1.toFixed(1); upd(); drawActive(0);
+}
+canvases.m1.addEventListener('pointerdown',e=>{
+  drag1=true; canvases.m1.setPointerCapture(e.pointerId); setAmpFromEvent(e);
 });
+canvases.m1.addEventListener('pointermove',e=>{if(drag1)setAmpFromEvent(e);});
+canvases.m1.addEventListener('pointerup',()=>{drag1=false;});
+canvases.m1.addEventListener('pointercancel',()=>{drag1=false;});
 
-/* ---------- drag angle (module 5) ---------- */
-c5.addEventListener('pointerdown',e=>{
-  const r=c5.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+/* ---------- continuous drag angle (module 5) ---------- */
+let drag5=false;
+function setAngleFromEvent(e){
+  const r=canvases.m5.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
   const ax=r.width-120, cy=160;
   let th=Math.atan2(y-cy,x-ax)*180/Math.PI+90;
   if(th<0)th+=180; if(th>180)th-=180;
-  S.a5=Math.round(th); $('s5a').value=S.a5; upd();
+  S.a5=Math.round(Math.max(0,Math.min(180,th)));
+  $('s5a').value=S.a5; upd(); drawActive(0);
+}
+canvases.m5.addEventListener('pointerdown',e=>{
+  drag5=true; canvases.m5.setPointerCapture(e.pointerId); setAngleFromEvent(e);
 });
+canvases.m5.addEventListener('pointermove',e=>{if(drag5)setAngleFromEvent(e);});
+canvases.m5.addEventListener('pointerup',()=>{drag5=false;});
+canvases.m5.addEventListener('pointercancel',()=>{drag5=false;});
 
 /* ---------- loop ---------- */
-function drawAll(){d1();d2();d3();d4();d5();}
-let last=0;
-function loop(t){
-  if(S.run)S.t=(t-last)/1000;
-  drawAll(); upd();
+const drawers={m1:d1,m2:d2,m3:d3,m4:d4,m5:d5};
+function drawActive(dt){drawers[activeMod](dt);}
+let prevTs=null;
+function loop(ts){
+  if(prevTs===null)prevTs=ts;
+  const dt=Math.min((ts-prevTs)/1000,0.05);
+  prevTs=ts;
+  if(M[activeMod].run)M[activeMod].t+=dt;
+  drawActive(dt);
   requestAnimationFrame(loop);
 }
 
 /* ---------- init ---------- */
-x1=fit(c1); x2=fit(c2); x3=fit(c3); x4=fit(c4); x5=fit(c5);
-window.onresize=()=>{x1=fit(c1);x2=fit(c2);x3=fit(c3);x4=fit(c4);x5=fit(c5);drawAll();};
-upd(); requestAnimationFrame(loop);
+ensureCanvas(activeMod);
+window.onresize=()=>{
+  Object.keys(views).forEach(k=>{delete views[k];});
+  d3Cache.key='';
+  ensureCanvas(activeMod);
+  drawActive(0);
+};
+upd();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
