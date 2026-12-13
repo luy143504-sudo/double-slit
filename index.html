@@ -198,7 +198,7 @@
   .lg-surface > *{position:relative; z-index:1;}
 
   /* ==========================================================================
-     v4.4 — RICH FROSTED LIQUID GLASS × HIGH-BOUNCE JELLY WOBBLE × PLAN C 120FPS
+     v4.5 — UNIFIED FROSTED LIQUID GLASS DROPLETS (ZERO WHITE/BLUE SPLIT LAYER!)
      ========================================================================== */
   .lg-drop{
     position:relative;
@@ -215,22 +215,51 @@
     content:"";
     position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
     background:
-      radial-gradient(108px circle at var(--lx, 50%) var(--ly, 50%),
-        rgba(255,255,255,.72) 0%,
-        rgba(var(--phys-rgb), .20) 42%,
+      radial-gradient(112px circle at var(--lx, 50%) var(--ly, 50%),
+        rgba(255,255,255,.78) 0%,
+        rgba(var(--phys-rgb), .18) 44%,
         transparent 74%);
     opacity:0;
-    transition:opacity .24s ease;
+    transition:opacity .22s ease;
   }
   .lg-drop.is-hover::before,
   .lg-drop.is-press::before{opacity:1;}
   [data-theme="dark"] .lg-drop::before,
   .stage-chamber.is-darkroom .lg-drop::before{
     background:
-      radial-gradient(108px circle at var(--lx, 50%) var(--ly, 50%),
+      radial-gradient(112px circle at var(--lx, 50%) var(--ly, 50%),
         rgba(255,255,255,.38) 0%,
-        rgba(var(--phys-rgb), .32) 44%,
+        rgba(var(--phys-rgb), .28) 44%,
         transparent 76%);
+  }
+
+  /* CRITICAL UNIFICATION: Bar buttons NEVER paint a separate floating blue layer over the frosted pill!
+     Active bar buttons are 100% transparent shells riding 1:1 with #tabPill / .seg-thumb;
+     Inactive bar buttons only show a whisper-soft neutral frosted mist on hover! */
+  .tab.active::before,
+  .seg button.active::before,
+  .view-seg button.active::before,
+  .lang-btn.active::before{
+    display:none !important;
+  }
+  .tab:not(.active)::before,
+  .seg button:not(.active)::before,
+  .view-seg button:not(.active)::before,
+  .lang-btn:not(.active)::before{
+    background:radial-gradient(88px circle at var(--lx, 50%) var(--ly, 50%),
+      rgba(255,255,255,.58) 0%,
+      rgba(255,255,255,.16) 52%,
+      transparent 78%);
+  }
+  [data-theme="dark"] .tab:not(.active)::before,
+  [data-theme="dark"] .seg button:not(.active)::before,
+  [data-theme="dark"] .view-seg button:not(.active)::before,
+  [data-theme="dark"] .lang-btn:not(.active)::before,
+  .stage-chamber.is-darkroom .view-seg button:not(.active)::before{
+    background:radial-gradient(88px circle at var(--lx, 50%) var(--ly, 50%),
+      rgba(255,255,255,.18) 0%,
+      rgba(255,255,255,.05) 54%,
+      transparent 78%);
   }
 
   /* Pure Apple Cut-Crystal Specular Rim (Subtle, crisp white glass reflection, chromatic glint only on active!) */
@@ -347,44 +376,77 @@
     100%{transform:translateX(82%) skewX(-12deg); opacity:0;}
   }
 
+  .lg-wave-hover{
+    position:absolute; left:var(--wx, 50%); top:var(--wy, 50%);
+    width:var(--wr, 110px); height:var(--wr, 110px); border-radius:50%;
+    transform:translate(-50%,-50%) scale(.14);
+    background:radial-gradient(circle,
+      transparent 46%,
+      rgba(255,255,255,.72) 72%,
+      rgba(var(--phys-rgb), .22) 84%,
+      transparent 98%);
+    animation:lgRingExpand .52s cubic-bezier(.16,1,.3,1) forwards;
+  }
   /* Ensure button inner content stays crisp above energy waves */
   .lg-drop > *:not(.lg-wave-layer){position:relative; z-index:2;}
   .ico-slot{display:grid; place-items:center; width:100%; height:100%; pointer-events:none;}
 
   /* ==========================================================================
-     RICH FROSTED LIQUID GLASS LENS PILLS (#tabPill & .seg-thumb)
-     Plush frosted blur + Snell's Law curved bezel + pure GPU transform glide
+     UNIFIED FROSTED LIQUID GLASS LENS PILLS (#tabPill & .seg-thumb)
+     The pill ITSELF carries the frosted blur, Snell bezel, cursor caustic & waves!
      ========================================================================== */
   .tab-pill, .seg-thumb{
     overflow:hidden;
+    isolation:isolate;
     contain:layout style;
-    backdrop-filter:blur(18px) saturate(220%) brightness(1.06);
-    -webkit-backdrop-filter:blur(18px) saturate(220%) brightness(1.06);
+    --lx: 50%;
+    --ly: 50%;
+    backdrop-filter:blur(22px) saturate(230%) brightness(1.06);
+    -webkit-backdrop-filter:blur(22px) saturate(230%) brightness(1.06);
     background:linear-gradient(180deg,
-      rgba(255,255,255,.74) 0%,
-      rgba(248,250,255,.44) 48%,
-      rgba(255,255,255,.60) 100%);
+      rgba(255,255,255,.62) 0%,
+      rgba(244,248,255,.30) 48%,
+      rgba(var(--phys-rgb), .08) 100%);
     box-shadow:
       0 8px 22px -5px rgba(15,23,42,.14),
       0 5px 16px -4px rgba(var(--phys-rgb), .22),
       inset 0 1.5px 1px rgba(255,255,255,1),
-      inset 0 -1.5px 3px rgba(var(--phys-rgb), .12),
-      inset 0 0 14px rgba(255,255,255,.32),
-      0 0 0 0.5px rgba(255,255,255,.92);
+      inset 0 -1.5px 3px rgba(var(--phys-rgb), .16),
+      inset 0 0 18px rgba(255,255,255,.42),
+      0 0 0 0.5px rgba(255,255,255,.94);
     transition:box-shadow .22s ease, background .22s ease;
   }
   /* Real Snell's Law SVG Convex-Bezel Refraction + Rich Frosted Blur on Chromium */
   html.lg-refract .tab-pill,
   html.lg-refract .seg-thumb{
-    backdrop-filter:url(#lg-lens-pill) blur(9px) saturate(225%) brightness(1.06);
-    -webkit-backdrop-filter:url(#lg-lens-pill) blur(9px) saturate(225%) brightness(1.06);
+    backdrop-filter:url(#lg-lens-pill) blur(14px) saturate(230%) brightness(1.06);
+    -webkit-backdrop-filter:url(#lg-lens-pill) blur(14px) saturate(230%) brightness(1.06);
   }
+  /* Unified internal frosted caustic sheen inside the glass pill itself */
   .tab-pill::before, .seg-thumb::before{
-    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-    background:linear-gradient(180deg, rgba(255,255,255,.64) 0%, rgba(255,255,255,0) 44%, rgba(var(--phys-rgb), .07) 100%);
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(110px circle at var(--lx, 50%) var(--ly, 50%),
+        rgba(255,255,255,.78) 0%,
+        rgba(var(--phys-rgb), .18) 44%,
+        transparent 74%),
+      linear-gradient(180deg, rgba(255,255,255,.52) 0%, rgba(255,255,255,0) 44%, rgba(var(--phys-rgb), .07) 100%);
+    opacity:.82;
+    transition:opacity .22s ease;
+  }
+  .tab-pill.is-hover::before, .seg-thumb.is-hover::before,
+  .tab-pill.is-press::before, .seg-thumb.is-press::before{opacity:1;}
+  .tab-pill.is-hover, .seg-thumb.is-hover{
+    box-shadow:
+      0 12px 28px -5px rgba(15,23,42,.16),
+      0 8px 22px -4px rgba(var(--phys-rgb), .32),
+      inset 0 1.5px 1.5px rgba(255,255,255,1),
+      inset 0 -1.5px 4px rgba(var(--phys-rgb), .22),
+      inset 0 0 20px rgba(255,255,255,.50),
+      0 0 0 0.75px rgba(255,255,255,.98);
   }
   .tab-pill::after, .seg-thumb::after{
-    content:""; position:absolute; inset:0; border-radius:inherit; padding:1.3px; pointer-events:none;
+    content:""; position:absolute; inset:0; border-radius:inherit; padding:1.3px; pointer-events:none; z-index:2;
     background:linear-gradient(135deg,
       rgba(255,255,255,1) 0%,
       rgba(255,255,255,.32) 38%,
@@ -422,13 +484,24 @@
     background:linear-gradient(180deg,
       rgba(255,255,255,.24) 0%,
       rgba(255,255,255,.10) 52%,
-      rgba(255,255,255,.16) 100%);
+      rgba(var(--phys-rgb), .16) 100%);
     box-shadow:
       0 12px 26px -6px rgba(0,0,0,.56),
       0 5px 18px -4px rgba(var(--phys-rgb), .32),
       inset 0 1.5px 1px rgba(255,255,255,.52),
       inset 0 -1px 2px rgba(255,255,255,.14),
+      inset 0 0 16px rgba(255,255,255,.10),
       0 0 0 0.5px rgba(255,255,255,.26);
+  }
+  [data-theme="dark"] .tab-pill::before,
+  [data-theme="dark"] .seg-thumb::before,
+  .stage-chamber.is-darkroom .view-seg .seg-thumb::before{
+    background:
+      radial-gradient(110px circle at var(--lx, 50%) var(--ly, 50%),
+        rgba(255,255,255,.36) 0%,
+        rgba(var(--phys-rgb), .26) 46%,
+        transparent 76%),
+      linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 48%, rgba(var(--phys-rgb), .10) 100%);
   }
   [data-theme="dark"] .tab-pill::after,
   [data-theme="dark"] .seg-thumb::after,
@@ -443,17 +516,16 @@
   [data-theme="dark"] .seg-thumb.is-sliding,
   .stage-chamber.is-darkroom .view-seg .seg-thumb.is-sliding{
     background:linear-gradient(180deg,
-      rgba(255,255,255,.24) 0%,
-      rgba(255,255,255,.08) 52%,
-      rgba(var(--phys-rgb), .20) 100%);
+      rgba(255,255,255,.26) 0%,
+      rgba(255,255,255,.09) 52%,
+      rgba(var(--phys-rgb), .24) 100%);
     box-shadow:
       0 16px 32px -6px rgba(0,0,0,.62),
       0 8px 22px -4px rgba(var(--phys-rgb), .42),
       inset 0 2px 1.5px rgba(255,255,255,.62),
       0 0 0 1px rgba(255,255,255,.34);
   }
-      0 0 0 1px rgba(255,255,255,.30);
-  }
+  .tab-pill .lg-wave-layer, .seg-thumb .lg-wave-layer{z-index:1;}
 
   /* ---------- Single-Row Floating Liquid Glass Header ---------- */
   .topbar{
@@ -672,16 +744,10 @@
     padding:6px 14px; border-radius:999px; max-width:min(420px, 64%);
     font-size:.73rem; font-weight:550; letter-spacing:-.01em;
     color:var(--ink-soft);
-    background:linear-gradient(180deg, rgba(255,255,255,.62), rgba(246,248,255,.36));
-    backdrop-filter:blur(24px) saturate(225%) brightness(1.05);
-    -webkit-backdrop-filter:blur(24px) saturate(225%) brightness(1.05);
-    border:1px solid rgba(255,255,255,.85);
-    box-shadow:
-      0 10px 26px -6px rgba(15,23,42,.13),
-      0 6px 18px -4px rgba(var(--phys-rgb), .20),
-      inset 0 1.5px 1px rgba(255,255,255,1),
-      inset 0 -1.5px 2px rgba(255,255,255,.38);
-    transition:background .28s ease, border-color .28s ease, box-shadow .28s ease, color .28s ease;
+    background:#ffffff;
+    border:1px solid rgba(29,29,31,.09);
+    box-shadow:0 4px 14px -2px rgba(15,23,42,.08), 0 1px 3px rgba(15,23,42,.04);
+    transition:transform .28s cubic-bezier(.22,1,.36,1), background .24s ease, border-color .24s ease, box-shadow .24s ease, color .24s ease;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .dyn-pill .dyn-dot{
@@ -691,36 +757,36 @@
     transition:transform .3s cubic-bezier(.22,1,.36,1), background .3s ease;
   }
   .dyn-pill.engaged{
-    transform:translate3d(var(--dtx, 0px), var(--dty, 0px), 0) rotate(var(--drot, 0deg)) scale(calc(var(--dsx, 1) * 1.032), calc(var(--dsy, 1) * 1.032));
+    transform:scale(1.03);
     color:var(--ink);
     border-color:rgba(var(--phys-rgb), .42);
-    box-shadow:0 10px 26px rgba(var(--phys-rgb), .20), inset 0 1px 0 rgba(255,255,255,.95);
+    box-shadow:0 6px 18px -4px rgba(var(--phys-rgb), .18), 0 1px 3px rgba(15,23,42,.05);
   }
   .dyn-pill.engaged .dyn-dot{transform:scale(1.25);}
   .dyn-pill.pulse{animation:pillPop .42s cubic-bezier(.22,1,.36,1);}
   @keyframes pillPop{
     0%{transform:scale(1);}
-    42%{transform:scale(1.065);}
-    100%{transform:scale(1.035);}
+    42%{transform:scale(1.06);}
+    100%{transform:scale(1.03);}
   }
 
-  /* Darkroom & Dark Theme overrides for Floating Pills */
+  /* Darkroom & Dark Theme overrides for Solid Status Pills (Zero Frosted Glass!) */
   .stage-chamber.is-darkroom .dyn-pill,
   [data-theme="dark"] .stage-chamber .dyn-pill{
-    color:rgba(245,245,247,.84);
-    background:linear-gradient(180deg, rgba(36,40,52,.66), rgba(20,23,32,.52));
-    border-color:rgba(255,255,255,.16);
-    box-shadow:0 8px 24px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.22);
+    color:rgba(245,245,247,.88);
+    background:#151a26;
+    border-color:rgba(255,255,255,.14);
+    box-shadow:0 6px 18px rgba(0,0,0,.42);
   }
   .stage-chamber.is-darkroom .dyn-pill.engaged,
   [data-theme="dark"] .stage-chamber .dyn-pill.engaged{
     color:#ffffff;
+    background:#192030;
     border-color:rgba(var(--phys-rgb), .55);
-    box-shadow:0 10px 28px rgba(var(--phys-rgb), .22), inset 0 1px 0 rgba(255,255,255,.32);
+    box-shadow:0 8px 22px rgba(var(--phys-rgb), .24);
   }
 
   /* Floating Stage Capsules — Rich Frosted Blur + Snell's Law Edge Refraction! */
-  html.lg-refract .dyn-pill,
   html.lg-refract .float-actions{
     backdrop-filter:url(#lg-lens-pill) blur(12px) saturate(225%) brightness(1.05);
     -webkit-backdrop-filter:url(#lg-lens-pill) blur(12px) saturate(225%) brightness(1.05);
@@ -731,28 +797,32 @@
     -webkit-backdrop-filter:url(#lg-lens-drop) blur(7px) saturate(230%) brightness(1.08);
   }
 
-  /* Floating Top-Right Liquid Glass Action Capsule (Play / Reset) */
+  /* Floating Top-Right Liquid Glass Action Capsule (Play / Reset — Sympathy-Coupled!) */
   .float-actions{
     pointer-events:auto;
     position:relative;
     display:inline-flex; align-items:center; gap:3px; padding:3.5px;
     border-radius:999px;
     background:linear-gradient(180deg, rgba(255,255,255,.62), rgba(246,248,255,.34));
-    backdrop-filter:blur(24px) saturate(225%) brightness(1.05);
-    -webkit-backdrop-filter:blur(24px) saturate(225%) brightness(1.05);
-    border:1px solid rgba(255,255,255,.85);
+    backdrop-filter:blur(26px) saturate(230%) brightness(1.06);
+    -webkit-backdrop-filter:blur(26px) saturate(230%) brightness(1.06);
+    border:1px solid rgba(255,255,255,.88);
     box-shadow:
       0 10px 26px -6px rgba(15,23,42,.14),
       0 6px 18px -4px rgba(var(--phys-rgb), .22),
       inset 0 1.5px 1px rgba(255,255,255,1),
       inset 0 -1.5px 2px rgba(255,255,255,.38);
+    transform:translate3d(var(--dtx, 0px), var(--dty, 0px), 0) rotate(var(--drot, 0deg)) scale(var(--dsx, 1), var(--dsy, 1));
+    will-change:transform;
     transition:box-shadow .26s ease;
   }
+  .float-actions.lg-drop{overflow:visible;}
+  .float-actions.lg-drop::before{display:none;}
   .float-actions:hover{
     box-shadow:
-      0 14px 30px -6px rgba(15,23,42,.14),
-      0 8px 22px -4px rgba(var(--phys-rgb), .28),
-      inset 0 1.5px 0 rgba(255,255,255,1);
+      0 14px 32px -6px rgba(15,23,42,.16),
+      0 8px 24px -4px rgba(var(--phys-rgb), .32),
+      inset 0 1.5px 1px rgba(255,255,255,1);
   }
   .stage-chamber.is-darkroom .float-actions,
   [data-theme="dark"] .stage-chamber .float-actions{
@@ -767,23 +837,23 @@
   button.act{
     width:31px; height:31px; border-radius:50%; border:none;
     display:grid; place-items:center; cursor:pointer;
-    background:rgba(255,255,255,.18); color:var(--ink-soft);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
+    background:transparent; color:var(--ink-soft);
     transition:background .22s ease, color .22s ease, box-shadow .24s ease;
   }
   button.act:hover{
-    background:linear-gradient(180deg, rgba(255,255,255,.88), rgba(var(--phys-rgb), .18));
+    background:linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.42));
     color:var(--phys-text);
     box-shadow:
-      0 6px 14px -3px rgba(var(--phys-rgb), .32),
+      0 6px 14px -3px rgba(var(--phys-rgb), .28),
       inset 0 1.5px 0 rgba(255,255,255,1);
   }
   button.act.primary{
-    background:linear-gradient(180deg, rgba(var(--phys-rgb), .22), rgba(var(--phys-rgb), .12));
+    background:linear-gradient(180deg, rgba(255,255,255,.82), rgba(var(--phys-rgb), .14));
     color:var(--phys-text);
     box-shadow:
-      0 5px 14px -3px rgba(var(--phys-rgb), .28),
-      inset 0 1.5px 0 rgba(255,255,255,.82);
+      0 5px 14px -3px rgba(var(--phys-rgb), .24),
+      inset 0 1.5px 1px rgba(255,255,255,.98),
+      inset 0 -1px 2px rgba(var(--phys-rgb), .14);
   }
   button.act.is-press{
     box-shadow:
@@ -1161,43 +1231,74 @@
   }
   .eq-result i{font-style:normal; font-weight:650; color:var(--ink);}
 
-  /* ---------- Smooth Expandable Key Point Drawer ---------- */
-  .kp-box{border-top:1px solid var(--hairline); padding-top:10px;}
-  .kp-trigger{
-    width:100%; border:none;
-    background:linear-gradient(180deg, rgba(255,255,255,.52), rgba(255,255,255,.22));
-    padding:7px 11px; border-radius:12px;
+  /* ---------- One-Click Syllabus Presets Strip ---------- */
+  .preset-box{
+    border-top:1px solid var(--hairline);
+    padding-top:12px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .preset-head{
     display:flex; align-items:center; justify-content:space-between;
-    font-size:.77rem; font-weight:580; color:var(--muted); cursor:pointer;
-    box-shadow:0 4px 12px -4px rgba(15,23,42,.06), inset 0 1px 0 rgba(255,255,255,.75);
-    transition:color .2s ease, background .22s ease, box-shadow .24s ease;
   }
-  .kp-trigger:hover{
-    color:var(--ink);
-    background:linear-gradient(180deg, rgba(255,255,255,.82), rgba(var(--phys-rgb), .09));
-    box-shadow:0 8px 18px -5px rgba(var(--phys-rgb), .22), inset 0 1.5px 0 rgba(255,255,255,.95);
+  .preset-kicker{
+    font-size:.66rem; font-weight:600; text-transform:uppercase;
+    letter-spacing:.08em; color:var(--muted);
   }
-  [data-theme="dark"] .kp-trigger{
-    background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
-    box-shadow:0 4px 14px -4px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.18);
+  .preset-grid{
+    display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px;
   }
-  [data-theme="dark"] .kp-trigger:hover{
+  .preset-grid.cols-3{grid-template-columns:repeat(3, minmax(0, 1fr));}
+  .preset-btn{
+    display:flex; flex-direction:column; align-items:flex-start; gap:1px;
+    padding:7px 10px; border-radius:13px; border:1px solid rgba(255,255,255,.78);
+    background:linear-gradient(180deg, rgba(255,255,255,.68), rgba(244,248,255,.36));
+    backdrop-filter:blur(16px) saturate(210%);
+    -webkit-backdrop-filter:blur(16px) saturate(210%);
+    color:var(--ink); text-align:left; cursor:pointer;
+    box-shadow:
+      0 5px 14px -5px rgba(15,23,42,.10),
+      0 3px 10px -4px rgba(var(--phys-rgb), .12),
+      inset 0 1.5px 0 rgba(255,255,255,.96);
+    transition:background .22s ease, border-color .22s ease, box-shadow .22s ease, color .22s ease;
+  }
+  .preset-btn:hover{
+    border-color:rgba(var(--phys-rgb), .38);
+    box-shadow:
+      0 9px 20px -5px rgba(var(--phys-rgb), .26),
+      inset 0 1.5px 0 #fff;
+  }
+  .preset-btn.active{
+    background:linear-gradient(180deg, rgba(255,255,255,.88), rgba(var(--phys-rgb), .14));
+    border-color:rgba(var(--phys-rgb), .48);
+    box-shadow:
+      0 8px 20px -5px rgba(var(--phys-rgb), .30),
+      inset 0 1.5px 0 #fff;
+  }
+  .preset-btn .p-title{
+    font-size:.73rem; font-weight:620; letter-spacing:-.01em; color:var(--ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+  }
+  .preset-btn.active .p-title{color:var(--phys-text);}
+  .preset-btn .p-sub{
+    font-family:'SF Mono',ui-monospace,monospace;
+    font-size:.62rem; font-weight:500; color:var(--muted);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+  }
+  [data-theme="dark"] .preset-btn{
+    border-color:rgba(255,255,255,.14);
+    background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+    box-shadow:0 6px 16px -5px rgba(0,0,0,.44), inset 0 1px 0 rgba(255,255,255,.20);
+  }
+  [data-theme="dark"] .preset-btn:hover{
+    border-color:rgba(var(--phys-rgb), .46);
     background:linear-gradient(180deg, rgba(255,255,255,.18), rgba(var(--phys-rgb), .14));
-    box-shadow:0 8px 20px -5px rgba(var(--phys-rgb), .32), inset 0 1.5px 0 rgba(255,255,255,.28);
   }
-  .kp-trigger svg{width:14px; height:14px; transition:transform .32s cubic-bezier(.22,1,.36,1);}
-  .kp-box.open .kp-trigger{color:var(--ink);}
-  .kp-box.open .kp-trigger svg{transform:rotate(180deg);}
-  .kp-collapse{
-    display:grid; grid-template-rows:0fr;
-    transition:grid-template-rows .36s cubic-bezier(.22,1,.36,1);
+  [data-theme="dark"] .preset-btn.active{
+    background:linear-gradient(180deg, rgba(var(--phys-rgb), .28), rgba(var(--phys-rgb), .12));
+    border-color:rgba(var(--phys-rgb), .58);
+    box-shadow:0 8px 22px -5px rgba(var(--phys-rgb), .38), inset 0 1px 0 rgba(255,255,255,.30);
   }
-  .kp-box.open .kp-collapse{grid-template-rows:1fr;}
-  .kp-inner{overflow:hidden;}
-  .kp-body{
-    padding:9px 4px 2px; font-size:.78rem; color:var(--ink-soft); line-height:1.62;
-  }
-  .kp-body b{color:var(--ink); font-weight:650;}
+  [data-theme="dark"] .preset-btn.active .p-title{color:#fff;}
 
   /* ---------- Sleek Liquid Glass EM Spectrum Ribbon (Module 3) ---------- */
   .em-ribbon{
@@ -1456,9 +1557,9 @@
         <div class="eq-result" id="f1res"></div>
       </div>
 
-      <div class="kp-box">
-        <button class="kp-trigger" type="button"><span data-i18n="kpTitle">9702 Exam Key Point</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div class="kp-collapse"><div class="kp-inner"><div class="kp-body" id="n1" data-i18n="m1Note"></div></div></div>
+      <div class="preset-box" id="pre1">
+        <div class="preset-head"><span class="preset-kicker" data-i18n="presetTag">Quick Presets</span></div>
+        <div class="preset-grid"></div>
       </div>
     </aside>
   </div>
@@ -1521,9 +1622,9 @@
         <div class="eq-math" id="f2math"></div>
         <div class="eq-result" id="f2res"></div>
       </div>
-      <div class="kp-box">
-        <button class="kp-trigger" type="button"><span data-i18n="kpTitle">9702 Exam Key Point</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div class="kp-collapse"><div class="kp-inner"><div class="kp-body" data-i18n="m2Note"></div></div></div>
+      <div class="preset-box" id="pre2">
+        <div class="preset-head"><span class="preset-kicker" data-i18n="presetTag">Quick Presets</span></div>
+        <div class="preset-grid"></div>
       </div>
     </aside>
   </div>
@@ -1581,9 +1682,9 @@
         <div class="eq-math" id="f3math"></div>
         <div class="eq-result" id="f3res"></div>
       </div>
-      <div class="kp-box">
-        <button class="kp-trigger" type="button"><span data-i18n="kpTitle">9702 Exam Key Point</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div class="kp-collapse"><div class="kp-inner"><div class="kp-body" data-i18n="m3Note"></div></div></div>
+      <div class="preset-box" id="pre3">
+        <div class="preset-head"><span class="preset-kicker" data-i18n="presetTag">Quick Presets</span></div>
+        <div class="preset-grid"></div>
       </div>
     </aside>
   </div>
@@ -1648,9 +1749,9 @@
         <div class="eq-math" id="f4math"></div>
         <div class="eq-result" id="f4res"></div>
       </div>
-      <div class="kp-box">
-        <button class="kp-trigger" type="button"><span data-i18n="kpTitle">9702 Exam Key Point</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div class="kp-collapse"><div class="kp-inner"><div class="kp-body" data-i18n="m4Note"></div></div></div>
+      <div class="preset-box" id="pre4">
+        <div class="preset-head"><span class="preset-kicker" data-i18n="presetTag">Quick Presets</span></div>
+        <div class="preset-grid"></div>
       </div>
     </aside>
   </div>
@@ -1703,9 +1804,9 @@
         <div class="eq-math" id="f5math"></div>
         <div class="eq-result" id="f5res"></div>
       </div>
-      <div class="kp-box">
-        <button class="kp-trigger" type="button"><span data-i18n="kpTitle">9702 Exam Key Point</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div class="kp-collapse"><div class="kp-inner"><div class="kp-body" data-i18n="m5Note"></div></div></div>
+      <div class="preset-box" id="pre5">
+        <div class="preset-head"><span class="preset-kicker" data-i18n="presetTag">Quick Presets</span></div>
+        <div class="preset-grid"></div>
       </div>
     </aside>
   </div>
@@ -1770,9 +1871,9 @@
         <div class="eq-math" id="f6math"></div>
         <div class="eq-result" id="f6res"></div>
       </div>
-      <div class="kp-box">
-        <button class="kp-trigger" type="button"><span data-i18n="kpTitle">9702 Exam Key Point</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div class="kp-collapse"><div class="kp-inner"><div class="kp-body" data-i18n="m6Note"></div></div></div>
+      <div class="preset-box" id="pre6">
+        <div class="preset-head"><span class="preset-kicker" data-i18n="presetTag">Quick Presets</span></div>
+        <div class="preset-grid"></div>
       </div>
     </aside>
   </div>
@@ -1831,9 +1932,9 @@
         <div class="eq-math" id="f7math"></div>
         <div class="eq-result" id="f7res"></div>
       </div>
-      <div class="kp-box">
-        <button class="kp-trigger" type="button"><span data-i18n="kpTitle">9702 Exam Key Point</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div class="kp-collapse"><div class="kp-inner"><div class="kp-body" data-i18n="m7Note"></div></div></div>
+      <div class="preset-box" id="pre7">
+        <div class="preset-head"><span class="preset-kicker" data-i18n="presetTag">Quick Presets</span></div>
+        <div class="preset-grid"></div>
       </div>
     </aside>
   </div>
@@ -1909,7 +2010,7 @@ const I18N={
     appTitle:'Waves Studio',
     tab1:'Progressive', tab2:'Doppler', tab3:'Polarisation',
     tab4:'Stationary', tab5:'Diffraction', tab6:'Double-Slit', tab7:'Grating',
-    formulaTag:'Equation', eqHint:'Hover or drag symbols', kpTitle:'9702 Exam Key Point',
+    formulaTag:'Equation', eqHint:'Hover or drag symbols', presetTag:'Quick Presets',
     pause:'Pause', play:'Play', reset:'Reset',
     m1BtnT:'Transverse', m1BtnL:'Longitudinal', m1BtnC:'CRO',
     m1LblA:'Amplitude A', m1LblL:'Wavelength λ', m1LblF:'Frequency f', m1LblDx:'Probe Δx',
@@ -1990,7 +2091,7 @@ const I18N={
     appTitle:'波动实验室',
     tab1:'行波示波', tab2:'多普勒', tab3:'电磁偏振',
     tab4:'驻波实验', tab5:'单缝衍射', tab6:'杨氏双缝', tab7:'衍射光栅',
-    formulaTag:'核心公式', eqHint:'悬停高亮 · 左右拖字母调参', kpTitle:'9702 考纲要点',
+    formulaTag:'核心公式', eqHint:'悬停高亮 · 左右拖字母调参', presetTag:'一键经典预设',
     pause:'暂停', play:'继续', reset:'重置',
     m1BtnT:'横波', m1BtnL:'纵波', m1BtnC:'CRO 示波器',
     m1LblA:'振幅 A', m1LblL:'波长 λ', m1LblF:'频率 f', m1LblDx:'探针间距 Δx',
@@ -2411,7 +2512,27 @@ function stepHarmonic(st, keyX, keyV, target, dt, k, d){
   return Math.abs(target-x)>0.0005 || Math.abs(v)>0.0025;
 }
 
-/* Contact-Point Internal Expanding Halo & Liquid Energy Flow */
+/* Contact-Point Internal Expanding Halo & Hover Entry Caustic Ripple */
+function spawnHoverWave(el, localX, localY){
+  if(!el || reducedMotion.matches)return;
+  const r=el.getBoundingClientRect();
+  if(r.width<=0||r.height<=0)return;
+  const wx=localX!==undefined?localX:r.width*0.5;
+  const wy=localY!==undefined?localY:r.height*0.5;
+  const wr=Math.max(48, Math.max(r.width,r.height)*1.85);
+  const layer=document.createElement('span');
+  layer.className='lg-wave-layer';
+  layer.setAttribute('aria-hidden','true');
+  layer.style.setProperty('--wx', wx.toFixed(1)+'px');
+  layer.style.setProperty('--wy', wy.toFixed(1)+'px');
+  layer.style.setProperty('--wr', wr.toFixed(1)+'px');
+  layer.innerHTML='<span class="lg-wave-hover"></span>';
+  el.appendChild(layer);
+  const waves=el.querySelectorAll('.lg-wave-layer');
+  if(waves.length>3)waves[0].remove();
+  setTimeout(()=>{if(layer.parentNode)layer.remove();}, 560);
+}
+
 function spawnLiquidWave(el, localX, localY, intensity=1){
   if(!el || reducedMotion.matches)return;
   const r=el.getBoundingClientRect();
@@ -2439,21 +2560,32 @@ function spawnLiquidWave(el, localX, localY, intensity=1){
   setTimeout(()=>{if(layer.parentNode)layer.remove();}, 820);
 }
 
-/* Universal High-Bounce Water-Droplet Jelly Spring Physics Manager */
+/* Universal High-Bounce Water-Droplet Jelly Spring Physics Manager (Out-of-phase volume-conserving!) */
 const DROP_MAP=new WeakMap();
 const ACTIVE_DROPS=new Set();
+
+function resetDropTransform(el){
+  if(!el)return;
+  el.style.setProperty('--dsx','1');
+  el.style.setProperty('--dsy','1');
+  el.style.setProperty('--dtx','0px');
+  el.style.setProperty('--dty','0px');
+  el.style.setProperty('--drot','0deg');
+}
 
 function attachLiquidDrop(el, opts={}){
   if(!el || DROP_MAP.has(el))return;
   const cfg={
-    pull: opts.pull ?? 2.0,
-    tilt: opts.tilt ?? 1.8,
-    hoverScale: opts.hoverScale ?? 1.042,
-    squashX: opts.squashX ?? 1.08,
-    squashY: opts.squashY ?? 0.87,
+    pull: opts.pull ?? 2.4,
+    tilt: opts.tilt ?? 2.4,
+    hoverScale: opts.hoverScale ?? 1.06,
+    squashX: opts.squashX ?? 1.12,
+    squashY: opts.squashY ?? 0.83,
     rim: opts.rim ?? false,
-    k: opts.k ?? 420,
-    d: opts.d ?? 10.2,
+    skipWhenActive: opts.skipWhenActive ?? false,
+    noWave: opts.noWave ?? false,
+    k: opts.k ?? 460,
+    d: opts.d ?? 7.8,
     kick: opts.kick ?? 1.0
   };
   el.classList.add('lg-drop');
@@ -2472,24 +2604,31 @@ function attachLiquidDrop(el, opts={}){
   DROP_MAP.set(el, st);
 
   const wake=()=>ACTIVE_DROPS.add(st);
+  const skip=()=>cfg.skipWhenActive && el.classList.contains('active');
 
   el.addEventListener('pointerenter',e=>{
-    if(reducedMotion.matches)return;
+    if(reducedMotion.matches || skip())return;
     st.hovered=true;
     el.classList.add('is-hover');
     const r=el.getBoundingClientRect();
     const rx=e.clientX-r.left, ry=e.clientY-r.top;
+    const nx=r.width>0?Math.max(-1,Math.min(1,(rx/r.width-0.5)*2)):0;
+    st.lastNx=nx;
     st.lx=st.tlx=rx; st.ly=st.tly=ry; st.hasLight=true;
     el.style.setProperty('--lx', rx.toFixed(1)+'px');
     el.style.setProperty('--ly', ry.toFixed(1)+'px');
+    if(!cfg.skipWhenActive && !cfg.noWave)spawnHoverWave(el, rx, ry);
     if(!st.pressed){
       st.tsx=cfg.hoverScale; st.tsy=cfg.hoverScale;
-      st.vsx+=0.75*cfg.kick; st.vsy+=1.05*cfg.kick;
+      // Dramatic out-of-phase water-droplet jelly pop on hover entry!
+      st.vsx+=2.55*cfg.kick; st.vsy-=2.15*cfg.kick;
+      st.vrot+=nx*24*cfg.kick;
     }
     wake();
   });
 
   el.addEventListener('pointermove',e=>{
+    if(skip())return;
     const r=el.getBoundingClientRect();
     if(r.width<=0||r.height<=0)return;
     const rx=e.clientX-r.left, ry=e.clientY-r.top;
@@ -2502,18 +2641,19 @@ function attachLiquidDrop(el, opts={}){
     if(reducedMotion.matches)return;
 
     st.ttx=nx*cfg.pull;
-    st.tty=ny*cfg.pull + (st.pressed?1.1:0);
+    st.tty=ny*cfg.pull + (st.pressed?1.2:0);
     st.trot=nx*cfg.tilt;
     wake();
   },{passive:true});
 
   el.addEventListener('pointerdown',e=>{
+    if(skip())return;
     const r=el.getBoundingClientRect();
     const rx=e.clientX-r.left, ry=e.clientY-r.top;
     st.lx=st.tlx=rx; st.ly=st.tly=ry; st.hasLight=true;
     el.style.setProperty('--lx', rx.toFixed(1)+'px');
     el.style.setProperty('--ly', ry.toFixed(1)+'px');
-    spawnLiquidWave(el, rx, ry, 1);
+    if(!cfg.skipWhenActive && !cfg.noWave)spawnLiquidWave(el, rx, ry, 1);
     if(reducedMotion.matches)return;
     st.pressed=true;
     el.classList.add('is-press');
@@ -2521,10 +2661,10 @@ function attachLiquidDrop(el, opts={}){
     const ny=r.height>0?Math.max(-1,Math.min(1,(ry/r.height-0.5)*2)):0;
     st.lastNx=nx;
     st.tsx=cfg.squashX; st.tsy=cfg.squashY;
-    st.ttx=nx*cfg.pull*1.25; st.tty=ny*cfg.pull*1.25 + 1.1;
-    st.trot=nx*cfg.tilt*1.45;
-    st.vsx+=1.75*cfg.kick; st.vsy-=2.85*cfg.kick;
-    st.vrot+=nx*28*cfg.kick;
+    st.ttx=nx*cfg.pull*1.3; st.tty=ny*cfg.pull*1.3 + 1.2;
+    st.trot=nx*cfg.tilt*1.5;
+    st.vsx+=2.6*cfg.kick; st.vsy-=3.8*cfg.kick;
+    st.vrot+=nx*36*cfg.kick;
     wake();
   });
 
@@ -2532,14 +2672,14 @@ function attachLiquidDrop(el, opts={}){
     if(!st.pressed)return;
     st.pressed=false;
     el.classList.remove('is-press');
-    if(reducedMotion.matches)return;
+    if(reducedMotion.matches || skip())return;
     st.tsx=st.hovered?cfg.hoverScale:1;
     st.tsy=st.hovered?cfg.hoverScale:1;
     if(!st.hovered){st.ttx=0; st.tty=0; st.trot=0;}
     else {st.trot=st.lastNx*cfg.tilt;}
     if(rebound){
-      st.vsx-=2.45*cfg.kick; st.vsy+=3.65*cfg.kick;
-      st.vrot-=st.lastNx*22*cfg.kick;
+      st.vsx-=3.4*cfg.kick; st.vsy+=4.6*cfg.kick;
+      st.vrot-=st.lastNx*28*cfg.kick;
     }
     wake();
   };
@@ -2551,9 +2691,9 @@ function attachLiquidDrop(el, opts={}){
     const wasPressed=st.pressed;
     st.pressed=false;
     el.classList.remove('is-press');
-    if(reducedMotion.matches)return;
+    if(reducedMotion.matches || skip())return;
     st.tsx=1; st.tsy=1; st.ttx=0; st.tty=0; st.trot=0;
-    if(wasPressed){st.vsx-=1.6*cfg.kick; st.vsy+=2.4*cfg.kick;}
+    if(wasPressed){st.vsx-=2.2*cfg.kick; st.vsy+=3.0*cfg.kick;}
     wake();
   });
 }
@@ -2562,13 +2702,20 @@ function stepLiquidDrops(dt){
   if(ACTIVE_DROPS.size===0||dt<=0)return;
   const lightLerp=1-Math.exp(-18*dt);
   ACTIVE_DROPS.forEach(st=>{
+    if(st.cfg.skipWhenActive && st.el.classList.contains('active')){
+      st.hovered=false; st.pressed=false;
+      st.sx=st.tsx=1; st.sy=st.tsy=1; st.tx=st.ttx=0; st.ty=st.tty=0; st.rot=st.trot=0;
+      st.vsx=st.vsy=st.vtx=st.vty=st.vrot=0;
+      ACTIVE_DROPS.delete(st);
+      return;
+    }
     const {k,d}=st.cfg;
     let alive=false;
     alive=stepHarmonic(st,'sx','vsx',st.tsx,dt,k,d)||alive;
     alive=stepHarmonic(st,'sy','vsy',st.tsy,dt,k,d)||alive;
-    alive=stepHarmonic(st,'tx','vtx',st.ttx,dt,k*0.75,d*1.12)||alive;
-    alive=stepHarmonic(st,'ty','vty',st.tty,dt,k*0.75,d*1.12)||alive;
-    alive=stepHarmonic(st,'rot','vrot',st.trot,dt,k*0.72,d*0.95)||alive;
+    alive=stepHarmonic(st,'tx','vtx',st.ttx,dt,k*0.72,d*1.12)||alive;
+    alive=stepHarmonic(st,'ty','vty',st.tty,dt,k*0.72,d*1.12)||alive;
+    alive=stepHarmonic(st,'rot','vrot',st.trot,dt,k*0.70,d*0.95)||alive;
     if(st.hasLight){
       const dlx=st.tlx-st.lx, dly=st.tly-st.ly;
       if(Math.abs(dlx)>0.2 || Math.abs(dly)>0.2){
@@ -2584,11 +2731,7 @@ function stepLiquidDrops(dt){
     st.el.style.setProperty('--dty', st.ty.toFixed(2)+'px');
     st.el.style.setProperty('--drot', st.rot.toFixed(2)+'deg');
     if(!alive && !st.hovered && !st.pressed){
-      st.el.style.setProperty('--dsx','1');
-      st.el.style.setProperty('--dsy','1');
-      st.el.style.setProperty('--dtx','0px');
-      st.el.style.setProperty('--dty','0px');
-      st.el.style.setProperty('--drot','0deg');
+      resetDropTransform(st.el);
       ACTIVE_DROPS.delete(st);
     }
   });
@@ -2738,79 +2881,121 @@ function paintSlider(inp){
 function paintAllSliders(){document.querySelectorAll('.ctrl').forEach(hydrateSliderCtrl);}
 
 /* ==========================================================================
-   8. PHYSICS-SPRING LIQUID GLASS SEGMENTED LENS & SLIDE-DRAG MORPHING
+   8. UNIFIED FROSTED LIQUID GLASS PILL ENGINE (1:1 LOCKED PILL + LABEL PHYSICS!)
    ========================================================================== */
 const SEG_SPRINGS=new Map();
 
+function createPillState(box, thumb, isTabBar=false){
+  return {
+    box, thumb, isTabBar, init:false, sliding:false, hovered:false, pressed:false,
+    x:0, vx:0, y:0, vy:0, w:60, h:28,
+    tx:0, ty:0, tw:60, th:28,
+    px:0, vpx:0, tpx:0, py:0, vpy:0, tpy:0,
+    sx:1, vsx:0, tsx:1, sy:1, vsy:0, tsy:1,
+    rot:0, vrot:0, trot:0, lastNx:0,
+    activeEl:null, active:false
+  };
+}
 function ensureSegSpring(box){
   if(SEG_SPRINGS.has(box))return SEG_SPRINGS.get(box);
-  const thumb=box.querySelector('.seg-thumb');
+  const thumb=box.querySelector('.seg-thumb') || box.querySelector('.tab-pill');
   if(!thumb)return null;
-  const st={
-    box, thumb, init:false, sliding:false,
-    x:0, vx:0, y:0, vy:0, w:60, vw:0, h:28, vh:0,
-    tx:0, ty:0, tw:60, th:28,
-    sy:1, vsy:0, tsy:1,
-    active:false
-  };
+  const st=createPillState(box, thumb, box.id==='tabBar');
   SEG_SPRINGS.set(box, st);
   return st;
 }
-function renderSegThumb(st){
-  // Pure GPU compositor transform (zero per-frame width/height layout writes!)
+function renderPillState(st){
+  // Pure GPU transform for the frosted glass pill AND 1:1 phase-locked transform on its active label!
   const speedX=Math.abs(st.vx), speedY=Math.abs(st.vy);
   const stretchX=Math.min(0.24, speedX*0.00028);
   const stretchY=Math.min(0.18, speedY*0.00028);
-  const rot=Math.max(-3.8, Math.min(3.8, st.vx*0.0045));
-  const dynSx=Math.max(0.84, Math.min(1.28, (1 + stretchX) * (1 + (1-st.sy)*0.48)));
-  const dynSy=Math.max(0.78, Math.min(1.28, st.sy - stretchX*0.36 + stretchY*0.45));
-  st.thumb.style.transform=`translate3d(${st.x.toFixed(2)}px, ${st.y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${dynSx.toFixed(4)}, ${dynSy.toFixed(4)})`;
+  const glideRot=Math.max(-3.6, Math.min(3.6, st.vx*0.0042));
+  const totalRot=Math.max(-6, Math.min(6, st.rot + glideRot));
+  const dynSx=Math.max(0.76, Math.min(1.34, st.sx * (1 + stretchX)));
+  const dynSy=Math.max(0.72, Math.min(1.32, st.sy - stretchX*0.36 + stretchY*0.42));
+  const drawX=st.x + st.px;
+  const drawY=st.isTabBar ? st.py : (st.y + st.py);
+  st.thumb.style.transform=`translate3d(${drawX.toFixed(2)}px, ${drawY.toFixed(2)}px, 0) rotate(${totalRot.toFixed(2)}deg) scale(${dynSx.toFixed(4)}, ${dynSy.toFixed(4)})`;
+
+  // Lock active button label 1:1 to the bouncing frosted glass pill (zero white-vs-blue split!)
+  if(st.activeEl && !st.sliding){
+    const lSx=1 + (dynSx - 1)*0.55;
+    const lSy=1 + (dynSy - 1)*0.55;
+    st.activeEl.style.setProperty('--dtx', st.px.toFixed(2)+'px');
+    st.activeEl.style.setProperty('--dty', st.py.toFixed(2)+'px');
+    st.activeEl.style.setProperty('--drot', totalRot.toFixed(2)+'deg');
+    st.activeEl.style.setProperty('--dsx', lSx.toFixed(4));
+    st.activeEl.style.setProperty('--dsy', lSy.toFixed(4));
+  }
 }
 function syncSegThumb(box, snap=false){
   if(!box)return;
   const st=ensureSegSpring(box);
-  const active=box.querySelector('button.active');
+  const sel=st && st.isTabBar ? '.tab.active' : 'button.active';
+  const active=box.querySelector(sel);
   if(!st||!active||active.offsetWidth<=0)return;
-  if(st.baseTop===undefined)st.baseTop=parseFloat(getComputedStyle(st.thumb).top)||3;
-  const nx=active.offsetLeft, ny=active.offsetTop-st.baseTop;
+  if(st.activeEl && st.activeEl!==active){
+    resetDropTransform(st.activeEl);
+  }
+  st.activeEl=active;
+  if(!st.isTabBar && st.baseTop===undefined)st.baseTop=parseFloat(getComputedStyle(st.thumb).top)||3;
+  const nx=active.offsetLeft;
+  const ny=st.isTabBar ? 0 : (active.offsetTop - st.baseTop);
   const nw=active.offsetWidth, nh=active.offsetHeight;
   const moved=Math.abs(nx-st.tx)>1 || Math.abs(ny-st.ty)>1;
   st.tx=nx; st.ty=ny; st.tw=nw; st.th=nh;
-  // Set base dimensions ONCE on target change so flight frames are 100% pure GPU transform!
-  if(Math.abs(st.w-nw)>0.5){st.w=nw; st.thumb.style.width=nw.toFixed(1)+'px';}
-  if(Math.abs(st.h-nh)>0.5){st.h=nh; st.thumb.style.height=nh.toFixed(1)+'px';}
+  if(Math.abs(st.w-nw)>0.5 || !st.init){st.w=nw; st.thumb.style.width=nw.toFixed(1)+'px';}
+  if(!st.isTabBar && (Math.abs(st.h-nh)>0.5 || !st.init)){st.h=nh; st.thumb.style.height=nh.toFixed(1)+'px';}
   if(snap || !st.init || reducedMotion.matches){
     st.x=nx; st.vx=0; st.y=ny; st.vy=0;
-    st.sy=1; st.vsy=0; st.tsy=1;
+    st.px=0; st.vpx=0; st.tpx=0; st.py=0; st.vpy=0; st.tpy=0;
+    st.sx=1; st.vsx=0; st.tsx=1; st.sy=1; st.vsy=0; st.tsy=1;
+    st.rot=0; st.vrot=0; st.trot=0;
     st.init=true; st.active=false;
-    renderSegThumb(st);
+    renderPillState(st);
+    if(st.isTabBar)box.classList.add('ready');
   } else {
-    if(moved){st.vsy-=3.2;}
+    if(moved){
+      // Dramatic out-of-phase liquid landing wobble + internal energy wave inside frosted pill!
+      st.vsx+=3.2; st.vsy-=4.2;
+      st.tpx=0; st.tpy=0; st.trot=0;
+      st.tsx=st.hovered?1.07:1; st.tsy=st.hovered?1.07:1;
+      spawnLiquidWave(st.thumb, nw*0.5, nh*0.5, 0.92);
+    }
     st.active=true;
   }
 }
 function stepSegSprings(dt){
   if(dt<=0)return;
   SEG_SPRINGS.forEach(st=>{
-    if(!st.active && !st.sliding)return;
+    if(!st.active && !st.sliding && !st.hovered && !st.pressed)return;
     let alive=false;
-    // Bouncy underdamped glide + high-bounce jelly wobble!
-    const k=st.sliding?380:310, d=st.sliding?21:15.2;
-    alive=stepHarmonic(st,'x','vx',st.tx,dt,k,d)||alive;
-    alive=stepHarmonic(st,'y','vy',st.ty,dt,k,d)||alive;
-    alive=stepHarmonic(st,'sy','vsy',st.tsy,dt,390,9.6)||alive;
-    renderSegThumb(st);
-    if(!alive && !st.sliding)st.active=false;
+    const kPos=st.sliding?380:310, dPos=st.sliding?21:14.8;
+    alive=stepHarmonic(st,'x','vx',st.tx,dt,kPos,dPos)||alive;
+    if(!st.isTabBar)alive=stepHarmonic(st,'y','vy',st.ty,dt,kPos,dPos)||alive;
+    // High-bounce out-of-phase water-droplet jelly springs (zeta ~ 0.18!)
+    alive=stepHarmonic(st,'sx','vsx',st.tsx,dt,460,7.8)||alive;
+    alive=stepHarmonic(st,'sy','vsy',st.tsy,dt,460,7.8)||alive;
+    alive=stepHarmonic(st,'px','vpx',st.tpx,dt,340,10.5)||alive;
+    alive=stepHarmonic(st,'py','vpy',st.tpy,dt,340,10.5)||alive;
+    alive=stepHarmonic(st,'rot','vrot',st.trot,dt,360,9.0)||alive;
+    renderPillState(st);
+    if(!alive && !st.sliding && !st.hovered && !st.pressed){
+      st.active=false;
+      if(st.activeEl)resetDropTransform(st.activeEl);
+    }
   });
 }
 function syncAllSegThumbs(snap=false){
   document.querySelectorAll('.seg, .view-seg, .lang-switch').forEach(b=>syncSegThumb(b,snap));
 }
 
-/* Direct Slide-Drag Support for Segmented Bars & Top Tab Bar (水滴拉丝滑动切换!) */
+/* Unified Pill Interaction + Direct Slide-Drag Morphing for ALL Bars (#tabBar, .seg, .view-seg, .lang-switch) */
 function bindLiquidSlideBar(bar, itemSelector, isTabBar=false){
   if(!bar || bar.dataset.slideBound)return;
   bar.dataset.slideBound='1';
+  const st=ensureSegSpring(bar);
+  if(!st)return;
   let down=false, dragging=false, startX=0, startY=0, startItem=null, curItem=null, suppressClick=false;
 
   const getItems=()=>Array.from(bar.querySelectorAll(itemSelector));
@@ -2827,6 +3012,96 @@ function bindLiquidSlideBar(bar, itemSelector, isTabBar=false){
     return best;
   };
 
+  // Bind 1:1 unified active-pill bounce + inactive-neighbor magnetic attraction!
+  getItems().forEach(item=>{
+    item.addEventListener('pointerenter',e=>{
+      if(reducedMotion.matches || dragging)return;
+      const r=item.getBoundingClientRect();
+      const rx=e.clientX-r.left, ry=e.clientY-r.top;
+      const nx=r.width>0?Math.max(-1,Math.min(1,(rx/r.width-0.5)*2)):0;
+      if(item.classList.contains('active')){
+        st.hovered=true; st.active=true; st.lastNx=nx;
+        st.thumb.classList.add('is-hover');
+        st.thumb.style.setProperty('--lx', rx.toFixed(1)+'px');
+        st.thumb.style.setProperty('--ly', ry.toFixed(1)+'px');
+        st.tsx=1.075; st.tsy=1.075;
+        // Dramatic out-of-phase water-drop wobble on the actual frosted glass pill!
+        st.vsx+=2.9; st.vsy-=2.5;
+        st.vrot+=nx*24;
+        spawnHoverWave(st.thumb, rx, ry);
+      } else {
+        // Magnetic surface-tension attraction: frosted glass pill gently leans toward hovered neighbor!
+        const dir=item.offsetLeft > st.x ? 1 : -1;
+        st.tpx=dir*3.2; st.vpx+=dir*34;
+        st.vsx+=1.15; st.vsy-=0.95;
+        st.active=true;
+      }
+    });
+
+    item.addEventListener('pointermove',e=>{
+      if(reducedMotion.matches || dragging)return;
+      if(!item.classList.contains('active'))return;
+      const r=item.getBoundingClientRect();
+      if(r.width<=0||r.height<=0)return;
+      const rx=e.clientX-r.left, ry=e.clientY-r.top;
+      const nx=Math.max(-1,Math.min(1,(rx/r.width-0.5)*2));
+      const ny=Math.max(-1,Math.min(1,(ry/r.height-0.5)*2));
+      st.lastNx=nx;
+      st.thumb.style.setProperty('--lx', rx.toFixed(1)+'px');
+      st.thumb.style.setProperty('--ly', ry.toFixed(1)+'px');
+      st.tpx=nx*3.2; st.tpy=ny*2.4 + (st.pressed?1.2:0);
+      st.trot=nx*3.0;
+      st.active=true;
+    },{passive:true});
+
+    item.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return;
+      const r=item.getBoundingClientRect();
+      const rx=e.clientX-r.left, ry=e.clientY-r.top;
+      const nx=r.width>0?Math.max(-1,Math.min(1,(rx/r.width-0.5)*2)):0;
+      const ny=r.height>0?Math.max(-1,Math.min(1,(ry/r.height-0.5)*2)):0;
+      if(item.classList.contains('active')){
+        st.pressed=true; st.active=true; st.lastNx=nx;
+        st.thumb.classList.add('is-press');
+        st.thumb.style.setProperty('--lx', rx.toFixed(1)+'px');
+        st.thumb.style.setProperty('--ly', ry.toFixed(1)+'px');
+        spawnLiquidWave(st.thumb, rx, ry, 1);
+        if(!reducedMotion.matches){
+          st.tsx=1.15; st.tsy=0.80;
+          st.tpx=nx*3.6; st.tpy=ny*2.6 + 1.2;
+          st.trot=nx*3.8;
+          st.vsx+=2.8; st.vsy-=4.0; st.vrot+=nx*34;
+        }
+      }
+    });
+
+    const endActivePress=(rebound=true)=>{
+      if(!st.pressed)return;
+      st.pressed=false;
+      st.thumb.classList.remove('is-press');
+      if(reducedMotion.matches || dragging)return;
+      st.tsx=st.hovered?1.075:1; st.tsy=st.hovered?1.075:1;
+      if(!st.hovered){st.tpx=0; st.tpy=0; st.trot=0;}
+      if(rebound){st.vsx-=3.6; st.vsy+=4.8; st.vrot-=st.lastNx*26;}
+      st.active=true;
+    };
+    item.addEventListener('pointerup',()=>endActivePress(true));
+    item.addEventListener('pointercancel',()=>endActivePress(false));
+    item.addEventListener('pointerleave',()=>{
+      if(dragging)return;
+      if(item.classList.contains('active')){
+        const wasP=st.pressed;
+        st.hovered=false; st.pressed=false;
+        st.thumb.classList.remove('is-hover','is-press');
+        st.tsx=1; st.tsy=1; st.tpx=0; st.tpy=0; st.trot=0;
+        if(wasP){st.vsx-=2.2; st.vsy+=3.0;}
+        st.active=true;
+      } else {
+        st.tpx=0; st.active=true;
+      }
+    });
+  });
+
   bar.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;
     const item=e.target.closest(itemSelector);
@@ -2841,44 +3116,31 @@ function bindLiquidSlideBar(bar, itemSelector, isTabBar=false){
       if(Math.hypot(e.clientX-startX, e.clientY-startY)<6)return;
       dragging=true;
       try{bar.setPointerCapture(e.pointerId);}catch{}
-      if(isTabBar){
-        tabPill.classList.add('is-sliding');
-        tabTargetSy=1.20;
-        tabPillActive=true;
-      } else {
-        const st=ensureSegSpring(bar);
-        if(st){st.sliding=true; st.active=true; st.tsy=1.18; st.thumb.classList.add('is-sliding');}
-      }
+      st.sliding=true; st.active=true; st.pressed=false;
+      st.tsx=1.08; st.tsy=1.20; st.tpx=0; st.tpy=0; st.trot=0;
+      if(st.activeEl)resetDropTransform(st.activeEl);
+      st.thumb.classList.remove('is-press');
+      st.thumb.classList.add('is-sliding');
     }
     const hit=hitItem(e.clientX, e.clientY);
     if(!hit)return;
     const hr=hit.getBoundingClientRect();
     const pullOff=Math.max(-10, Math.min(10, (e.clientX-(hr.left+hr.width/2))*0.20));
 
-    if(isTabBar){
-      tabTargetX=hit.offsetLeft + pullOff;
-      if(Math.abs(tabTargetW-hit.offsetWidth)>0.5){
-        tabTargetW=hit.offsetWidth;
-        tabPill.style.width=tabTargetW.toFixed(1)+'px';
-      }
-    } else {
-      const st=ensureSegSpring(bar);
-      if(st){
-        if(st.baseTop===undefined)st.baseTop=parseFloat(getComputedStyle(st.thumb).top)||3;
-        st.tx=hit.offsetLeft + pullOff;
-        st.ty=hit.offsetTop - st.baseTop;
-        if(Math.abs(st.w-hit.offsetWidth)>0.5){st.w=hit.offsetWidth; st.thumb.style.width=st.w.toFixed(1)+'px';}
-        if(Math.abs(st.h-hit.offsetHeight)>0.5){st.h=hit.offsetHeight; st.thumb.style.height=st.h.toFixed(1)+'px';}
-        st.active=true;
-      }
-    }
+    if(!isTabBar && st.baseTop===undefined)st.baseTop=parseFloat(getComputedStyle(st.thumb).top)||3;
+    st.tx=hit.offsetLeft + pullOff;
+    st.ty=isTabBar ? 0 : (hit.offsetTop - st.baseTop);
+    if(Math.abs(st.w-hit.offsetWidth)>0.5){st.w=hit.offsetWidth; st.thumb.style.width=st.w.toFixed(1)+'px';}
+    if(!isTabBar && Math.abs(st.h-hit.offsetHeight)>0.5){st.h=hit.offsetHeight; st.thumb.style.height=st.h.toFixed(1)+'px';}
+    st.thumb.style.setProperty('--lx', Math.max(4,Math.min(hr.width-4,e.clientX-hr.left)).toFixed(1)+'px');
+    st.thumb.style.setProperty('--ly', (hr.height*0.5).toFixed(1)+'px');
+    st.active=true;
 
     if(hit!==curItem){
       curItem=hit;
       SFX.tick(900);
-      spawnLiquidWave(hit, Math.max(4,Math.min(hr.width-4,e.clientX-hr.left)), hr.height*0.5, 0.72);
-      const dst=DROP_MAP.get(hit);
-      if(dst){dst.vsx+=0.9; dst.vsy-=1.2; ACTIVE_DROPS.add(dst);}
+      spawnLiquidWave(st.thumb, Math.max(4,Math.min(hr.width-4,e.clientX-hr.left)), hr.height*0.5, 0.8);
+      st.vsx+=1.8; st.vsy-=2.2;
     }
   });
 
@@ -2888,22 +3150,16 @@ function bindLiquidSlideBar(bar, itemSelector, isTabBar=false){
     const target=curItem;
     down=false; dragging=false;
     if(wasDragging){
+      st.sliding=false; st.tsx=1; st.tsy=1; st.tpx=0; st.tpy=0; st.trot=0;
+      st.vsx+=3.0; st.vsy-=4.2; st.active=true;
+      st.thumb.classList.remove('is-sliding');
       if(isTabBar){
-        tabPill.classList.remove('is-sliding');
-        tabTargetSy=1;
-        SP.tabSy.v-=3.6;
-        tabPillActive=true;
         if(target && target.dataset.m && target.dataset.m!==activeMod){
           switchTab(target.dataset.m);
         } else {
           syncTabTarget(false);
         }
       } else {
-        const st=ensureSegSpring(bar);
-        if(st){
-          st.sliding=false; st.tsy=1; st.vsy-=3.6; st.active=true;
-          st.thumb.classList.remove('is-sliding');
-        }
         if(target && !target.classList.contains('active')){
           target.click();
         } else {
@@ -2922,12 +3178,153 @@ function bindLiquidSlideBar(bar, itemSelector, isTabBar=false){
   },true);
 }
 
-document.querySelectorAll('.kp-trigger').forEach(btn=>{
-  btn.onclick=()=>{
-    btn.closest('.kp-box').classList.toggle('open');
-    SFX.tick(760);
-  };
-});
+/* ==========================================================================
+   8B. ONE-CLICK CIE 9702 SYLLABUS PRESETS (ALL 7 TABS)
+   ========================================================================== */
+const PRESETS={
+  m1:[
+    {en:'Antiphase 180°', zh:'完全反相 180°', sub:'Δx = λ/2 · y–x', modeBox:'m1Modes', mode:'transverse', viewBox:'v1Modes', view:'yx',
+      vals:{a1:['s1a',2.0], l1:['s1l',8.0], f1:['s1f',1.0], dx1:['s1dx',4.0]}},
+    {en:'2×A ⇒ 4×I', zh:'双倍振幅 4×光强', sub:'I ∝ A² · 360°', modeBox:'m1Modes', mode:'transverse', viewBox:'v1Modes', view:'yx',
+      vals:{a1:['s1a',4.0], l1:['s1l',8.0], f1:['s1f',1.0], dx1:['s1dx',8.0]}},
+    {en:'Longitudinal C/R', zh:'纵波密疏 C/R', sub:'Aligned y–x', modeBox:'m1Modes', mode:'longitudinal', viewBox:'v1Modes', view:'yx',
+      vals:{a1:['s1a',2.5], l1:['s1l',8.0], f1:['s1f',0.8], dx1:['s1dx',4.0]}},
+    {en:'CRO 50 Hz Lab', zh:'CRO 50Hz 读格', sub:'5 ms/div · 2 V/div', modeBox:'m1Modes', mode:'cro', viewBox:'v1CroModes', view:'cal',
+      vals:{v01:['s1v0',6.0], f1:['s1f',0.5], tb1:['s1tb',5.0], yg1:['s1yg',2.0]}}
+  ],
+  m2:[
+    {en:'Ambulance 30 m/s', zh:'救护车 30 m/s', sub:'700 Hz · Pass-by', modeBox:'m2Modes', mode:'passby', viewBox:'v2Modes', view:'wave',
+      vals:{fs2:['s2fs',700], vs2:['s2vs',30], v2:['s2v',340]}},
+    {en:'Fast Car Graphs', zh:'高速车频率图', sub:'80 m/s · fₒ–t & vₛ', modeBox:'m2Modes', mode:'passby', viewBox:'v2Modes', view:'graph',
+      vals:{fs2:['s2fs',500], vs2:['s2vs',80], v2:['s2v',340]}},
+    {en:'Mach 0.5 (2×fₛ)', zh:'半音速 2×频移', sub:'170 m/s · 800 Hz', modeBox:'m2Modes', mode:'towards', viewBox:'v2Modes', view:'wave',
+      vals:{fs2:['s2fs',400], vs2:['s2vs',170], v2:['s2v',340]}},
+    {en:'Receding 100 m/s', zh:'高速远离', sub:'500 → 386 Hz', modeBox:'m2Modes', mode:'away', viewBox:'v2Modes', view:'wave',
+      vals:{fs2:['s2fs',500], vs2:['s2vs',100], v2:['s2v',340]}}
+  ],
+  m3:[
+    {en:'Malus 45° (50%)', zh:'45° 半光强', sub:'I/I₀ = 0.50', modeBox:'m3Modes', mode:'two', viewBox:'v3Modes', view:'bench', emIdx:3,
+      vals:{a3:['s3a',45]}},
+    {en:'Crossed 90° (0%)', zh:'90° 完全消光', sub:'Extinction', modeBox:'m3Modes', mode:'two', viewBox:'v3Modes', view:'bench', emIdx:3,
+      vals:{a3:['s3a',90]}},
+    {en:'3-Filter 45° Peak', zh:'三片 45° 透光', sub:'I/I₀ = 25%', modeBox:'m3Modes', mode:'three', viewBox:'v3Modes', view:'bench', emIdx:3,
+      vals:{a3:['s3a',45]}},
+    {en:'I vs A Curve', zh:'光强 vs 振幅曲线', sub:'cos²θ vs |cosθ|', modeBox:'m3Modes', mode:'two', viewBox:'v3Modes', view:'curve', emIdx:3,
+      vals:{a3:['s3a',60]}}
+  ],
+  m4:[
+    {en:'String n = 3', zh:'弦 3 阶谐波', sub:'L = 3λ/2 · 4N', modeBox:'m4Modes', mode:'string', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',true]},
+      vals:{n4:['s4n',3], l4:['s4l',60]}},
+    {en:'Closed Pipe f₁', zh:'闭口管基频', sub:'L = λ/4 · N→A', modeBox:'m4Modes', mode:'closed', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',true]},
+      vals:{n4:['s4n',1], l4:['s4l',40]}},
+    {en:'Open Pipe Phase', zh:'开口管反相验证', sub:'0° vs 180° · y–t', modeBox:'m4Modes', mode:'open', viewBox:'v4Modes', view:'phase',
+      vals:{n4:['s4n',2], l4:['s4l',80]}, extra:()=>{S.x4=0.25; S.y4=0.75;}},
+    {en:'Microwave Nodes', zh:'微波反射驻波', sub:'Node spacing λ/2', modeBox:'m4Modes', mode:'microwave', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',false]},
+      vals:{n4:['s4n',4], l4:['s4l',60]}}
+  ],
+  m5:[
+    {en:'Max Spread w=λ', zh:'最强衍射 w=λ', sub:'3.0 cm / 3.0 cm', viewBox:'v5Modes', view:'gap',
+      vals:{w5:['s5w',3.0], l5:['s5l',3.0]}},
+    {en:'Narrow w < λ', zh:'极窄缝扩散', sub:'1.5 cm / 4.0 cm', viewBox:'v5Modes', view:'gap',
+      vals:{w5:['s5w',1.5], l5:['s5l',4.0]}},
+    {en:'Compare w≈λ/w≫λ', zh:'窄缝 vs 宽缝', sub:'Side-by-side', viewBox:'v5Modes', view:'compare',
+      vals:{w5:['s5w',3.0], l5:['s5l',2.4]}},
+    {en:'Obstacle Edge', zh:'障碍物绕射', sub:'Curved shadow', viewBox:'v5Modes', view:'edge',
+      vals:{w5:['s5w',3.0], l5:['s5l',3.4]}}
+  ],
+  m6:[
+    {en:'He-Ne Red 630nm', zh:'氦氖红光 630nm', sub:'a=0.5mm · D=2m', viewBox:'v6Modes', view:'bench', chk:{chk6coh:['coh6',true]},
+      vals:{l6:['s6l',630], a6:['s6a',0.5], D6:['s6D',2.0], ar6:['s6ar',1.0]}},
+    {en:'Green 530nm Lab', zh:'绿光激光 530nm', sub:'a=1.0mm · D=3m', viewBox:'v6Modes', view:'bench', chk:{chk6coh:['coh6',true]},
+      vals:{l6:['s6l',530], a6:['s6a',1.0], D6:['s6D',3.0], ar6:['s6ar',1.0]}},
+    {en:'Incoherent Test', zh:'非相干对比', sub:'Washed out · y–t', viewBox:'v6Modes', view:'super', chk:{chk6coh:['coh6',false]},
+      vals:{l6:['s6l',550], a6:['s6a',1.0], D6:['s6D',2.0], ar6:['s6ar',1.0]}},
+    {en:'2-Source Ripple', zh:'双源圆形波前', sub:'Antinodal/Nodal', viewBox:'v6Modes', view:'ripple', chk:{chk6coh:['coh6',true]},
+      vals:{l6:['s6l',480], a6:['s6a',1.2], D6:['s6D',2.0], ar6:['s6ar',1.0]}}
+  ],
+  m7:[
+    {en:'300 /mm · Red', zh:'300线 红光多级', sub:'n_max = 5', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'angle',
+      vals:{N7:['s7N',300], l7:['s7l',650], D7:['s7D',1.5]}},
+    {en:'600 /mm · 2y Lab', zh:'600线 平屏测2y', sub:'D=1.5m · 530nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'screen',
+      vals:{N7:['s7N',600], l7:['s7l',530], D7:['s7D',1.5]}, extra:()=>{S.selOrd7=1;}},
+    {en:'White Spectrum', zh:'白光连续光谱', sub:'Order overlap', modeBox:'m7Modes', mode:'white', viewBox:'v7Modes', view:'angle',
+      vals:{N7:['s7N',600], l7:['s7l',550], D7:['s7D',1.5]}},
+    {en:'1000 /mm · Blue', zh:'1000线 高色散', sub:'d=1.0μm · 450nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'angle',
+      vals:{N7:['s7N',1000], l7:['s7l',450], D7:['s7D',1.5]}}
+  ]
+};
+
+function clearPresetActive(mod){
+  const box=$('pre'+mod.slice(1));
+  if(box)box.querySelectorAll('.preset-btn.active').forEach(b=>b.classList.remove('active'));
+}
+
+function applyPreset(mod, idx){
+  const list=PRESETS[mod]; if(!list||!list[idx])return;
+  const p=list[idx];
+  // 1. Switch mode & view cleanly via their real click handlers so all side-effects & pill springs run!
+  if(p.modeBox && p.mode){
+    const btn=$(p.modeBox)?.querySelector(`button[data-mode="${p.mode}"]`);
+    if(btn && !btn.classList.contains('active'))btn.click();
+  }
+  if(p.viewBox && p.view){
+    const btn=$(p.viewBox)?.querySelector(`button[data-view="${p.view}"]`);
+    if(btn && !btn.classList.contains('active'))btn.click();
+  }
+  if(p.emIdx!==undefined && S.emIdx!==p.emIdx){
+    S.emIdx=p.emIdx; buildEMBar();
+  }
+  // 2. Apply checkboxes & sliders
+  if(p.chk){
+    Object.entries(p.chk).forEach(([cid,[sk,val]])=>{
+      const el=$(cid); if(el){el.checked=val; S[sk]=val;}
+    });
+  }
+  if(p.vals){
+    Object.entries(p.vals).forEach(([sk,[sid,val]])=>{
+      S[sk]=val;
+      const el=$(sid);
+      if(el){el.value=String(val); paintSlider(el);}
+    });
+  }
+  if(p.extra)p.extra();
+  // 3. Highlight active preset chip, play tactile detent & refresh studio
+  const box=$('pre'+mod.slice(1));
+  if(box){
+    box.querySelectorAll('.preset-btn').forEach((b,i)=>b.classList.toggle('active', i===idx));
+  }
+  SFX.detent();
+  renderLiveEquations();
+  syncPhysicsAccent();
+  upd();
+  setDynPill(mod, (lang==='zh'?'已应用预设 · ':'Preset · ')+(lang==='zh'?p.zh:p.en), true, true, 1800);
+  drawActive(0);
+}
+
+function buildPresets(){
+  Object.entries(PRESETS).forEach(([mod, list])=>{
+    const box=$('pre'+mod.slice(1));
+    if(!box)return;
+    const grid=box.querySelector('.preset-grid');
+    if(grid.children.length!==list.length){
+      grid.innerHTML='';
+      list.forEach((p,idx)=>{
+        const btn=document.createElement('button');
+        btn.type='button';
+        btn.className='preset-btn';
+        btn.innerHTML=`<span class="p-title">${lang==='zh'?p.zh:p.en}</span><span class="p-sub">${p.sub}</span>`;
+        btn.onclick=()=>applyPreset(mod, idx);
+        attachLiquidDrop(btn,{pull:2.0, tilt:2.2, hoverScale:1.045, squashX:1.08, squashY:0.87, rim:true, k:450, d:8.0, kick:1.0});
+        grid.appendChild(btn);
+      });
+    } else {
+      Array.from(grid.children).forEach((btn,idx)=>{
+        const tEl=btn.querySelector('.p-title');
+        if(tEl)tEl.textContent=lang==='zh'?list[idx].zh:list[idx].en;
+      });
+    }
+  });
+}
 
 /* ==========================================================================
    9. LIVE INTERACTIVE EQUATIONS (HOVER HIGHLIGHT + HORIZONTAL SCRUBBING!)
@@ -3125,10 +3522,10 @@ function applyLang(){
   $('l3aText').textContent=S.m3Mode==='two'?T('m3LblA2'):T('m3LblA3');
   $('r3w').textContent=T('m3WaveType');
   $('r5v').textContent=T('m5Unchanged');
-  $('n1').innerHTML=S.m1Mode==='cro'?T('m1NoteCro'):T('m1Note');
   applyTheme();
   applySoundUI();
   buildEMBar();
+  buildPresets();
   renderLiveEquations();
   upd();
   refreshDynDefault(activeMod);
@@ -3151,38 +3548,10 @@ const tabList=Array.from(document.querySelectorAll('.tab'));
 const modOrder=tabList.map(t=>t.dataset.m);
 const tabBar=$('tabBar'), tabPill=$('tabPill'), stageViewport=$('stageViewport');
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-let tabTargetX=0, tabTargetW=100, tabTargetSy=1, tabInitDone=false, tabPillActive=false;
 let transitionToken=0, enterTimer=null, switchFreezeUntil=0;
 
 function syncTabTarget(snap=false){
-  const activeTab=tabBar.querySelector('.tab.active');
-  if(!activeTab)return;
-  const moved=Math.abs(activeTab.offsetLeft-tabTargetX)>1;
-  tabTargetX=activeTab.offsetLeft;
-  const nw=activeTab.offsetWidth;
-  if(Math.abs(tabTargetW-nw)>0.5 || !tabInitDone){
-    tabTargetW=nw;
-    tabPill.style.width=`${nw.toFixed(1)}px`;
-  }
-  if(snap||!tabInitDone){
-    SP.tabX.x=tabTargetX; SP.tabX.v=0;
-    SP.tabSy.x=1; SP.tabSy.v=0; tabTargetSy=1;
-    tabInitDone=true; tabPillActive=false;
-    renderTabIndicator();
-    tabBar.classList.add('ready');
-  } else {
-    if(moved)SP.tabSy.v-=3.4;
-    tabPillActive=true;
-  }
-}
-function renderTabIndicator(){
-  // 100% Pure GPU transform (zero width layout thrash!) + bouncy overshoot + liquid tilt!
-  const vx=SP.tabX.v;
-  const stretchX=Math.min(0.24, Math.abs(vx)*0.00026);
-  const rot=Math.max(-3.6, Math.min(3.6, vx*0.0042));
-  const sx=Math.max(0.84, Math.min(1.28, (1 + stretchX) * (1 + (1-SP.tabSy.x)*0.46)));
-  const sy=Math.max(0.78, Math.min(1.28, SP.tabSy.x - stretchX*0.38));
-  tabPill.style.transform=`translate3d(${SP.tabX.x.toFixed(2)}px,0,0) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+  syncSegThumb(tabBar, snap);
 }
 
 function switchTab(newMod){
@@ -5183,7 +5552,6 @@ function bindViews(containerId,stateKey,onChange){
 bindModes('m1Modes','m1Mode',mode=>{
   syncM1Controls();
   $('ch1').classList.toggle('is-darkroom', mode==='cro');
-  $('n1').innerHTML=mode==='cro'?T('m1NoteCro'):T('m1Note');
 });
 bindViews('v1Modes','view1',()=>syncM1Controls());
 bindViews('v1CroModes','view1Cro');
@@ -5223,6 +5591,7 @@ function bind(id,key,parse=parseFloat){
       SFX.tick(780 + ((val-parseFloat(el.min))/(parseFloat(el.max)-parseFloat(el.min)||1))*260);
     }
     S[key]=val;
+    clearPresetActive(activeMod);
     paintSlider(el);
     upd();
     refreshDynDefault(activeMod);
@@ -5548,13 +5917,6 @@ function loop(ts){
   stepSpring('l6',S.l6,dt,16); stepSpring('a6',S.a6,dt,15); stepSpring('D6',S.D6,dt,15); stepSpring('probeY6',S.probeY6,dt,24); stepSpring('ar6',S.ar6,dt,16);
   stepSpring('N7',S.N7,dt,13); stepSpring('l7',S.l7,dt,15); stepSpring('D7',S.D7,dt,15);
   stepSpring('hl',S.hlVar?1:0,dt,16);
-  if(tabPillActive || tabPill.classList.contains('is-sliding')){
-    let tabAlive=false;
-    tabAlive=stepHarmonic(SP.tabX,'x','v',tabTargetX,dt,310,15.2)||tabAlive;
-    tabAlive=stepHarmonic(SP.tabSy,'x','v',tabTargetSy,dt,380,9.8)||tabAlive;
-    renderTabIndicator();
-    if(!tabAlive && !tabPill.classList.contains('is-sliding'))tabPillActive=false;
-  }
   stepSegSprings(dt);
   stepLiquidDrops(dt);
 
@@ -5566,28 +5928,26 @@ function loop(ts){
 }
 
 /* ==========================================================================
-   18. BOOTSTRAP — INIT SNELL'S LAW OPTICS, HIGH-BOUNCE DROPLETS & IDLE PREWARM
+   18. BOOTSTRAP — INIT SNELL OPTICS, UNIFIED FROSTED PILLS & HIGH-BOUNCE DROPLETS
    ========================================================================== */
 function initLiquidButtons(){
   initLiquidGlassOptics();
-  // Standalone circular water-droplets (pronounced jelly wobble + rotational tilt!)
+  // Standalone circular water-droplets (pronounced out-of-phase jelly wobble + rotational tilt!)
   document.querySelectorAll('.glass-icon, button.act').forEach(el=>{
-    attachLiquidDrop(el,{pull:3.2, tilt:4.2, hoverScale:1.08, squashX:1.16, squashY:0.81, rim:true, k:430, d:9.8, kick:1.25});
+    attachLiquidDrop(el,{pull:3.6, tilt:4.8, hoverScale:1.09, squashX:1.18, squashY:0.79, rim:true, k:460, d:7.6, kick:1.3});
   });
-  document.querySelectorAll('.kp-trigger').forEach(el=>{
-    attachLiquidDrop(el,{pull:1.8, tilt:1.2, hoverScale:1.024, squashX:1.045, squashY:0.91, rim:true, k:400, d:10.5, kick:0.85});
+  // Outer Play/Reset frosted glass capsule rocks & breathes in sympathy with buttons inside it!
+  document.querySelectorAll('.float-actions').forEach(el=>{
+    attachLiquidDrop(el,{pull:2.0, tilt:2.6, hoverScale:1.04, squashX:1.06, squashY:0.91, rim:false, noWave:true, k:440, d:8.4, kick:0.72});
   });
-  document.querySelectorAll('.dyn-pill').forEach(el=>{
-    attachLiquidDrop(el,{pull:1.6, tilt:1.4, hoverScale:1.032, squashX:1.055, squashY:0.91, rim:true, k:400, d:10.5, kick:0.9});
-  });
-  // Bar-embedded buttons (juicy jelly rebound + dual-ring contact energy halo!)
+  // Bar buttons: inactive ones bounce lightly on hover; ACTIVE ones are driven 1:1 by their frosted glass pill!
   document.querySelectorAll('.tab').forEach(el=>{
-    attachLiquidDrop(el,{pull:1.6, tilt:1.6, hoverScale:1.04, squashX:1.075, squashY:0.87, rim:false, k:420, d:10.0, kick:1.0});
+    attachLiquidDrop(el,{pull:1.5, tilt:1.8, hoverScale:1.055, squashX:1.08, squashY:0.87, rim:false, skipWhenActive:true, k:460, d:8.0, kick:0.95});
   });
   document.querySelectorAll('.seg button, .view-seg button, .lang-btn').forEach(el=>{
-    attachLiquidDrop(el,{pull:1.5, tilt:1.5, hoverScale:1.038, squashX:1.075, squashY:0.87, rim:false, k:420, d:10.0, kick:1.0});
+    attachLiquidDrop(el,{pull:1.5, tilt:1.8, hoverScale:1.055, squashX:1.08, squashY:0.87, rim:false, skipWhenActive:true, k:460, d:8.0, kick:0.95});
   });
-  // Direct drag-to-slide morphing on Top Tab Bar + all Segmented / View / Language Docks
+  // Unified 1:1 pill bounce + direct drag-to-slide morphing on Top Tab Bar + all Segmented / View / Language Docks
   bindLiquidSlideBar($('tabBar'), '.tab', true);
   document.querySelectorAll('.seg, .view-seg, .lang-switch').forEach(bar=>{
     bindLiquidSlideBar(bar, 'button', false);
