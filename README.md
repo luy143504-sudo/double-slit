@@ -18,17 +18,17 @@
 
 ## ✨ Highlights / 核心亮点
 
-- **100% Aligned to CIE AS Physics (9702, 2025–2027)** — Covers all **9 syllabus subsections (7.1–7.5 & 8.1–8.4)** across **7 interactive modules**, **17 dedicated syllabus sub-views**, and **28 one-click exam presets** with official notation (strictly distinguishing $\lambda = ax/D$ from $d\sin\theta = n\lambda$, with zero out-of-syllabus clutter).
+- **100% Aligned to CIE AS Physics (9702, 2025–2027)** — Covers all **9 syllabus subsections (7.1–7.5 & 8.1–8.4)** across **7 interactive modules**, **20 dedicated syllabus sub-views (incl. CRO)**, and **28 bilingual choreographed exam presets** with official notation (strictly distinguishing $\lambda = ax/D$ from $d\sin\theta = n\lambda$, with zero out-of-syllabus clutter).
 - **Direct Physical Manipulation** — Drag wave amplitudes & probes directly on the canvas, rotate the 3D polariser glass disc, pluck stationary waves to hear harmonic resonance, resize ripple-tank apertures with magnetic $w=\lambda$ snap, or click grating spots on a flat screen to measure $2y$.
-- **Live Interactive Equations** — Hover any formula variable to highlight its matching physical caliper on the canvas, or drag symbols horizontally to scrub parameters in real time.
-- **Apple iOS 26 Liquid Glass & Tactile Physics** — Snell's Law SVG convex-bezel refraction (`<feDisplacementMap>`), 1:1 phase-locked frosted glass droplet buttons with bouncy spring elasticity, direct drag-to-slide segmented pills, `140ms` pure-GPU tab transitions, adaptive Light Ceramic / Optical Darkroom / Dark Mode surfaces, and optional zero-dependency Web Audio micro-SFX.
-- **Zero-Install Single File + Mobile Ready** — Runs directly in any modern browser (desktop & mobile) from a single `index.html`, plus a synchronized Python/Streamlit double-slit companion (`app.py`).
+- **Editorial Hero Equations & Swiss Telemetry** — Serif Hero formulas without cluttered boxes; hover any symbol to highlight its caliper on canvas or scrub horizontally to adjust parameters, while 3px hairline sliders with GPU odometer digits sweep-highlight linked readouts in the embedded instrument tray.
+- **v5.0 Prism × Apple iOS 26 Liquid Glass** — Three material tiers (Liquid Glass touchable controls, warm ceramic dot-grid paper, unified instrument-black stage with per-module spectral accents & live $\lambda$ tinting), Snell's Law SVG refraction (`<feDisplacementMap>`), 1:1 phase-locked bouncy glass pills, `140ms` pure-GPU viewport-locked tab transitions, morphing brand waveforms, and optional Web Audio micro-SFX.
+- **Zero-Install Single File + Native Mobile Bottom Sheet** — Runs directly in any modern browser from a single `index.html` with a 3-detent draggable bottom sheet on 390px mobile (keeping the live stage pinned above while tuning sliders), plus a synchronized Python/Streamlit double-slit companion (`app.py`).
 
 ---
 
 ## 📚 Syllabus Coverage / 考纲模块全景
 
-| Syllabus | Topic | Sub-Views (17 Total) | Official Formula & Key Concepts |
+| Syllabus | Topic | Sub-Views (20 Total) | Official Formula & Key Concepts |
 | :--- | :--- | :--- | :--- |
 | **7.1–7.2** | **Progressive Waves, Intensity & CRO** | `y–x Wave` (incl. aligned longitudinal C/R) · `y–t Time (P & Q)` · `I = P/A Intensity` · CRO `Live Trace` & `Grid Calipers` | $v = f\lambda$, $T = 1/f$, $I = \frac{P}{4\pi r^2}$, $I \propto A^2$, $\Delta\phi = \frac{2\pi\Delta x}{\lambda}$, CRO time-base & y-gain |
 | **7.3** | **Doppler Effect (Sound)** | `Wavefronts` · `Graphs (fₒ–t & fₒ–vₛ)` | Moving sound source & stationary observer: $f_o = f_s \frac{v}{v \pm v_s}$, pass-by step & non-linear $f_o(v_s)$ |
@@ -83,7 +83,7 @@ streamlit run app.py
 
 ```text
 double-slit/
-├── index.html             # Primary zero-dependency CIE 9702 Waves Studio (v4.6)
+├── index.html             # Primary zero-dependency CIE 9702 Waves Studio (v5.0 Prism)
 ├── app.py                 # Companion Streamlit double-slit script (λ = ax / D)
 ├── requirements.txt       # Python dependencies (streamlit, numpy, matplotlib)
 ├── README.md              # Project overview & quick start
