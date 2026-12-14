@@ -198,3 +198,69 @@ export function drawThermistorSymbol(ctx, x, y, w = 32, h = 12, color = '#f2f1ee
   ctx.stroke();
   ctx.restore();
 }
+
+export function drawBatterySymbol(ctx, x, y, h = 32, color = '#f2f1ee', label = '') {
+  const half = h / 2;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineCap = 'round';
+  // Left cell
+  ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 14, y - half); ctx.lineTo(x - 14, y + half); ctx.stroke();
+  ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - 7, y - half * 0.55); ctx.lineTo(x - 7, y + half * 0.55); ctx.stroke();
+  // Dashed bridge
+  ctx.lineWidth = 1.5; ctx.setLineDash([2, 3]);
+  ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.stroke();
+  ctx.setLineDash([]);
+  // Right cell
+  ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 7, y - half); ctx.lineTo(x + 7, y + half); ctx.stroke();
+  ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + 14, y - half * 0.55); ctx.lineTo(x + 14, y + half * 0.55); ctx.stroke();
+  if (label) {
+    ctx.fillStyle = color;
+    ctx.font = '600 9.5px "SF Mono",ui-monospace,monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x, y + half + 14);
+  }
+  ctx.restore();
+}
+
+export function drawVariableResistor(ctx, x, y, w = 54, h = 20, color = '#f2f1ee', label = '', heatAlpha = 0) {
+  ctx.save();
+  drawResistorBox(ctx, x, y, w, h, color, label, heatAlpha);
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2;
+  const x0 = x - w * 0.42, y0 = y + h * 0.95;
+  const x1 = x + w * 0.42, y1 = y - h * 0.95;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x1, y1); ctx.lineTo(x1 - 7, y1 + 1);
+  ctx.moveTo(x1, y1); ctx.lineTo(x1 - 1, y1 + 7);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function drawSwitchSymbol(ctx, x, y, w = 34, isClosed = true, color = '#f2f1ee') {
+  const lx = x - w / 2, rx = x + w / 2;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(lx, y);
+  if (isClosed) {
+    ctx.lineTo(rx, y);
+  } else {
+    const ang = -32 * (Math.PI / 180);
+    ctx.lineTo(lx + w * Math.cos(ang), y + w * Math.sin(ang));
+  }
+  ctx.stroke();
+  [lx, rx].forEach(tx => {
+    ctx.beginPath();
+    ctx.arc(tx, y, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+}

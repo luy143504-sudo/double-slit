@@ -214,7 +214,7 @@ async function runBrowserQA(port) {
 
   const errors = [];
   const failedHttp = [];
-  cdp.on('Runtime.exceptionThrown', p => errors.push(p.exceptionDetails?.text || 'Runtime exception'));
+  cdp.on('Runtime.exceptionThrown', p => errors.push(p.exceptionDetails?.exception?.description || p.exceptionDetails?.text || 'Runtime exception'));
   cdp.on('Console.messageAdded', p => {
     if (p.message?.level === 'error') errors.push(p.message.text);
   });
@@ -458,7 +458,115 @@ async function runBrowserQA(port) {
       `Electricity 9.3 QA failed: ${JSON.stringify(elec93)}`
     );
 
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.1` });
+    await waitForApp();
+    const elec101 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('e4');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'e4 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_e4')).backdropFilter || 'none';
+      const inp = document.getElementById('se4E');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="se4E"].is-slider-linked');
+      const hudLit = !!document.getElementById('re4v')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('be4g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('be4p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('be4p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#e4Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vE4Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_e4 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      elec101.ok && elec101.docH === 880 && elec101.maxH === 880 && elec101.kpCount === 0 &&
+      elec101.dynBf === 'none' && elec101.eqLit && elec101.hudLit && elec101.ghostOn &&
+      elec101.spaceToggled && elec101.modes === 2 && elec101.views === 3 && elec101.presets === 4,
+      `Electricity 10.1 QA failed: ${JSON.stringify(elec101)}`
+    );
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.2` });
+    await waitForApp();
+    const elec102 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('e5');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'e5 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_e5')).backdropFilter || 'none';
+      const inp = document.getElementById('se5e1');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="se5e1"].is-slider-linked');
+      const hudLit = !!document.getElementById('re5i1')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('be5g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('be5p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('be5p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#e5Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vE5Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_e5 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      elec102.ok && elec102.docH === 880 && elec102.maxH === 880 && elec102.kpCount === 0 &&
+      elec102.dynBf === 'none' && elec102.eqLit && elec102.hudLit && elec102.ghostOn &&
+      elec102.spaceToggled && elec102.modes === 2 && elec102.views === 3 && elec102.presets === 4,
+      `Electricity 10.2 QA failed: ${JSON.stringify(elec102)}`
+    );
+
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.3` });
+    await waitForApp();
+    const elec103 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('e6');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'e6 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_e6')).backdropFilter || 'none';
+      const inp = document.getElementById('se6vin');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="se6vin"].is-slider-linked');
+      const hudLit = !!document.getElementById('re6vout')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('be6g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('be6p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('be6p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#e6Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vE6Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_e6 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      elec103.ok && elec103.docH === 880 && elec103.maxH === 880 && elec103.kpCount === 0 &&
+      elec103.dynBf === 'none' && elec103.eqLit && elec103.hudLit && elec103.ghostOn &&
+      elec103.spaceToggled && elec103.modes === 2 && elec103.views === 3 && elec103.presets === 4,
+      `Electricity 10.3 QA failed: ${JSON.stringify(elec103)}`
+    );
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/2.1` });
     await waitForApp();
     const elecDeep = await evalJS(`({
       hash: window.location.hash,
@@ -466,8 +574,8 @@ async function runBrowserQA(port) {
       activeTabCode: document.querySelector('#tabBar .tab.active .code')?.textContent?.trim(),
       activeMod: document.querySelector('.module.active')?.id
     })`);
-    assert(elecDeep.hash === '#electricity/10.3' && elecDeep.isBpBody && elecDeep.activeTabCode === '10.3',
-      `Deep link #electricity/10.3 failed: ${JSON.stringify(elecDeep)}`);
+    assert(elecDeep.hash === '#mechanics/2.1' && elecDeep.isBpBody && elecDeep.activeTabCode === '2.1',
+      `Deep link #mechanics/2.1 failed: ${JSON.stringify(elecDeep)}`);
 
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#waves/8.3` });
     await waitForApp();
@@ -619,10 +727,100 @@ async function runBrowserQA(port) {
     assert(mobE3.overflow === 0 && mobE3.hasBtn && mobE3.openPad >= mobE3.insH && mobE3.openCleared && mobE3.peekPad === 70 && mobE3.peekCleared,
       `Mobile #electricity/9.3 check failed: ${JSON.stringify(mobE3)}`);
 
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.1` });
+    await waitForApp();
+    const mobE4 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#e4 .sheet-detent-btn');
+      const ins = document.querySelector('#e4 .inspector');
+      const below = document.querySelector('#e4 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobE4.overflow === 0 && mobE4.hasBtn && mobE4.openPad >= mobE4.insH && mobE4.openCleared && mobE4.peekPad === 70 && mobE4.peekCleared,
+      `Mobile #electricity/10.1 check failed: ${JSON.stringify(mobE4)}`);
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.2` });
+    await waitForApp();
+    const mobE5 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#e5 .sheet-detent-btn');
+      const ins = document.querySelector('#e5 .inspector');
+      const below = document.querySelector('#e5 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobE5.overflow === 0 && mobE5.hasBtn && mobE5.openPad >= mobE5.insH && mobE5.openCleared && mobE5.peekPad === 70 && mobE5.peekCleared,
+      `Mobile #electricity/10.2 check failed: ${JSON.stringify(mobE5)}`);
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.3` });
+    await waitForApp();
+    const mobE6 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#e6 .sheet-detent-btn');
+      const ins = document.querySelector('#e6 .inspector');
+      const below = document.querySelector('#e6 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobE6.overflow === 0 && mobE6.hasBtn && mobE6.openPad >= mobE6.insH && mobE6.openCleared && mobE6.peekPad === 70 && mobE6.peekCleared,
+      `Mobile #electricity/10.3 check failed: ${JSON.stringify(mobE6)}`);
+
     assert(errors.length === 0, `Browser errors detected: ${errors.join(' | ')}`);
     assert(failedHttp.length === 0, `HTTP >=400 errors: ${failedHttp.join(' | ')}`);
 
-    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elecDeep, deepHash, mob, mobE1, mobE2, mobE3 };
+    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, elecDeep, deepHash, mob, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6 };
   } finally {
     cdp.close();
     const exited = new Promise(r => chrome.once('exit', r));

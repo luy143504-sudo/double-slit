@@ -99,6 +99,9 @@ export function drawCurve(c, rect, xMin, xMax, yMin, yMax, fn, opts = {}) {
 export function drawSlopeTriangle(c, x1, y1, x2, y2, col, dxText = 'Δx', dyText = 'Δy', corner = 'br') {
   const cx = corner === 'br' ? x2 : x1;
   const cy = corner === 'br' ? y1 : y2;
+  const hSide = cy >= (y1 + y2) / 2 ? 1 : -1; // horizontal leg below (+1) or above (-1)
+  const vSide = cx >= (x1 + x2) / 2 ? 1 : -1; // vertical leg right (+1) or left (-1)
+
   c.save();
   c.strokeStyle = col;
   c.lineWidth = 1.4;
@@ -109,12 +112,23 @@ export function drawSlopeTriangle(c, x1, y1, x2, y2, col, dxText = 'Δx', dyText
   c.lineTo(x2, y2);
   c.stroke();
   c.setLineDash([]);
-  c.fillStyle = col;
+
   c.font = `600 10px ${MONO}`;
-  c.textAlign = 'center';
-  c.fillText(dxText, (x1 + cx) / 2, cy + (y2 > y1 ? -6 : 14));
-  c.textAlign = cx >= x1 ? 'left' : 'right';
-  c.fillText(dyText, cx + (cx >= x1 ? 6 : -6), (cy + y2) / 2 + 3);
+  const drawPillLbl = (txt, lx, ly, align) => {
+    if (!txt) return;
+    const tw = c.measureText(txt).width + 10;
+    const bx = align === 'center' ? lx - tw / 2 : (align === 'left' ? lx - 5 : lx - tw + 5);
+    c.fillStyle = 'rgba(12,15,24,.84)';
+    c.beginPath();
+    c.roundRect(bx, ly - 11, tw, 15, 5);
+    c.fill();
+    c.fillStyle = col;
+    c.textAlign = align;
+    c.fillText(txt, lx, ly);
+  };
+
+  drawPillLbl(dxText, (x1 + x2) / 2, cy + (hSide > 0 ? 15 : -7), 'center');
+  drawPillLbl(dyText, cx + (vSide > 0 ? 8 : -8), (y1 + y2) / 2 + 3, vSide > 0 ? 'left' : 'right');
   c.restore();
 }
 

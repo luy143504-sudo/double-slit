@@ -11,7 +11,6 @@ import { registerSliderHudLinks } from '../../ui/sliders.js';
 import { registerPresets } from '../../ui/presets.js';
 import { registerEqVarMeta } from '../../ui/equations.js';
 import { buildLabSection, hydrateDeclaredHost } from '../../ui/panel-builder.js';
-import { bindBlueprintReturns, renderBlueprintSectionHtml } from '../../ui/nav-switcher.js';
 import {
   ELEC_EQ_VAR_META,
   ELEC_I18N_EN,
@@ -24,6 +23,9 @@ import {
 import { de1 } from './current.js';
 import { de2 } from './power.js';
 import { de3 } from './resistance.js';
+import { de4 } from './emf.js';
+import { de5 } from './kirchhoff.js';
+import { de6 } from './divider.js';
 import {
   bindElecControls,
   refreshElecDynDefault,
@@ -32,6 +34,9 @@ import {
   syncE1Controls,
   syncE2Controls,
   syncE3Controls,
+  syncE4Controls,
+  syncE5Controls,
+  syncE6Controls,
   syncElecLang,
   updElec
 } from './controls.js';
@@ -71,9 +76,15 @@ ELEC_SPRING_SEEDS.forEach(([k, v]) => initSpring(k, v));
 M.e1 = { run: true, t: 0, phase: 0 };
 M.e2 = { run: true, t: 0, phase: 0 };
 M.e3 = { run: true, t: 0, phase: 0 };
+M.e4 = { run: true, t: 0, phase: 0 };
+M.e5 = { run: true, t: 0, phase: 0 };
+M.e6 = { run: true, t: 0, phase: 0 };
 drawers.e1 = de1;
 drawers.e2 = de2;
 drawers.e3 = de3;
+drawers.e4 = de4;
+drawers.e5 = de5;
+drawers.e6 = de6;
 
 const E1_LAB_DEF = {
   id: 'e1',
@@ -220,67 +231,157 @@ const E3_LAB_DEF = {
   eqResultId: 'fe3res'
 };
 
+const E4_LAB_DEF = {
+  id: 'e4',
+  active: false,
+  maj: '10',
+  min: '1',
+  title: 'Practical Circuits & e.m.f.',
+  sub: 'Symbols & Internal Resistance',
+  dynInit: 'e.m.f. (chem → elec) vs p.d. (elec → load)',
+  canvasId: 'ce4',
+  actions: [
+    { id: 'be4g', aria: 'Pin reference trace' },
+    { id: 'be4p', aria: 'Play or Pause', primary: true },
+    { id: 'be4r', aria: 'Reset' }
+  ],
+  views: [
+    {
+      id: 'vE4Modes',
+      items: [
+        { val: 'circuit', i18n: 'vE4Cir', label: 'Internal Resistance Circuit' },
+        { val: 'vi', i18n: 'vE4Vi', label: 'V–I Graph (E & −r)' },
+        { val: 'symbols', i18n: 'vE4Sym', label: 'CIE 9702 Symbols' }
+      ]
+    }
+  ],
+  hud: [
+    { labelId: 'le4r1', i18n: 'e4RoV', label: 'Terminal p.d. V', valId: 're4v', initText: '7.50 V', lead: true },
+    { labelId: 'le4r2', i18n: 'e4RoI', label: 'Circuit Current I', valId: 're4i', initText: '1.50 A' },
+    { labelId: 'le4r3', i18n: 'e4RoLv', label: 'Lost Volts Ir', valId: 're4lv', initText: '1.50 V' },
+    { labelId: 'le4r4', i18n: 'e4RoEff', label: 'Efficiency V/E', valId: 're4e', initText: '83 %' }
+  ],
+  modes: {
+    id: 'e4Modes',
+    items: [
+      { val: 'closed', i18n: 'e4BtnClosed', label: 'Switch Closed' },
+      { val: 'open', i18n: 'e4BtnOpen', label: 'Open Circuit (I=0)' }
+    ]
+  },
+  controls: [
+    { className: 'e4-sl', inputId: 'se4E', valId: 've4E', i18n: 'e4LblE', label: 'Cell e.m.f. E', min: 1.5, max: 12.0, step: 0.5, value: 9.0, detents: '3,6,9,12', initText: '9.0 V' },
+    { className: 'e4-sl', inputId: 'se4r', valId: 've4r', i18n: 'e4LblRint', label: 'Internal res. r', min: 0.2, max: 4.0, step: 0.2, value: 1.0, detents: '0.5,1,2,3', initText: '1.0 Ω' },
+    { className: 'e4-sl', inputId: 'se4R', valId: 've4R', i18n: 'e4LblRext', label: 'External load R', min: 0.5, max: 20.0, step: 0.5, value: 5.0, detents: '1,5,10,15', initText: '5.0 Ω' }
+  ],
+  eqBoxId: 'fe4',
+  eqResultId: 'fe4res'
+};
+
+const E5_LAB_DEF = {
+  id: 'e5',
+  active: false,
+  maj: '10',
+  min: '2',
+  title: "Kirchhoff's Laws & Loops",
+  sub: 'Charge & Energy Conservation',
+  dynInit: '1st Law (charge at J) & 2nd Law (energy around loops)',
+  canvasId: 'ce5',
+  actions: [
+    { id: 'be5g', aria: 'Pin reference trace' },
+    { id: 'be5p', aria: 'Play or Pause', primary: true },
+    { id: 'be5r', aria: 'Reset' }
+  ],
+  views: [
+    {
+      id: 'vE5Modes',
+      items: [
+        { val: 'loop', i18n: 'vE5Loop', label: 'Two-Loop Solver' },
+        { val: 'derive', i18n: 'vE5Derive', label: 'Series / Parallel Derivation' },
+        { val: 'potential', i18n: 'vE5Pot', label: 'Loop Potential ΣE = ΣV' }
+      ]
+    }
+  ],
+  hud: [
+    { labelId: 'le5r1', label: 'Branch I₁', valId: 're5i1', initText: '1.33 A', lead: true },
+    { labelId: 'le5r2', label: 'Branch I₂', valId: 're5i2', initText: '0.17 A' },
+    { labelId: 'le5r3', label: 'Centre I₃', valId: 're5i3', initText: '1.50 A' },
+    { labelId: 'le5r4', label: 'Junction p.d. V_J', valId: 're5eq', initText: '5.00 V' }
+  ],
+  modes: {
+    id: 'e5Modes',
+    items: [
+      { val: 'a', i18n: 'e5BtnSame', label: 'Both +Up' },
+      { val: 'b', i18n: 'e5BtnOpp', label: 'Opposing E₂' }
+    ]
+  },
+  controls: [
+    { className: 'e5-e1', inputId: 'se5e1', valId: 've5e1', i18n: 'e5LblE1', label: 'Left e.m.f. E₁', min: 2.0, max: 12.0, step: 0.5, value: 9.0, detents: '6,9,12', initText: '9.0 V' },
+    { className: 'e5-e2', inputId: 'se5e2', valId: 've5e2', i18n: 'e5LblE2', label: 'Right e.m.f. E₂', min: 1.0, max: 12.0, step: 0.5, value: 6.0, detents: '3,6,9', initText: '6.0 V' },
+    { className: 'e5-r1', inputId: 'se5r1', valId: 've5r1', i18n: 'e5LblR1', label: 'Resistor R₁', min: 1.0, max: 12.0, step: 0.5, value: 3.0, detents: '2,3,6', initText: '3.0 Ω' },
+    { className: 'e5-r2', inputId: 'se5r2', valId: 've5r2', i18n: 'e5LblR2', label: 'Resistor R₂', min: 1.0, max: 12.0, step: 0.5, value: 6.0, detents: '3,6,9', initText: '6.0 Ω' },
+    { className: 'e5-r3 hidden', inputId: 'se5r3', valId: 've5r3', i18n: 'e5LblR3', label: 'Centre load R₃', min: 1.0, max: 10.0, step: 0.5, value: 4.0, detents: '2,4,8', initText: '4.0 Ω' }
+  ],
+  eqBoxId: 'fe5',
+  eqResultId: 'fe5res'
+};
+
+const E6_LAB_DEF = {
+  id: 'e6',
+  active: false,
+  maj: '10',
+  min: '3',
+  title: 'Potential Dividers & Sensors',
+  sub: 'Potentiometer Null Method',
+  dynInit: 'V_out = V_in · R₂/(R₁+R₂) · Drag divider side or graph',
+  canvasId: 'ce6',
+  actions: [
+    { id: 'be6g', aria: 'Pin reference trace' },
+    { id: 'be6p', aria: 'Play or Pause', primary: true },
+    { id: 'be6r', aria: 'Reset' }
+  ],
+  views: [
+    {
+      id: 'vE6Modes',
+      items: [
+        { val: 'divider', i18n: 'vE6Div', label: 'Potential Divider' },
+        { val: 'sensor', i18n: 'vE6Sen', label: 'LDR / NTC Sensor' },
+        { val: 'null', i18n: 'vE6Null', label: 'Potentiometer Null' }
+      ]
+    }
+  ],
+  hud: [
+    { labelId: 'le6r1', label: 'Output V_out', valId: 're6vout', initText: '6.00 V', lead: true },
+    { labelId: 'le6r2', label: 'Top p.d. V₁', valId: 're6v1', initText: '3.00 V' },
+    { labelId: 'le6r3', label: 'Share V_out/V_in', valId: 're6ratio', initText: '66.7%' },
+    { labelId: 'le6r4', label: 'Divider Current', valId: 're6aux', initText: '1.00 mA' }
+  ],
+  modes: {
+    id: 'e6Modes',
+    items: [
+      { val: 'a', i18n: 'e6BtnFix', label: 'Fixed R₁, R₂' },
+      { val: 'b', i18n: 'e6BtnWire', label: 'Slide Wire (0–100 cm)' }
+    ]
+  },
+  controls: [
+    { className: 'e6-vin', inputId: 'se6vin', valId: 've6vin', i18n: 'e6LblVin', label: 'Supply V_in', min: 2.0, max: 12.0, step: 0.5, value: 9.0, detents: '3,6,9,12', initText: '9.0 V' },
+    { className: 'e6-r1', inputId: 'se6r1', valId: 've6r1', i18n: 'e6LblR1', label: 'Top resistor R₁', min: 0.5, max: 12.0, step: 0.5, value: 3.0, detents: '1,3,6,10', initText: '3.0 kΩ' },
+    { className: 'e6-r2', inputId: 'se6r2', valId: 've6r2', i18n: 'e6LblR2', label: 'Output resistor R₂', min: 0.5, max: 12.0, step: 0.5, value: 6.0, detents: '1,3,6,10', initText: '6.0 kΩ' },
+    { className: 'e6-lux hidden', inputId: 'se6lux', valId: 've6lux', i18n: 'e6LblLux', label: 'Light intensity', min: 0, max: 100, step: 1, value: 40, detents: '10,40,80', initText: '40%' },
+    { className: 'e6-tmp hidden', inputId: 'se6tmp', valId: 've6tmp', i18n: 'e6LblTmp', label: 'Temperature T', min: 0, max: 80, step: 1, value: 25, detents: '10,25,60', initText: '25°C' },
+    { className: 'e6-ex hidden', inputId: 'se6ex', valId: 've6ex', i18n: 'e6LblEx', label: 'Test cell E_X', min: 0.5, max: 9.0, step: 0.1, value: 4.5, detents: '1.5,3,4.5,6', initText: '4.5 V' },
+    { className: 'e6-L hidden', inputId: 'se6L', valId: 've6L', i18n: 'e6LblL', label: 'Wire length L', min: 0.0, max: 100.0, step: 0.5, value: 50.0, detents: '25,50,75', initText: '50.0 cm' }
+  ],
+  eqBoxId: 'fe6',
+  eqResultId: 'fe6res'
+};
+
 const ELEC_TABS = [
   { id: 'e1', code: '9.1', labelEn: 'Current', labelZh: '电流与漂移', brandPath: GLYPH },
   { id: 'e2', code: '9.2', labelEn: 'Power & p.d.', labelZh: '电势差与功率', brandPath: GLYPH },
   { id: 'e3', code: '9.3', labelEn: 'I–V & ρL/A', labelZh: 'I–V 与电阻率', brandPath: GLYPH },
-  {
-    id: 'e4', code: '10.1', labelEn: 'e.m.f. & r', labelZh: '电动势与内阻',
-    brandPath: GLYPH, sepBefore: true,
-    summaryEn: 'Distinguish e.m.f. E from terminal p.d. V through energy conversion and trace the linear V–I graph to extract E and internal resistance r.',
-    summaryZh: '从能量转化方向严格区分电动势 E 与端电压 V，拖动负载电阻实时绘出 V–I 直线并读取纵截距 E 与斜率 −r。',
-    outcomesEn: [
-      'Recall and use CIE 9702 standard circuit symbols and diagrams',
-      'Distinguish e.m.f. vs p.d. via energy conversion direction',
-      'Analyse internal resistance effect using E = V + Ir and E = I(R + r)'
-    ],
-    outcomesZh: [
-      '识别并绘制 CIE 9702 标准电路符号与完整电路图',
-      '从能量转化方向区分电动势（非电能→电能）与电势差（电能→其他能）',
-      '结合 V–I 图像理解电池内阻对端电压的影响：E = V + Ir 与 V = E − Ir'
-    ],
-    viewsEn: ['Circuit & V–I Graph', 'CIE Symbol Reference'],
-    viewsZh: ['内阻实验与 V–I 图像', 'CIE 9702 电路符号表'],
-    equations: ['E = V + Ir', 'V = E − Ir', 'E = I(R + r)']
-  },
-  {
-    id: 'e5', code: '10.2', labelEn: 'Kirchhoff', labelZh: '基尔霍夫定律',
-    brandPath: GLYPH,
-    summaryEn: 'Conservation of charge at circuit junctions and conservation of energy around closed loops, including step-by-step derivations of series and parallel resistance.',
-    summaryZh: '直观可视化节点电荷守恒（第一定律）与闭合回路能量守恒（第二定律），并交互步进推导串联/并联等效电阻公式。',
-    outcomesEn: [
-      "Kirchhoff's 1st law (junction current sum = charge conservation)",
-      "Kirchhoff's 2nd law (loop ΣE = ΣIR = energy conservation)",
-      'Derive and use series R = ΣRᵢ and parallel 1/R = Σ(1/Rᵢ), plus simple multi-loop circuits'
-    ],
-    outcomesZh: [
-      '掌握基尔霍夫第一定律（节点电流守恒，本质为电荷守恒）',
-      '掌握基尔霍夫第二定律（闭合回路电动势之和等于电势降之和，本质为能量守恒）',
-      '由基尔霍夫定律推导串/并联电阻公式，并求解简单多回路直流电路'
-    ],
-    viewsEn: ['Interactive Loop Solver', 'Series & Parallel Derivation'],
-    viewsZh: ['双回路节点求解器', '串并联公式步进推导'],
-    equations: ['Σ I_in = Σ I_out', 'Σ E = Σ V', '1/R = 1/R₁ + 1/R₂']
-  },
-  {
-    id: 'e6', code: '10.3', labelEn: 'Dividers', labelZh: '分压与电位计',
-    brandPath: GLYPH,
-    summaryEn: 'Potential divider ratio control, automated LDR/NTC sensing output, and precision potentiometer wire balancing using a sensitive galvanometer null method.',
-    summaryZh: '分压电路输出比例调节、LDR/NTC 环境传感控制输出，以及均匀电阻丝电位计配合灵敏电流计（Galvanometer）的零偏平衡比较实验。',
-    outcomesEn: [
-      'Understand the potential divider principle and ratio V_out = V_in · R₂ / (R₁ + R₂)',
-      'Use thermistors (NTC) and LDRs in potential dividers for temperature/light control',
-      'Use a potentiometer wire and galvanometer in null methods to compare potential differences'
-    ],
-    outcomesZh: [
-      '掌握串联分压原理及公式 V_out = V_in · R₂ / (R₁ + R₂)',
-      '解释热敏电阻（NTC）与光敏电阻（LDR）分压电路如何输出温控/光控信号电压',
-      '理解均匀电阻丝电位计与灵敏电流计零偏法（Null Method）比较电势差的无分流优势'
-    ],
-    viewsEn: ['Potential Divider', 'LDR / NTC Sensor', 'Potentiometer Null Method'],
-    viewsZh: ['基础分压电路', 'LDR / NTC 传感分压', '电位计与电流计零偏法'],
-    equations: ['V_out = V_in · R₂ / (R₁ + R₂)', 'V₁ / V₂ = L₁ / L₂']
-  }
+  { id: 'e4', code: '10.1', labelEn: 'e.m.f. & r', labelZh: '电动势与内阻', brandPath: GLYPH, sepBefore: true },
+  { id: 'e5', code: '10.2', labelEn: 'Kirchhoff', labelZh: '基尔霍夫定律', brandPath: GLYPH },
+  { id: 'e6', code: '10.3', labelEn: 'Dividers', labelZh: '分压与电位计', brandPath: GLYPH }
 ];
 
 export const electricityUnit = registerUnit({
@@ -292,8 +393,8 @@ export const electricityUnit = registerUnit({
   brandZh: '电学与电路实验室',
   codeLabelEn: 'CIE 9702 · T9–10',
   codeLabelZh: 'CIE 9702 · T9–10',
-  subEn: 'Topic 9 & 10 · 9.1–9.3 Live · 3 Planned',
-  subZh: 'Topic 9–10 · 9.1–9.3 已上线 · 3 规划中',
+  subEn: 'Topic 9 & 10 · 6 Interactive Labs',
+  subZh: 'Topic 9–10 · 6 组互动实验已上线',
   accentRGB: [234, 88, 12],
   glyphPath: GLYPH,
   tabs: ELEC_TABS,
@@ -301,21 +402,30 @@ export const electricityUnit = registerUnit({
     const host = document.createElement('div');
     host.className = 'unit-host';
     host.dataset.unitHost = 'electricity';
-    host.innerHTML = buildLabSection(E1_LAB_DEF) + buildLabSection(E2_LAB_DEF) + buildLabSection(E3_LAB_DEF) + ELEC_TABS.slice(3).map(t => renderBlueprintSectionHtml(t, false)).join('');
-    bindBlueprintReturns(host);
+    host.innerHTML = buildLabSection(E1_LAB_DEF) + buildLabSection(E2_LAB_DEF) + buildLabSection(E3_LAB_DEF) + buildLabSection(E4_LAB_DEF) + buildLabSection(E5_LAB_DEF) + buildLabSection(E6_LAB_DEF);
     return host;
   },
   init(host) {
     canvases.e1 = $('ce1');
     canvases.e2 = $('ce2');
     canvases.e3 = $('ce3');
+    canvases.e4 = $('ce4');
+    canvases.e5 = $('ce5');
+    canvases.e6 = $('ce6');
     hydrateDeclaredHost(host);
     const lblA = host.querySelector('.e1-geom .ctrl-name');
     if (lblA) lblA.id = 'le1aText';
+    const lblVin = host.querySelector('.e6-vin .ctrl-name');
+    if (lblVin) lblVin.id = 'le6vinText';
+    const lblR1 = host.querySelector('.e6-r1 .ctrl-name');
+    if (lblR1) lblR1.id = 'le6r1Text';
     bindElecControls();
     syncE1Controls();
     syncE2Controls();
     syncE3Controls();
+    syncE4Controls();
+    syncE5Controls();
+    syncE6Controls();
   },
   upd: updElec,
   renderEquations: renderElecEquations,

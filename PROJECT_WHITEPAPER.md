@@ -254,8 +254,8 @@ double-slit/
 │   ├── render/                   # Canvas 绘图原语：palette / instruments / circuit-kit / graph-kit（绘图与发光基建）
 │   └── labs/                     # 按 CIE 9702 AS 单元拆分的实验模块
 │       ├── waves/                # Topic 7 & 8（7 大实验、20 子视图、28 预设完整无损迁移）
-│       ├── electricity/          # Topic 9 & 10（9.1 电流、9.2 功率、9.3 电阻与 I–V 已上线 · 10.1–10.3 蓝图待建）
-│       │   ├── config.js / controls.js / current.js / power.js / resistance.js / index.js
+│       ├── electricity/          # Topic 9 & 10（9.1–10.3 全 6 节已上线 · 完结）
+│       │   ├── config.js / controls.js / current.js / power.js / resistance.js / emf.js / kirchhoff.js / divider.js / index.js
 │       ├── mechanics/            # Topic 1–6（2.1–6.1 共 6 组实验蓝图已注册）
 │       └── particles/            # Topic 11（11.1–11.2 共 2 组实验蓝图已注册）
 ├── scripts/                      # 零依赖自动化验收：qa.mjs（静态检查 + Headless Chrome 1366/390px 全回归）
@@ -309,3 +309,26 @@ double-slit/
   - **电阻率几何台（$R = \rho L / A$）**：实体金属丝长度随 $L$、半径随 $\sqrt{A}$ 缩放，联动 $L$ / $A$（与等效直径 $d$）卡尺及 Ghost 参考线框，支持直接拖动画布右端与管壁调节 $L$ 和 $A$；
   - **LDR 与 NTC 敏感元件（`0–10 kΩ` 固定纵轴）**：左右双图并列实时演示光照增强 $\Rightarrow R_{\text{LDR}}\downarrow$ 与温度升高 $\Rightarrow R_{\text{NTC}}\downarrow$，支持跨图拖拽与 Ghost 参考点对比；
 - **全量回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`42` 个 JS/MJS 语法与 `248` 条 ES Module 导入导出校验通过，零 `shadowBlur`；Chrome 桌面端 `1366×880` 完整走查 `#electricity/9.3`（`docH = maxH = 880`、四向联动、`#be3g` Ghost、3 模式 × 3 视图 × 4 预设）与 `#electricity/10.3` 蓝图路由，移动端 `390×844` 下 `overflow = 0`、展开 `pad = 235px` ≥ 抽屉 `217px` 与收起 `70px` 零遮挡全过。
+
+### 8.8 Topic 10.1 实用电路、电动势与内阻实验室（`#electricity/10.1`）上线
+- **IEC 符号完善（[src/render/circuit-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/circuit-kit.js)）**：新增串联电池组 `drawBatterySymbol`、带斜向箭头的滑动变阻器 `drawVariableResistor` 与单刀开关 `drawSwitchSymbol`；
+- **三大 CIE 9702 AS 视图（[src/labs/electricity/emf.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/electricity/emf.js)）**：
+  - **内阻实验台（$E = V + Ir$）**：虚线框出「实际电源（$E$ 串联内阻 $r$）」，外接开关（支持一键切换闭合/断路 $I = 0 \Rightarrow V = E$）、滑动变阻器 $R$、电流表 `A` 与端电压表 `V`，右侧固定 `0–12 V` 堆叠柱实时拆分端电压 $V$ 与内阻分压 $Ir$，清晰标注 $E$（非电能→电能）与 $V$（电能→负载）概念区别；
+  - **端电压 $V\text{–}I$ 直线（$V = E - Ir$）**：固定量程（`0–6 A / 0–12 V`），标注纵截距 $E$、斜率测量三角形（`-r`）、实时工作点 $(I, V)$ 与内阻分压 $Ir$ 卡尺，支持 `#be4g` Ghost 虚线对比不同内阻/电动势电源；
+  - **CIE 9702 AS 电路符号全表**：同屏绘制全部 12 项考纲标准电路符号卡片，点击任意卡片于顶部胶囊实时显示名称与考点用途；
+- **全回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`43` 个 JS/MJS 语法与 `261` 条 ES Module 导入导出校验、零 `shadowBlur` 全过；Chrome 桌面端 `1366×880` 完整走查 `#electricity/10.1`（`docH = maxH = 880`、四向联动、`#be4g` Ghost、Space/R、2 模式 × 3 视图 × 4 预设）与 `#electricity/10.3` 蓝图，移动端 `390×844` 下 `overflow = 0`、展开 `pad = 237px` ≥ 抽屉 `219px` 与收起 `70px` 零遮挡全过。
+
+### 8.9 Topic 10.2 基尔霍夫定律与双回路实验室（`#electricity/10.2`）上线与 `10.1` 斜率修复
+- **斜率三角形防遮挡修复（[src/render/graph-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/graph-kit.js) & [src/labs/electricity/emf.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/electricity/emf.js)）**：修复水平/垂直直角边标签文字压线与叠字问题（加厚深色衬底胶囊并将 `10.1` 实时斜率/截距摘要固定至画布右上角），彻底消除读数遮挡；
+- **严格对标 9702 AS 10.2 考纲范围（[src/labs/electricity/kirchhoff.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/electricity/kirchhoff.js)）**：
+  - **双回路精确求解器（`solveKirchhoff` + `loop` 视图）**：实时求解节点电压 $V_J$ 与三支路电流 $I_1, I_2, I_3$（满足 $I_1 + I_2 = I_3$ 电荷守恒与回路能量守恒 $\Sigma E = \Sigma IR$）；切换「两电源同向 / 右电源反向」或触发压迫倒灌（如 `12 V` vs `3 V` 导致 $I_2 < 0$）时，方向箭头与电流微粒**自动反转**；支持画布内直接上下拖动中支路负载 $R_3$（或通过公式变量拖拽联动）；
+  - **串并联公式实时推导（`derive` 视图）**：同屏切换「串联公式推导（$I$ 相等 + $E = V_1 + V_2 \Rightarrow R_{\text{tot}} = R_1 + R_2$）」与「并联公式推导（$V$ 相等 + $I = I_1 + I_2 \Rightarrow 1/R_{\text{tot}} = 1/R_1 + 1/R_2$）」，右侧 3 步实时数值代入严格对齐 Paper 2 推导踩分点；
+  - **回路电势阶梯图（`potential` 视图）**：固定 `0–12 V` 纵轴展示主回路 `B (0V) → +E₁ → J (V_J) → R₃ → 0V` 增益与压降台阶（$E_1 = I_1 R_1 + I_3 R_3$），支持 `#be5g` Ghost 虚线参考对比与 4 组一键预设；
+- **全回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`44` 个 JS/MJS 语法与 `274` 条 ES Module 导入导出校验、零 `shadowBlur` 全过；Chrome 桌面端 `1366×880` 完整走查 `#electricity/10.2`（`docH = maxH = 880`、四向联动、`#be5g` Ghost、Space/R、2 模式 × 3 视图 × 4 预设）与 `#electricity/10.3` 蓝图，移动端 `390×844` 下 `overflow = 0`、展开 `pad = 240px` ≥ 抽屉 `222px` 与收起 `70px` 零遮挡全过（控制台 0 报错 / 0 404）。
+
+### 8.10 Topic 10.3 分压电路与电位计零偏法（`#electricity/10.3`）上线 · Topic 9–10 全部完结
+- **严格对标 9702 AS 10.3 考纲范围（[src/labs/electricity/divider.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/electricity/divider.js)）**：
+  - **分压原理电路（`divider` 视图）**：支持「定值 `R₁ / R₂` 分压（`a`）」与「均匀滑线连续分压 `0–100 cm`（`b`）」双模式切换，左侧实时展示串联回路与分压抽头电压表，右侧固定坐标轴绘制 `V_out–R₂` 或 `V_out–L` 直线曲线及 `#be6g` Ghost 虚线参照，支持直接在画布上拖动分压电阻或滑片 `J`；
+  - **LDR 与 NTC 传感分压（`sensor` 视图）**：复用 `calcLDR` / `calcNTC` 阻值模型，点击电路图内双端交换胶囊 `e6CvSwapBot` / `e6CvSwapTop` 一键对调传感器上/下槽位，实时区分「受激发后 `V_out` 升高 vs 降低」并配合右侧固定 `0–12 V` 曲线及 `0.5 V_in` 中点阈值线；
+  - **电位计与电流计零偏法（`null` 视图）**：`calcPotentiometer` 实时解算 $V_{AJ} = E_0 \cdot L / 100$ 与中心零位检流计指针偏转电流 $I_G$，当滑片 `J` 移至平衡点 $L_0$（$|L - L_0| \le 0.8\text{ cm}$ 且 $E_X \le E_0$）时触发 `SFX.detent()` 机械段落音并高亮翠绿 **NULL BALANCE（`I_G = 0`，不从待测电源取电流）**，当 $E_X > E_0$ 时给出越界警告；支持切换「比值法 $V_1/V_2 = L_1/L_2$」显示参考刻度 $L_1$，配齐 4 组一键预设；
+- **全回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`45` 个 JS/MJS 语法与 `287` 条 ES Module 导入导出校验、零 `shadowBlur` 全过；Chrome 桌面端 `1366×880` 完整走查 `Waves (7.1–8.4)` 全量、`Electricity (9.1–10.3)` 全 6 节（`elec103`：`docH = maxH = 880`、四向联动、`#be6g` Ghost、Space/R、2 模式 × 3 视图 × 4 预设）与 `#mechanics/2.1` 蓝图路由，移动端 `390×844` 下 `mobE6` 实测 `overflow = 0`、展开 `pad = 240px` ≥ 抽屉 `222px` 与收起 `70px` 零遮挡全过（控制台 0 报错 / 0 404）。
