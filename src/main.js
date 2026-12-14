@@ -15,7 +15,7 @@ import { buildPresets, stepPresetChoreo } from './ui/presets.js';
 import { renderLiveEquations, syncEqHints } from './ui/equations.js';
 import { refreshDynDefault } from './ui/dyn-pill.js';
 import { ensureCanvas, initKeyboardNav, syncTabTarget } from './ui/stage-shell.js';
-import { initNavSwitcher, parseRouteFromHash, renderUnitPopover, switchUnit, syncBlueprintLabels, syncUnitBrandHeader, syncUnitCoachText } from './ui/nav-switcher.js';
+import { initNavSwitcher, parseRouteFromHash, renderUnitPopover, switchUnit, syncBlueprintLabels, syncUnitBrandHeader, syncUnitCoachText, syncUnitJumpLabel } from './ui/nav-switcher.js';
 
 // Register syllabus units (order here defines the Brand Pill Popover order)
 import './labs/waves/index.js';
@@ -60,6 +60,7 @@ function applyLang(fromUnitSwitch = false) {
   const unit = getUnit(APP.activeUnitId);
   syncUnitBrandHeader();
   syncHeaderTabLabels();
+  syncUnitJumpLabel();
   unit?.syncLang?.();
 
   applyTheme();

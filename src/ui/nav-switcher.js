@@ -263,6 +263,51 @@ export function syncBlueprintLabels() {
   });
 }
 
+const LIGHTNING_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9h4.5l-1 5.5L12.5 7H8l1-5.5z"/></svg>';
+const WAVE_SVG = '<svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7c2.2-6 4.4-6 6.6 0s4.4 6 6.6 0 3.3-4.5 4.8-3"/></svg>';
+
+export function syncUnitJumpLabel() {
+  const btn = $('unitJumpBtn');
+  if (!btn) return;
+  const isZh = APP.lang === 'zh';
+  if (APP.activeUnitId === 'waves') {
+    const label = isZh ? '电学' : 'Electricity';
+    btn.innerHTML = `${LIGHTNING_SVG}<span>${label}</span><span class="jump-arrow" aria-hidden="true">→</span>`;
+    const tip = isZh ? '前往电学与直流电路 (Topic 9–10)' : 'Jump to Electricity & D.C. Circuits (Topic 9–10)';
+    btn.title = tip;
+    btn.setAttribute('aria-label', tip);
+  } else if (APP.activeUnitId === 'electricity') {
+    const label = isZh ? '波动' : 'Waves';
+    btn.innerHTML = `<span class="jump-arrow is-back" aria-hidden="true">←</span>${WAVE_SVG}<span>${label}</span>`;
+    const tip = isZh ? '返回波动与叠加 (Topic 7–8)' : 'Back to Waves & Superposition (Topic 7–8)';
+    btn.title = tip;
+    btn.setAttribute('aria-label', tip);
+  }
+}
+
+function renderUnitJumpPill(unit) {
+  const tabBar = $('tabBar');
+  const wrap = tabBar?.parentElement;
+  if (!wrap) return;
+  wrap.querySelector('#unitJumpBtn')?.remove();
+  if (unit.id !== 'waves' && unit.id !== 'electricity') return;
+
+  const targetId = unit.id === 'waves' ? 'electricity' : 'waves';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'unitJumpBtn';
+  btn.className = `unit-jump-pill ${unit.id === 'waves' ? 'is-elec' : 'is-waves'}`;
+  btn.onclick = () => {
+    SFX.tick(960);
+    switchUnit(targetId);
+  };
+  if (unit.id === 'waves') wrap.appendChild(btn);
+  else wrap.insertBefore(btn, tabBar);
+
+  attachLiquidDrop(btn, { pull: 1.8, tilt: 2.2, hoverScale: 1.05, squashX: 1.09, squashY: 0.87, rim: true, k: 460, d: 8.0, kick: 1.0 });
+  syncUnitJumpLabel();
+}
+
 function rebuildTabBar(unit, activeModId) {
   const tabBar = $('tabBar');
   if (!tabBar) return;
@@ -297,6 +342,7 @@ function rebuildTabBar(unit, activeModId) {
 
   bindLiquidSlideBar(tabBar, '.tab', true);
   syncTabTarget(true);
+  renderUnitJumpPill(unit);
 }
 
 export function syncUnitBrandHeader() {

@@ -117,8 +117,8 @@
 [data-theme="dark"] .lang-btn:not(.active)::before,
 .stage-chamber.is-darkroom .view-seg button:not(.active)::before{
   background:radial-gradient(88px circle at var(--lx, 50%) var(--ly, 50%),
-    rgba(255,255,255,.18) 0%,
-    rgba(255,255,255,.05) 54%,
+    rgba(255,255,255,.20) 0%,
+    rgba(255,255,255,.06) 54%,
     transparent 78%);
 }
 
@@ -339,8 +339,7 @@ html.lg-refract .seg-thumb.is-sliding{
   -webkit-backdrop-filter:url(#lg-lens-slide) blur(3.5px) saturate(240%) brightness(1.10);
 }
 [data-theme="dark"] .tab-pill,
-[data-theme="dark"] .seg-thumb,
-.stage-chamber.is-darkroom .view-seg .seg-thumb{
+[data-theme="dark"] .seg-thumb{
   background:linear-gradient(180deg,
     rgba(255,255,255,.24) 0%,
     rgba(255,255,255,.10) 52%,
@@ -353,9 +352,21 @@ html.lg-refract .seg-thumb.is-sliding{
     inset 0 0 16px rgba(255,255,255,.10),
     0 0 0 0.5px rgba(255,255,255,.26);
 }
+.stage-chamber.is-darkroom .view-seg .seg-thumb,
+[data-theme="dark"] .stage-chamber .view-seg .seg-thumb{
+  background:linear-gradient(180deg,
+    rgba(255,255,255,.30) 0%,
+    rgba(255,255,255,.15) 52%,
+    rgba(var(--stage-acc-rgb), .26) 100%);
+  box-shadow:
+    0 8px 20px -5px rgba(0,0,0,.46),
+    0 4px 16px -4px rgba(var(--stage-acc-rgb), .34),
+    inset 0 1.5px 1px rgba(255,255,255,.72),
+    inset 0 -1px 2px rgba(var(--stage-acc-rgb), .24),
+    0 0 0 0.75px rgba(255,255,255,.36);
+}
 [data-theme="dark"] .tab-pill::before,
-[data-theme="dark"] .seg-thumb::before,
-.stage-chamber.is-darkroom .view-seg .seg-thumb::before{
+[data-theme="dark"] .seg-thumb::before{
   background:
     radial-gradient(110px circle at var(--lx, 50%) var(--ly, 50%),
       rgba(255,255,255,.36) 0%,
@@ -363,9 +374,17 @@ html.lg-refract .seg-thumb.is-sliding{
       transparent 76%),
     linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 48%, rgba(var(--phys-rgb), .10) 100%);
 }
+.view-seg .seg-thumb::before,
+.stage-chamber.is-darkroom .view-seg .seg-thumb::before{
+  background:
+    radial-gradient(110px circle at var(--lx, 50%) var(--ly, 50%),
+      rgba(255,255,255,.46) 0%,
+      rgba(var(--stage-acc-rgb), .22) 48%,
+      transparent 76%),
+    linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 50%);
+}
 [data-theme="dark"] .tab-pill::after,
-[data-theme="dark"] .seg-thumb::after,
-.stage-chamber.is-darkroom .view-seg .seg-thumb::after{
+[data-theme="dark"] .seg-thumb::after{
   background:linear-gradient(135deg,
     rgba(255,255,255,.68) 0%,
     rgba(255,255,255,.14) 38%,
@@ -373,8 +392,7 @@ html.lg-refract .seg-thumb.is-sliding{
     rgba(255,255,255,.36) 100%);
 }
 [data-theme="dark"] .tab-pill.is-sliding,
-[data-theme="dark"] .seg-thumb.is-sliding,
-.stage-chamber.is-darkroom .view-seg .seg-thumb.is-sliding{
+[data-theme="dark"] .seg-thumb.is-sliding{
   background:linear-gradient(180deg,
     rgba(255,255,255,.26) 0%,
     rgba(255,255,255,.09) 52%,
@@ -384,6 +402,18 @@ html.lg-refract .seg-thumb.is-sliding{
     0 8px 22px -4px rgba(var(--phys-rgb), .42),
     inset 0 2px 1.5px rgba(255,255,255,.62),
     0 0 0 1px rgba(255,255,255,.34);
+}
+.stage-chamber.is-darkroom .view-seg .seg-thumb.is-sliding,
+[data-theme="dark"] .stage-chamber .view-seg .seg-thumb.is-sliding{
+  background:linear-gradient(180deg,
+    rgba(255,255,255,.32) 0%,
+    rgba(255,255,255,.14) 52%,
+    rgba(var(--stage-acc-rgb), .30) 100%);
+  box-shadow:
+    0 14px 28px -6px rgba(0,0,0,.52),
+    0 6px 18px -4px rgba(var(--stage-acc-rgb), .46),
+    inset 0 2px 1.5px rgba(255,255,255,.82),
+    0 0 0 1px rgba(255,255,255,.50);
 }
 .tab-pill .lg-wave-layer, .seg-thumb .lg-wave-layer{z-index:1;}
 

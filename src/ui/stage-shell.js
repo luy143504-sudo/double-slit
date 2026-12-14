@@ -157,6 +157,12 @@ export function switchTab(newMod, opts = {}) {
   if (window.innerWidth <= 640) hooks.syncMobileSheetPosition?.(true);
 
   if (!reducedMotion.matches) {
+    newEl.querySelectorAll('.view-bar:not(.hidden) .view-seg').forEach(vs => {
+      vs.classList.remove('is-cue');
+      void vs.offsetWidth;
+      vs.classList.add('is-cue');
+      vs.addEventListener('animationend', () => vs.classList.remove('is-cue'), { once: true });
+    });
     APP.switchFreezeUntil = performance.now() + 145;
     newEl.classList.add('is-entering');
     APP.enterTimer = setTimeout(() => {

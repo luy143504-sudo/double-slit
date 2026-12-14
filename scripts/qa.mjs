@@ -582,7 +582,44 @@ async function runBrowserQA(port) {
     const deepHash = await evalJS(`({ hash: window.location.hash, activeMod: document.querySelector('.module.active')?.id, g6: !!document.getElementById('b6g') })`);
     assert(deepHash.activeMod === 'm6' && deepHash.g6, `Deep link #waves/8.3 failed: ${JSON.stringify(deepHash)}`);
 
+    const jumpAndViewUi = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const tabBar = document.getElementById('tabBar');
+      const noTabOverflow = tabBar ? tabBar.scrollWidth <= tabBar.clientWidth + 1 : false;
+      const wBtn = document.getElementById('unitJumpBtn');
+      const wavesHasElecBtn = !!wBtn && wBtn.classList.contains('is-elec');
+      document.querySelector('#tabBar .tab[data-m="m3"]')?.click();
+      await wait(60);
+      const m3ViewBtn = document.querySelector('#m3 .view-seg button');
+      const m3Counter = m3ViewBtn ? getComputedStyle(m3ViewBtn, '::after').content : '';
+      wBtn?.click();
+      await wait(80);
+      const toElecHash = window.location.hash;
+      const eBtn = document.getElementById('unitJumpBtn');
+      const elecHasWavesBtn = !!eBtn && eBtn.classList.contains('is-waves');
+      const eDocH = document.documentElement.scrollHeight;
+      document.querySelector('#tabBar .tab[data-m="e6"]')?.click();
+      await wait(60);
+      const e6ViewBtn = document.querySelector('#e6 .view-seg button');
+      const e6Counter = e6ViewBtn ? getComputedStyle(e6ViewBtn, '::after').content : '';
+      eBtn?.click();
+      await wait(80);
+      const backWavesHash = window.location.hash;
+      const wDocH = document.documentElement.scrollHeight;
+      return { noTabOverflow, wavesHasElecBtn, toElecHash, elecHasWavesBtn, eDocH, backWavesHash, wDocH, m3Counter, e6Counter };
+    })()`);
+    assert(
+      jumpAndViewUi.noTabOverflow && jumpAndViewUi.wavesHasElecBtn &&
+      jumpAndViewUi.toElecHash.startsWith('#electricity/') && jumpAndViewUi.elecHasWavesBtn &&
+      jumpAndViewUi.eDocH === 880 && jumpAndViewUi.backWavesHash.startsWith('#waves/') &&
+      jumpAndViewUi.wDocH === 880 && jumpAndViewUi.m3Counter && jumpAndViewUi.m3Counter !== 'none' &&
+      jumpAndViewUi.e6Counter && jumpAndViewUi.e6Counter !== 'none',
+      `Jump pill / View dock UI check failed: ${JSON.stringify(jumpAndViewUi)}`
+    );
+
     // 5. Mobile 390x844 verification & Sheet Detent Button CSS check
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#waves/8.3` });
+    await waitForApp();
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 390, height: 844, deviceScaleFactor: 3, mobile: true, hasTouch: true
     });
@@ -592,6 +629,7 @@ async function runBrowserQA(port) {
       window.dispatchEvent(new Event('resize'));
       await wait(120);
       const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const hasJumpBtn = !!document.getElementById('unitJumpBtn');
       const btn = document.querySelector('#m6 .sheet-detent-btn');
       const cs = btn ? getComputedStyle(btn) : null;
       const pill = document.querySelector('#m6 .sheet-pill');
@@ -624,6 +662,7 @@ async function runBrowserQA(port) {
       await wait(60);
       return {
         overflow,
+        hasJumpBtn,
         hasBtn: !!btn,
         hasPill: !!pill,
         legacyToggle,
@@ -639,7 +678,7 @@ async function runBrowserQA(port) {
       };
     })()`);
     assert(
-      mob.overflow === 0 && mob.hasBtn && mob.hasPill && mob.legacyToggle === 0 &&
+      mob.overflow === 0 && mob.hasJumpBtn && mob.hasBtn && mob.hasPill && mob.legacyToggle === 0 &&
       mob.radiusPx >= 16 && mob.hintNonEmpty && mob.toggledPeek &&
       mob.peekPad === 70 && mob.peekCleared &&
       mob.stillOpen && mob.openPad >= mob.insH && mob.openCleared,
@@ -820,7 +859,7 @@ async function runBrowserQA(port) {
     assert(errors.length === 0, `Browser errors detected: ${errors.join(' | ')}`);
     assert(failedHttp.length === 0, `HTTP >=400 errors: ${failedHttp.join(' | ')}`);
 
-    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, elecDeep, deepHash, mob, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6 };
+    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, elecDeep, deepHash, jumpAndViewUi, mob, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6 };
   } finally {
     cdp.close();
     const exited = new Promise(r => chrome.once('exit', r));
