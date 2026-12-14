@@ -281,7 +281,7 @@ canvases.m6.addEventListener('pointermove',e=>{
   if(Math.abs(x-d6Geom.ex)<24 && y>r.height-42){canvases.m6.style.cursor='ew-resize'; return;}
   canvases.m6.style.cursor='crosshair';
   S.probeY6=Math.max(0,Math.min(1,(y-d6Geom.topY)/(d6Geom.botY-d6Geom.topY||1)));
-  hooks.upd?.();
+  hooks.upd?.('m6');
   const st=$('r6st').textContent;
   if(st!==lastFringeState6 && (st===T('m6StC')||st===T('m6StD'))){
     lastFringeState6=st;
@@ -294,7 +294,7 @@ function applyDrag6(x,y,r){
     const aVal=Math.round(Math.max(0.2,Math.min(3.0,((halfGap*2-16)/60)*3.0))*10)/10;
     if(aVal!==S.a6){
       S.a6=aVal; $('s6a').value=aVal.toFixed(1); paintSlider($('s6a'));
-      SFX.tick(880); hooks.upd?.(); setDynPill('m6',`a = ${aVal.toFixed(1)} mm · x = ${$('r6x').textContent}`, true);
+      SFX.tick(880); hooks.upd?.('m6'); setDynPill('m6',`a = ${aVal.toFixed(1)} mm · x = ${$('r6x').textContent}`, true);
     }
   } else if(drag6Mode==='D'){
     const span=Math.max(20,d6Geom.maxEx-d6Geom.minEx);
@@ -302,11 +302,11 @@ function applyDrag6(x,y,r){
     const DVal=Math.round((0.5+norm*4.5)*10)/10;
     if(DVal!==S.D6){
       S.D6=DVal; $('s6D').value=DVal.toFixed(1); paintSlider($('s6D'));
-      SFX.tick(820); hooks.upd?.(); setDynPill('m6',`D = ${DVal.toFixed(1)} m · x = ${$('r6x').textContent}`, true);
+      SFX.tick(820); hooks.upd?.('m6'); setDynPill('m6',`D = ${DVal.toFixed(1)} m · x = ${$('r6x').textContent}`, true);
     }
   } else {
     S.probeY6=Math.max(0,Math.min(1,(y-d6Geom.topY)/(d6Geom.botY-d6Geom.topY||1)));
-    hooks.upd?.();
+    hooks.upd?.('m6');
   }
 }
 ['pointerup','pointercancel'].forEach(ev=>canvases.m6.addEventListener(ev,()=>{

@@ -36,28 +36,26 @@ export function stepPresetChoreo(now) {
     }
     const u = Math.min(1, elapsed / item.dur);
     const ease = u >= 1 ? 1 : 1 - (1 + 5.8 * u) * Math.exp(-5.8 * u);
-    let cur = item.from + (item.to - item.from) * ease;
-    if (u >= 1) {
-      cur = item.to;
-      item.done = true;
-    } else {
-      allDone = false;
-      cur = Math.round(cur / item.step) * item.step;
-    }
-    cur = Number(cur.toFixed(4));
+    const cur = u >= 1 ? item.to : Number((item.from + (item.to - item.from) * ease).toFixed(4));
+    if (u >= 1) item.done = true;
+    else allDone = false;
+
     if (Math.abs(S[item.sk] - cur) > 1e-6 || u >= 1) {
       S[item.sk] = cur;
       if (item.el) {
-        item.el.value = String(cur);
-        paintSlider(item.el);
+        if (u >= 1) {
+          item.el.value = String(item.to);
+          paintSlider(item.el);
+        } else {
+          paintSlider(item.el, cur);
+        }
       }
       anyChanged = true;
     }
   }
   if (anyChanged) {
-    syncPhysicsAccent();
-    hooks.upd?.();
-    drawActive(0);
+    syncPhysicsAccent(false);
+    hooks.upd?.(ch.mod);
   }
   if (allDone) {
     presetChoreo = null;
@@ -78,29 +76,34 @@ export function applyPreset(mod, idx) {
   const p = list[idx];
   cancelPresetChoreo();
 
-  if (p.modeBox && p.mode) {
-    const btn = $(p.modeBox)?.querySelector(`button[data-mode="${p.mode}"]`);
-    if (btn && !btn.classList.contains('active')) btn.click();
+  APP.presetBatching = true;
+  try {
+    if (p.modeBox && p.mode) {
+      const btn = $(p.modeBox)?.querySelector(`button[data-mode="${p.mode}"]`);
+      if (btn && !btn.classList.contains('active')) btn.click();
+    }
+    if (p.viewBox && p.view) {
+      const btn = $(p.viewBox)?.querySelector(`button[data-view="${p.view}"]`);
+      if (btn && !btn.classList.contains('active')) btn.click();
+    }
+    if (p.emIdx !== undefined && S.emIdx !== p.emIdx) {
+      S.emIdx = p.emIdx;
+      S.emCustom = false;
+      hooks.buildEMBar?.();
+    }
+    if (p.chk) {
+      Object.entries(p.chk).forEach(([cid, [sk, val]]) => {
+        const el = $(cid);
+        if (el) {
+          el.checked = val;
+          S[sk] = val;
+        }
+      });
+    }
+    if (p.extra) p.extra(S);
+  } finally {
+    APP.presetBatching = false;
   }
-  if (p.viewBox && p.view) {
-    const btn = $(p.viewBox)?.querySelector(`button[data-view="${p.view}"]`);
-    if (btn && !btn.classList.contains('active')) btn.click();
-  }
-  if (p.emIdx !== undefined && S.emIdx !== p.emIdx) {
-    S.emIdx = p.emIdx;
-    S.emCustom = false;
-    hooks.buildEMBar?.();
-  }
-  if (p.chk) {
-    Object.entries(p.chk).forEach(([cid, [sk, val]]) => {
-      const el = $(cid);
-      if (el) {
-        el.checked = val;
-        S[sk] = val;
-      }
-    });
-  }
-  if (p.extra) p.extra();
 
   const box = $('pre' + mod.slice(1));
   if (box) {
@@ -129,8 +132,8 @@ export function applyPreset(mod, idx) {
     SFX.tick(900);
     hooks.renderLiveEquations?.();
     syncPhysicsAccent();
-    hooks.upd?.();
-    drawActive(0);
+    hooks.upd?.(mod);
+    if (window.innerWidth <= 640) hooks.syncMobileSheetPosition?.(true);
   } else {
     entries.forEach(([sk, [sid, val]]) => {
       S[sk] = val;
@@ -143,9 +146,10 @@ export function applyPreset(mod, idx) {
     SFX.detent();
     hooks.renderLiveEquations?.();
     syncPhysicsAccent();
-    hooks.upd?.();
+    hooks.upd?.(mod);
     setDynPill(mod, pillLabel, true, true, 1800);
     drawActive(0);
+    if (window.innerWidth <= 640) hooks.syncMobileSheetPosition?.(true);
   }
 }
 

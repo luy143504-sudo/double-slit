@@ -156,7 +156,7 @@ function applyDrag5(y){
   }
   if(rawW!==S.w5){
     S.w5=rawW; $('s5w').value=String(rawW); paintSlider($('s5w'));
-    SFX.tick(820); hooks.upd?.();
+    SFX.tick(820); hooks.upd?.('m5');
     if(Math.abs(rawW-S.l5)<0.26)setDynPill('m5', T('m5Snap'), true, true);
     else setDynPill('m5', `w = ${rawW.toFixed(1)} cm · w/λ = ${(rawW/S.l5).toFixed(2)}`, true);
   }

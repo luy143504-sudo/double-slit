@@ -310,7 +310,7 @@ function setAng3(e){
   }
   if(deg!==S.a3){
     S.a3=deg; $('s3a').value=String(deg); paintSlider($('s3a'));
-    hooks.upd?.(); refreshDynDefault('m3');
+    hooks.upd?.('m3'); refreshDynDefault('m3');
   }
 }
 canvases.m3.addEventListener('pointerdown',e=>{drag3=true; canvases.m3.style.cursor=S.view3==='curve'?'ew-resize':'grabbing'; canvases.m3.setPointerCapture(e.pointerId); setAng3(e);});

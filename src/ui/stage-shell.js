@@ -137,6 +137,12 @@ export function switchTab(newMod, opts = {}) {
   refreshDynDefault(APP.activeMod);
   updateUrlHash(APP.activeUnitId, APP.activeMod);
 
+  const host = newEl.closest('.unit-host');
+  if (host) {
+    host.querySelectorAll('.module.active').forEach(m => {
+      if (m !== newEl) m.classList.remove('active', 'is-entering');
+    });
+  }
   if (oldEl && oldEl !== newEl) oldEl.classList.remove('active', 'is-entering');
   newEl.classList.remove('is-entering');
   newEl.classList.add('active');
@@ -162,6 +168,7 @@ export function switchTab(newMod, opts = {}) {
 export function initKeyboardNav() {
   window.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if ($('unitPopover')?.classList.contains('is-open')) return;
     const tag = document.activeElement ? document.activeElement.tagName : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     const modOrder = getModOrder();

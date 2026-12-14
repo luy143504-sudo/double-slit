@@ -34,9 +34,9 @@ function syncHeaderTabLabels() {
   });
 }
 
-function upd() {
+function upd(targetMod = null) {
   const unit = getUnit(APP.activeUnitId);
-  unit?.upd?.();
+  unit?.upd?.(targetMod);
 }
 hooks.upd = upd;
 hooks.drawActive = drawActive;

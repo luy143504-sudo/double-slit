@@ -78,7 +78,7 @@ function positionPopover() {
   if (!trigger || !pop) return;
   const r = trigger.getBoundingClientRect();
   const margin = window.innerWidth <= 640 ? 10 : 20;
-  const popW = Math.min(316, window.innerWidth - margin * 2);
+  const popW = Math.min(338, window.innerWidth - margin * 2);
   const left = Math.max(margin, Math.min(window.innerWidth - popW - margin, r.left));
   const top = Math.round(r.bottom + 8);
   pop.style.left = `${left}px`;
@@ -328,6 +328,7 @@ export function switchUnit(unitId, targetModOrCode = null, opts = {}) {
   }
 
   APP.activeUnitId = unitId;
+  document.body.classList.toggle('is-blueprint-unit', unit.status !== 'live');
 
   // Resolve target tab id by exact id or code (e.g. '8.3' or 'm6')
   let resolvedMod = unit.tabs[0]?.id || '';
@@ -400,8 +401,27 @@ export function initNavSwitcher() {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       setUnitPopoverOpen(!popOpen);
-    } else if (e.key === 'Escape' && popOpen) {
+      return;
+    }
+    if (!popOpen) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
       setUnitPopoverOpen(false);
+      $('brandTrigger')?.focus();
+      return;
+    }
+    const items = Array.from(document.querySelectorAll('#unitPopover .unit-item'));
+    if (!items.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const curIdx = items.indexOf(document.activeElement);
+      const baseIdx = curIdx >= 0 ? curIdx : Math.max(0, items.findIndex(x => x.classList.contains('active')));
+      const dir = e.key === 'ArrowDown' ? 1 : -1;
+      const nextIdx = (baseIdx + dir + items.length) % items.length;
+      items[nextIdx].focus();
+    } else if (e.key === 'Enter' && items.includes(document.activeElement)) {
+      e.preventDefault();
+      document.activeElement.click();
     }
   });
 

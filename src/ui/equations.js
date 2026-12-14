@@ -73,7 +73,7 @@ export function bindEqInteractions() {
         clearPresetActive(APP.activeMod);
         paintSlider(APP.activeScrub.inp);
         SFX.tick(860);
-        hooks.upd?.();
+        hooks.upd?.(APP.activeMod);
         setDynPill(APP.activeMod, `${el.textContent} = ${next}`, true);
         drawActive(0);
       }

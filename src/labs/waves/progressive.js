@@ -9,11 +9,13 @@ import { applyMagneticSnap, paintSlider } from "../../ui/sliders.js";
 import { setDynPill, refreshDynDefault } from "../../ui/dyn-pill.js";
 
 let geom1={padL:44, padR:20, usableW:600, topMid:215, splitY:430, sc:30, xP:4, xQ:8, srcX:110, rPxPerM:65};
-export function d1(){
+export function d1(dt = 0){
+  if(M.m1.phase===undefined)M.m1.phase=0;
+  if(dt>0 && M.m1.run)M.m1.phase += dt*Math.max(0.05, V('f1'));
   const v=ensureCanvas('m1'); if(!v)return;
   const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
   const p=pal('m1'), hl=V('hl'), hv=S.hlVar;
-  const t=M.m1.t, amp=V('a1'), lam=V('l1'), dx=V('dx1');
+  const t=M.m1.t, ph=M.m1.phase, fSmooth=Math.max(0.05, V('f1')), amp=V('a1'), lam=V('l1'), dx=V('dx1');
 
   if(S.m1Mode==='cro'){
     const padX=48, padY=h<260?46:56, gw=w-padX*2, gh=h-padY-(h<260?22:28);
@@ -43,7 +45,7 @@ export function d1(){
     c.textAlign='right';
     for(let j=0;j<=rows;j+=2)c.fillText(`${4-j}`,padX-8,padY+j*dyG+3.5);
 
-    const fHz=S.f1*100, Tms=1000/fHz, divsPerT=Tms/tb, ampDivs=v0/yg;
+    const fHz=fSmooth*100, Tms=1000/fHz, divsPerT=Tms/tb, ampDivs=v0/yg;
     const tShift=S.view1Cro==='cal'?0:t*0.42;
     c.save(); c.beginPath(); c.roundRect(padX,padY,gw,gh,10); c.clip();
     const drawTrace=(lw,col,blur)=>{
@@ -211,7 +213,7 @@ export function d1(){
     c.strokeStyle=p.green; c.lineWidth=2.6; c.beginPath();
     for(let px=0;px<=usableW;px+=2){
       const tau=(px/usableW)*tSpan;
-      const y=amp*Math.sin(TAU*(xP/lam - tau*S.f1));
+      const y=amp*Math.sin(TAU*(xP/lam - tau*fSmooth));
       px===0?c.moveTo(padL+px,mid-y*scY):c.lineTo(padL+px,mid-y*scY);
     }
     c.stroke(); c.restore();
@@ -222,15 +224,15 @@ export function d1(){
     c.strokeStyle=p.amber; c.lineWidth=2.2; c.setLineDash([6,4]); c.beginPath();
     for(let px=0;px<=usableW;px+=2){
       const tau=(px/usableW)*tSpan;
-      const y=amp*Math.sin(TAU*(xQ/lam - tau*S.f1));
+      const y=amp*Math.sin(TAU*(xQ/lam - tau*fSmooth));
       px===0?c.moveTo(padL+px,mid-y*scY):c.lineTo(padL+px,mid-y*scY);
     }
     c.stroke(); c.setLineDash([]); c.restore();
 
     // Live time cursor & moving dots on P and Q
     const tMod=t%tSpan, curX=padL+(tMod/tSpan)*usableW;
-    const yPcur=mid-amp*Math.sin(TAU*(xP/lam - tMod*S.f1))*scY;
-    const yQcur=mid-amp*Math.sin(TAU*(xQ/lam - tMod*S.f1))*scY;
+    const yPcur=mid-amp*Math.sin(TAU*(xP/lam - tMod*fSmooth))*scY;
+    const yQcur=mid-amp*Math.sin(TAU*(xQ/lam - tMod*fSmooth))*scY;
     c.strokeStyle=p.axis; c.lineWidth=1;
     c.beginPath(); c.moveTo(curX,topStart+12); c.lineTo(curX,botEnd); c.stroke();
     c.fillStyle=p.green; c.beginPath(); c.arc(curX,yPcur,5.5,0,TAU); c.fill();
@@ -239,8 +241,8 @@ export function d1(){
     c.fillStyle='#fff'; c.beginPath(); c.arc(curX,yQcur,2.2,0,TAU); c.fill();
 
     // Period T caliper on P
-    const Tsec=1/S.f1, Tpx=(Tsec/tSpan)*usableW;
-    const tPeakP=((xP/lam - 0.25)/S.f1 % Tsec + Tsec) % Tsec;
+    const Tsec=1/fSmooth, Tpx=(Tsec/tSpan)*usableW;
+    const tPeakP=((xP/lam - 0.25)/fSmooth % Tsec + Tsec) % Tsec;
     const xPk1=padL+(tPeakP/tSpan)*usableW, xPk2=xPk1+Tpx;
     if(xPk2<w-padR){
       drawCaliper(c, xPk1, mid-amp*scY-16, xPk2, mid-amp*scY-16, `T = ${Tsec.toFixed(2)} s`, p.green, hv==='f'?1:0.78);
@@ -278,7 +280,7 @@ export function d1(){
     areaG.addColorStop(1,p.waveFillBot);
     c.fillStyle=areaG; c.beginPath(); c.moveTo(padL,mid);
     for(let px=0;px<=usableW;px+=2){
-      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - t*S.f1));
+      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - ph));
       c.lineTo(padL+px,mid-y*scY);
     }
     c.lineTo(padL+usableW,mid); c.closePath(); c.fill();
@@ -287,7 +289,7 @@ export function d1(){
     if(!p.light){c.shadowColor=p.waveGlow; c.shadowBlur=13;}
     c.strokeStyle=p.wave; c.lineWidth=2.8; c.beginPath();
     for(let px=0;px<=usableW;px+=2){
-      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - t*S.f1));
+      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - ph));
       const py=mid-y*scY;
       px?c.lineTo(padL+px,py):c.moveTo(padL+px,py);
     }
@@ -295,12 +297,12 @@ export function d1(){
 
     c.fillStyle=p.light?'rgba(0,113,227,.38)':'rgba(165,180,252,.65)';
     for(let px=0;px<=usableW;px+=sc){
-      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - t*S.f1));
+      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - ph));
       c.beginPath(); c.arc(padL+px,mid-y*scY,2.8,0,TAU); c.fill();
     }
 
-    const yP=amp*Math.sin(TAU*(xP/lam - t*S.f1));
-    const yQ=amp*Math.sin(TAU*(xQ/lam - t*S.f1));
+    const yP=amp*Math.sin(TAU*(xP/lam - ph));
+    const yQ=amp*Math.sin(TAU*(xQ/lam - ph));
     const drawProbe=(xPx,yPx,col,lbl,draggable)=>{
       c.save();
       if(draggable){
@@ -330,7 +332,7 @@ export function d1(){
     c.restore();
 
     if((hv==='amp'||drag1Mode==='amp') && (hl>0.03||drag1Mode==='amp')){
-      const cx=padL+Math.min(usableW-40, ((t*S.f1+0.25)*lam % lam + lam)%lam * sc);
+      const cx=padL+Math.min(usableW-40, ((ph+0.25)*lam % lam + lam)%lam * sc);
       drawCaliper(c, cx, mid, cx, mid-amp*scY, `A = ${amp.toFixed(1)} cm`, p.wave, drag1Mode==='amp'?1:hl);
     }
     if(hv==='lam' && hl>0.03){
@@ -352,7 +354,7 @@ export function d1(){
 
     // Compression glow bands & vertical guides linking particles to y–x zero-crossings!
     // Use modulo phase so C/R markers stay permanently visible across any elapsed time t!
-    const tFrac=((t*S.f1)%1+1)%1;
+    const tFrac=((ph)%1+1)%1;
     const maxK=Math.ceil(20/lam)+2;
     for(let k=-2;k<=maxK;k++){
       const cX=padL+(tFrac+k+0.5)*lam*sc;
@@ -374,18 +376,25 @@ export function d1(){
     }
 
     const cols=54, rows=4, spacing=usableW/cols, maxShift=amp*6.8;
+    const colP=Math.round(xP*sc/spacing), colQ=Math.round(xQ*sc/spacing);
+    let pPos=null, qPos=null;
+    c.fillStyle=p.wave;
+    c.beginPath();
     for(let r=0;r<rows;r++){
       const rowY=partMid-27+r*18;
       for(let i=0;i<=cols;i++){
         const x0=padL+i*spacing, xCm=(i*spacing)/sc;
-        const disp=Math.sin(TAU*(xCm/lam - t*S.f1));
+        const disp=Math.sin(TAU*(xCm/lam - ph));
         const px=x0+disp*maxShift;
-        const isP=(i===Math.round(xP*sc/spacing)&&r===1);
-        const isQ=(i===Math.round(xQ*sc/spacing)&&r===1);
-        c.fillStyle=isP?p.green:isQ?p.amber:p.wave;
-        c.beginPath(); c.arc(px,rowY,isP||isQ?5.2:2.5,0,TAU); c.fill();
+        if(r===1 && i===colP){pPos=[px,rowY]; continue;}
+        if(r===1 && i===colQ){qPos=[px,rowY]; continue;}
+        c.moveTo(px+2.5, rowY);
+        c.arc(px,rowY,2.5,0,TAU);
       }
     }
+    c.fill();
+    if(pPos){c.fillStyle=p.green; c.beginPath(); c.arc(pPos[0],pPos[1],5.2,0,TAU); c.fill();}
+    if(qPos){c.fillStyle=p.amber; c.beginPath(); c.arc(qPos[0],qPos[1],5.2,0,TAU); c.fill();}
 
     // Divider + Aligned Longitudinal Displacement–Distance Graph
     c.strokeStyle=p.axis; c.lineWidth=1;
@@ -398,7 +407,7 @@ export function d1(){
     if(!p.light){c.shadowColor=p.waveGlow; c.shadowBlur=10;}
     c.strokeStyle=p.wave; c.lineWidth=2.5; c.beginPath();
     for(let px=0;px<=usableW;px+=2){
-      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - t*S.f1));
+      const x=px/sc, y=amp*Math.sin(TAU*(x/lam - ph));
       px===0?c.moveTo(padL+px,graphMid-y*scY):c.lineTo(padL+px,graphMid-y*scY);
     }
     c.stroke(); c.restore();
@@ -456,7 +465,7 @@ function applyDrag1(x,y){
     const val=Math.round(Math.max(0.5,Math.min(5.0,(x-geom1.srcX)/(geom1.rPxPerM||60)))*10)/10;
     if(val!==S.r1){
       S.r1=val; $('s1r').value=val.toFixed(1); paintSlider($('s1r'));
-      SFX.tick(760+val*60); hooks.upd?.(); setDynPill('m1',`r = ${val.toFixed(1)} m · I = ${(S.P1/(4*Math.PI*val*val)).toFixed(2)} W/m²`, true);
+      SFX.tick(760+val*60); hooks.upd?.('m1'); setDynPill('m1',`r = ${val.toFixed(1)} m · I = ${(S.P1/(4*Math.PI*val*val)).toFixed(2)} W/m²`, true);
     }
   } else if(drag1Mode==='q'){
     const rawDx=Math.max(0,Math.min(16,(x-geom1.padL)/geom1.sc - geom1.xP));
@@ -465,14 +474,14 @@ function applyDrag1(x,y){
     if(val!==S.dx1){
       S.dx1=val; $('s1dx').value=String(val); paintSlider($('s1dx'));
       if(snapped)SFX.detent(); else SFX.tick(860);
-      hooks.upd?.(); setDynPill('m1',`Δx = ${val.toFixed(1)} cm · Δφ = ${((val/S.l1)*360).toFixed(0)}°`, true);
+      hooks.upd?.('m1'); setDynPill('m1',`Δx = ${val.toFixed(1)} cm · Δφ = ${((val/S.l1)*360).toFixed(0)}°`, true);
     }
   } else {
     const scY=geom1.scY||22;
     const val=Math.round(Math.min(4,Math.max(0.5,Math.abs(geom1.topMid-y)/scY))*10)/10;
     if(val!==S.a1){
       S.a1=val; $('s1a').value=val.toFixed(1); paintSlider($('s1a'));
-      SFX.tick(760+val*90); hooks.upd?.(); setDynPill('m1',`A = ${val.toFixed(1)} cm · I/I₀ = ${Math.pow(val/2,2).toFixed(2)}×`, true);
+      SFX.tick(760+val*90); hooks.upd?.('m1'); setDynPill('m1',`A = ${val.toFixed(1)} cm · I/I₀ = ${Math.pow(val/2,2).toFixed(2)}×`, true);
     }
   }
 }

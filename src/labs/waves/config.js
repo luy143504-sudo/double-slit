@@ -230,7 +230,7 @@ export const WAVES_STATE_DEFAULTS = {
 };
 
 export const WAVES_SPRING_SEEDS = [
-  ["a1", 2.0], ["l1", 8.0], ["dx1", 4.0], ["P1", 100], ["r1", 2.0], ["v01", 4.0], ["tb1", 2.0], ["yg1", 2.0],
+  ["a1", 2.0], ["l1", 8.0], ["f1", 1.0], ["dx1", 4.0], ["P1", 100], ["r1", 2.0], ["v01", 4.0], ["tb1", 2.0], ["yg1", 2.0],
   ["fs2", 500], ["vs2", 60], ["v2", 340],
   ["a3", 35], ["m3Three", 0],
   ["n4", 1], ["l4", 60], ["pluck4", 0], ["x4", 0.25], ["y4", 0.75],
@@ -276,7 +276,7 @@ export const WAVES_PRESETS={
     {en:'Closed Pipe f₁', zh:'闭口管基频', sub:'L = λ/4 · N to A', subZh:'L = λ/4 · 一端节一端腹', modeBox:'m4Modes', mode:'closed', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',true]},
       vals:{n4:['s4n',1], l4:['s4l',40]}},
     {en:'Open Pipe Phase', zh:'开口管相位验证', sub:'0° vs 180° · y–t', subZh:'同环同相 · 跨节反相', modeBox:'m4Modes', mode:'open', viewBox:'v4Modes', view:'phase',
-      vals:{n4:['s4n',2], l4:['s4l',80]}, extra:()=>{S.x4=0.25; S.y4=0.75;}},
+      vals:{n4:['s4n',2], l4:['s4l',80]}, extra:(S)=>{S.x4=0.25; S.y4=0.75;}},
     {en:'Microwave Nodes', zh:'微波反射驻波', sub:'Node spacing λ/2', subZh:'相邻波节间距 λ/2', modeBox:'m4Modes', mode:'microwave', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',false]},
       vals:{n4:['s4n',4], l4:['s4l',60]}}
   ],
@@ -304,7 +304,7 @@ export const WAVES_PRESETS={
     {en:'300 /mm · Red', zh:'300 线/mm · 红光', sub:'n_max = 5 orders', subZh:'最高 5 级 · 650 nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'angle',
       vals:{N7:['s7N',300], l7:['s7l',650], D7:['s7D',1.5]}},
     {en:'600 /mm · 2y Lab', zh:'600 线/mm · 平屏测 2y', sub:'Flat screen · D = 1.5 m', subZh:'平屏对称跨度 · 530 nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'screen',
-      vals:{N7:['s7N',600], l7:['s7l',530], D7:['s7D',1.5]}, extra:()=>{S.selOrd7=1;}},
+      vals:{N7:['s7N',600], l7:['s7l',530], D7:['s7D',1.5]}, extra:(S)=>{S.selOrd7=1;}},
     {en:'White Spectrum', zh:'白光多级光谱', sub:'Order overlap', subZh:'相邻级次光谱重叠', modeBox:'m7Modes', mode:'white', viewBox:'v7Modes', view:'angle',
       vals:{N7:['s7N',600], l7:['s7l',550], D7:['s7D',1.5]}},
     {en:'1000 /mm · Blue', zh:'1000 线/mm · 蓝光', sub:'d = 1.0 μm · 450 nm', subZh:'d = 1.0 μm · 450 nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'angle',

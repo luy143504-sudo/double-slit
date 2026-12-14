@@ -32,10 +32,13 @@ export function syncM1Controls() {
   requestAnimationFrame(() => syncSegThumb(isCro ? $('v1CroModes') : $('v1Modes'), true));
 }
 
-export function upd() {
+export function upd(targetMod = null) {
   if (!$('v1a')) return;
   const lang = APP.lang;
+  const run = m => !targetMod || targetMod === m;
+
   // m1
+  if (run('m1')) {
   setOdoVal($('v1a'), S.a1.toFixed(1), 'cm');
   setOdoVal($('v1l'), S.l1.toFixed(1), 'cm');
   setOdoVal($('v1f'), S.m1Mode === 'cro' ? (S.f1 * 100).toFixed(0) : S.f1.toFixed(1), 'Hz');
@@ -74,8 +77,10 @@ export function upd() {
     $('l1r4').textContent = T('m1RoPh'); setOdoVal($('r1ph'), `${deg.toFixed(0)}°`, `(${rad.toFixed(2)}π)`);
     $('f1res').innerHTML = eqKV([['v', `${v1.toFixed(1)} cm/s`], ['Δφ', `${deg.toFixed(0)}°`]]);
   }
+  }
 
   // m2
+  if (run('m2')) {
   setOdoVal($('v2fs'), String(S.fs2), 'Hz');
   setOdoVal($('v2vs'), String(S.vs2), 'm/s');
   setOdoVal($('v2v'), String(S.v2), 'm/s');
@@ -88,8 +93,10 @@ export function upd() {
   $('f2res').innerHTML = eqKV(lang === 'zh'
     ? [['靠近 fₒ', `${fApp.toFixed(1)} Hz`], ['远离 fₒ', `${fRec.toFixed(1)} Hz`]]
     : [['Towards fₒ', `${fApp.toFixed(1)} Hz`], ['Away fₒ', `${fRec.toFixed(1)} Hz`]]);
+  }
 
   // m3
+  if (run('m3')) {
   setOdoVal($('v3a'), String(S.a3), '°');
   const th = S.a3 * Math.PI / 180;
   const I3 = S.m3Mode === 'two' ? Math.pow(Math.cos(th), 2) : Math.pow(Math.cos(th) * Math.sin(th), 2);
@@ -97,8 +104,10 @@ export function upd() {
   setOdoVal($('r3amp'), Math.sqrt(I3).toFixed(3));
   setOdoVal($('r3t'), String(Math.round(I3 * 100)), '%');
   $('f3res').innerHTML = eqKV([['I / I₀', I3.toFixed(3)], ['A / A₀', Math.sqrt(I3).toFixed(3)]]);
+  }
 
   // m4
+  if (run('m4')) {
   setOdoVal($('v4n'), String(S.n4));
   setOdoVal($('v4l'), String(S.l4), 'cm');
   let lam4, nd4, an4;
@@ -123,8 +132,10 @@ export function upd() {
   setOdoVal($('r4ns'), (lam4 / 2).toFixed(1), 'cm');
   setOdoVal($('r4nd'), String(nd4));
   setOdoVal($('r4an'), String(an4));
+  }
 
   // m5
+  if (run('m5')) {
   setOdoVal($('v5w'), S.w5.toFixed(1), 'cm');
   setOdoVal($('v5l'), S.l5.toFixed(1), 'cm');
   const ctrl5w = $('ctrl5w');
@@ -137,8 +148,10 @@ export function upd() {
   setOdoVal($('r5r'), ratio5.toFixed(2));
   setPlainVal($('r5d'), ratio5 <= 1.3 ? T('m5ExtMax') : ratio5 <= 2.5 ? T('m5ExtMod') : T('m5ExtMin'));
   $('f5res').innerHTML = eqKV([['w / λ', ratio5.toFixed(2)], [lang === 'zh' ? '衍射程度' : 'Spreading', ratio5 <= 1.3 ? T('m5ExtMax') : ratio5 <= 2.5 ? T('m5ExtMod') : T('m5ExtMin')]]);
+  }
 
   // m6
+  if (run('m6')) {
   setOdoVal($('v6l'), String(S.l6), 'nm');
   setOdoVal($('v6a'), S.a6.toFixed(1), 'mm');
   setOdoVal($('v6D'), S.D6.toFixed(1), 'm');
@@ -162,8 +175,10 @@ export function upd() {
     setPlainVal($('r6st'), distToInt < 0.18 ? T('m6StC') : distToHalf < 0.18 ? T('m6StD') : T('m6StI'));
     $('r6st').style.color = distToInt < 0.18 ? '#34d399' : distToHalf < 0.18 ? '#ff6b6b' : '#f2e6d0';
   }
+  }
 
   // m7
+  if (run('m7')) {
   setOdoVal($('v7N'), String(S.N7), lang === 'zh' ? '线/mm' : '/mm');
   setOdoVal($('v7l'), String(S.l7), 'nm');
   setOdoVal($('v7D'), S.D7.toFixed(2), 'm');
@@ -208,6 +223,7 @@ export function upd() {
     $('f7res').innerHTML = eqKV(lang === 'zh'
       ? [['一级紫光', `${th1V}°`], ['一级红光', `${th1R}°`]]
       : [['1st violet', `${th1V}°`], ['1st red', `${th1R}°`]]);
+  }
   }
 
   if (APP.activeMod === 'm6' || APP.activeMod === 'm7') syncPhysicsAccent(false);
@@ -307,7 +323,7 @@ export function refreshWavesDynDefault(mod) {
 }
 
 export function stepWavesSprings(dt) {
-  stepSpring('a1', S.a1, dt, 16); stepSpring('l1', S.l1, dt, 15); stepSpring('dx1', S.dx1, dt, 18);
+  stepSpring('a1', S.a1, dt, 16); stepSpring('l1', S.l1, dt, 15); stepSpring('f1', S.f1, dt, 15); stepSpring('dx1', S.dx1, dt, 18);
   stepSpring('P1', S.P1, dt, 14); stepSpring('r1', S.r1, dt, 15);
   stepSpring('v01', S.v01, dt, 16); stepSpring('tb1', S.tb1, dt, 15); stepSpring('yg1', S.yg1, dt, 15);
   stepSpring('fs2', S.fs2, dt, 14); stepSpring('vs2', S.vs2, dt, 14); stepSpring('v2', S.v2, dt, 14);
@@ -342,11 +358,12 @@ export function bindWavesControls() {
       btn.classList.add('active');
       syncSegThumb(box, false);
       S[stateKey] = btn.dataset.mode;
-      SFX.tick(920);
       if (onChange) onChange(S[stateKey]);
+      if (APP.presetBatching) return;
+      SFX.tick(920);
       hooks.renderLiveEquations?.();
       syncPhysicsAccent();
-      upd();
+      upd(APP.activeMod);
       refreshWavesDynDefault(APP.activeMod);
       drawActive(0);
       if (window.innerWidth <= 640) hooks.syncMobileSheetPosition?.(true);
@@ -362,11 +379,12 @@ export function bindWavesControls() {
       btn.classList.add('active');
       syncSegThumb(box, false);
       S[stateKey] = btn.dataset.view;
-      SFX.tick(960);
       if (onChange) onChange(S[stateKey]);
+      if (APP.presetBatching) return;
+      SFX.tick(960);
       hooks.renderLiveEquations?.();
       syncPhysicsAccent();
-      upd();
+      upd(APP.activeMod);
       refreshWavesDynDefault(APP.activeMod);
       drawActive(0);
       if (window.innerWidth <= 640) hooks.syncMobileSheetPosition?.(true);
@@ -392,7 +410,7 @@ export function bindWavesControls() {
   });
 
   if ($('chk4sup')) $('chk4sup').onchange = e => { S.sup4 = e.target.checked; SFX.tick(840); drawActive(0); };
-  if ($('chk6coh')) $('chk6coh').onchange = e => { S.coh6 = e.target.checked; SFX.tick(840); upd(); drawActive(0); };
+  if ($('chk6coh')) $('chk6coh').onchange = e => { S.coh6 = e.target.checked; SFX.tick(840); upd('m6'); drawActive(0); };
 
   function bind(id, key, parse = parseFloat) {
     const el = $(id);
@@ -418,9 +436,9 @@ export function bindWavesControls() {
       }
       S[key] = val;
       hooks.clearPresetActive?.(APP.activeMod);
-      highlightLinkedHud(id, el.closest('.ctrl')?.classList.contains('is-drag') ? 0 : 600);
+      highlightLinkedHud(id, el.closest('.ctrl')?.classList.contains('dragging') ? 0 : 600);
       paintSlider(el);
-      upd();
+      upd(APP.activeMod);
       refreshWavesDynDefault(APP.activeMod);
       drawActive(0);
     };
@@ -449,13 +467,14 @@ export function bindWavesControls() {
     const el = $(btn);
     if (el) el.onclick = () => {
       M[mod].t = 0;
+      if (mod === 'm1') M.m1.phase = 0;
       SFX.tick(720);
       if (mod === 'm2') resetDopplerState(S.m2Mode);
       drawActive(0);
     };
   };
   resetMod('b1r', 'm1'); resetMod('b2r', 'm2'); resetMod('b3r', 'm3'); resetMod('b4r', 'm4'); resetMod('b5r', 'm5');
-  if ($('b6r')) $('b6r').onclick = () => { S.probeY6 = 0.5; SFX.tick(720); upd(); refreshWavesDynDefault('m6'); drawActive(0); };
+  if ($('b6r')) $('b6r').onclick = () => { S.probeY6 = 0.5; SFX.tick(720); upd('m6'); refreshWavesDynDefault('m6'); drawActive(0); };
 
   if ($('s3a')) $('s3a').value = String(S.a3);
   paintAllSliders();

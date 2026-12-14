@@ -13,16 +13,16 @@ export function setDynPill(mod, text, engaged = false, pulse = false, autoRevert
   if (!el) return;
   const txt = el.querySelector('.dyn-txt');
   if (txt) txt.textContent = text;
-  el.classList.toggle('is-engaged', engaged);
+  el.classList.toggle('engaged', engaged);
   if (pulse) {
-    el.classList.remove('is-pulse');
+    el.classList.remove('pulse');
     void el.offsetWidth;
-    el.classList.add('is-pulse');
+    el.classList.add('pulse');
   }
   clearTimeout(dynTimers[mod]);
   if (autoRevertMs > 0) {
     dynTimers[mod] = setTimeout(() => {
-      el.classList.remove('is-engaged');
+      el.classList.remove('engaged');
       refreshDynDefault(mod);
     }, autoRevertMs);
   }

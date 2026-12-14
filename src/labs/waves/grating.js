@@ -256,7 +256,7 @@ canvases.m7.addEventListener('pointerdown',e=>{
   }
   if(best){
     S.selOrd7=Math.abs(best.n);
-    SFX.detent(); hooks.upd?.();
+    SFX.detent(); hooks.upd?.('m7');
     setDynPill('m7', `n = ±${S.selOrd7} · 2y = ${(2*Math.abs(best.yM)).toFixed(2)} m · θ = ${(Math.abs(best.th)*180/Math.PI).toFixed(1)}°`, true, true);
   }
 });

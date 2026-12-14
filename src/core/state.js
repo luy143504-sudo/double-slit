@@ -18,6 +18,7 @@ export const APP = {
   enterTimer: null,
   switchFreezeUntil: 0,
   presetChoreo: null,
+  presetBatching: false,
   activeScrub: null,
   mobileSheetState: 'open',
   mountedUnits: new Set()

@@ -355,7 +355,7 @@ function applyDrag4L(x, width){
   const Lval=Math.round((20+norm*100)/5)*5;
   if(Lval!==S.l4){
     S.l4=Lval; $('s4l').value=String(Lval); paintSlider($('s4l'));
-    SFX.tick(740+Lval*2); hooks.upd?.(); setDynPill('m4',`L = ${Lval} cm`, true);
+    SFX.tick(740+Lval*2); hooks.upd?.('m4'); setDynPill('m4',`L = ${Lval} cm`, true);
   }
 }
 ['pointerup','pointercancel'].forEach(ev=>canvases.m4.addEventListener(ev,()=>{

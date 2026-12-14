@@ -56,7 +56,7 @@ export const particlesUnit = registerUnit({
       equations: ['ᴬ_Z X → ᴬ⁻⁴_{Z−2} Y + ⁴_2 α', 'n → p + e⁻ + ν̄ₑ']
     },
     {
-      id: 'p2', code: '11.2', labelEn: 'Quark Model', labelZh: '夸克模型', brandPath: GLYPH, sepBefore: true,
+      id: 'p2', code: '11.2', labelEn: 'Quark Model', labelZh: '夸克模型', brandPath: GLYPH,
       summaryEn: 'Interactive hadron builder with the six quark flavours, charges of u/d/s and antiquarks, proton (uud) and neutron (udd) structure, and quark changes in β decay.',
       summaryZh: '交互拼装质子（uud）与中子（udd）的夸克构成，理解六味夸克与反夸克电荷，以及 β 衰变中的夸克味变。',
       outcomesEn: [

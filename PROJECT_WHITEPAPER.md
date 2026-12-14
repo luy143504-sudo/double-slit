@@ -269,6 +269,10 @@ double-slit/
 ### 8.3 macOS 本地双击启动（方案 1A）
 由于浏览器同源策略禁止 `file://` 协议直接加载 ES Modules `import`，根目录同时提供原生应用 [`Open_Physics_Studio.app`](./Open_Physics_Studio.app)（推荐，静默绕开 Terminal / Oh My Zsh 更新询问，`LSUIElement` 无 Dock 驻留，并复用同工作区已运行服务）与 [`Open_Physics_Studio.command`](./Open_Physics_Studio.command)：自动分配 `8097–8196` 空闲本地端口、拉起 `python3 -m http.server` 并打开默认浏览器，无需任何构建工具，同时保持与 GitHub Pages 原生零构建静态部署 100% 兼容。
 
-### 8.4 模块化重构回归验收（v6.0 基线）
+### 8.4 模块化重构与 v6.1 质量调优回归验收
 - **静态校验**：`plutil -lint Open_Physics_Studio.app/Contents/Info.plist`、`bash -n Open_Physics_Studio.command`、`bash -n Open_Physics_Studio.app/Contents/MacOS/Open_Physics_Studio`、全 `src/**/*.js` `node --check` 与 ES Module 导出/导入一致性审计均 **0 报错**；
-- **真实 Chrome（`1366×880` 桌面 + `390×844` 移动端）**：Waves 全部 7 个模块 Canvas 正常渲染（`0` 空白画布）、28 组 `.preset-btn.lg-drop` 正常挂载、`docH === winH === 880 px`、切 Tab 期间 `.stage-chamber` 计算透明度严格为 `1`（零白光闪烁）、首次访问 `#unitCoach` 弹出与点击展开 `#unitPopover` 持久化正常、移动端 `.mobile-below-stage` + 抽屉与 Popover 视口防溢出均通过、多单元切换及 Hash 路由跳转全部通过，全程控制台 **0 报错 / 0 404**。
+- **v6.1 专项调优与 Bug 清零**：
+  - 高亮提亮 `#unitPopover`（浅/深色 `brightness(1.12/1.14)`、`94%/92%` 乳白/深灰高透玻璃、桌面宽 `338 px`），并补充打开时的方向键 `↑ / ↓` + `Enter` 选择与后台快捷键隔离；
+  - 恢复 [src/ui/sliders.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/sliders.js) `--pct-f` / `.dragging` / `.t-detent-pip.hit` 原生水滴滑块轨道同步，并在 7.1 引入连续相位积分 `M.m1.phase`、`f1` 弹簧、纵波 218 微粒单次批处理与全模块局部 `upd(mod)`（消除切预设跳帧与双倍绘制）；
+  - 修复 `8.1`/`8.4` 预设 `extra(S)` 状态传递、`#unit/code` 深度链接清理残留 `.module.active`、`#brandTrigger` `inset` 描边恢复 `docH === winH === 880 px` 零溢出、手机端 `Particles` 单行呈现与 `body.is-blueprint-unit` 底部留白精简，并对齐实心 `.dyn-pill.engaged/.pulse` 微动效；
+- **真实 Chrome 全量压测（`1366×880` 桌面 + `390×844` 移动端）**：冷启动直达 `#electricity/10.3` 与 `#waves/8.3`、全 7 波动模块 × 全模式/子视图 × 全 28 组预设、4 单元键盘/点击切换、`EN/中文`、亮/暗主题与 390px 移动端全流程通过，全程控制台 **0 报错 / 0 404**。

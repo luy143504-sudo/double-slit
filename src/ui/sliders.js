@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Tactile Precision Ruler Sliders + Magnetic Detent Snapping + HUD Linking
+   Tactile Precision Ruler Sliders with Magnetic Detent Snapping
    ========================================================================== */
 
-import { $, reducedMotion } from '../core/dom.js';
-import { SFX } from '../core/audio.js';
+import { $ } from '../core/dom.js';
+import { S } from '../core/state.js';
 
 export const SLIDER_HUD_LINKS = {};
 
@@ -16,18 +16,15 @@ let hudLinkTimer = null;
 export function highlightLinkedHud(sliderId, autoClearMs = 0) {
   clearTimeout(hudLinkTimer);
   document.querySelectorAll('.hud-item.is-linked').forEach(el => el.classList.remove('is-linked'));
-  const ids = SLIDER_HUD_LINKS[sliderId];
-  if (ids) {
-    ids.forEach(id => {
-      const b = $(id);
-      if (b) {
-        const it = b.closest('.hud-item');
-        if (it) it.classList.add('is-linked');
-      }
-    });
-  }
+  let ids = SLIDER_HUD_LINKS[sliderId];
+  if (!ids) return;
+  if (sliderId === 's1f' && S.m1Mode === 'cro') ids = ['r1v', 'r1t', 'r1i'];
+  ids.forEach(rid => {
+    const item = $(rid)?.closest('.hud-item');
+    if (item) item.classList.add('is-linked');
+  });
   if (autoClearMs > 0) {
-    hudLinkTimer = setTimeout(() => releaseLinkedHud(), autoClearMs);
+    hudLinkTimer = setTimeout(clearLinkedHud, autoClearMs);
   }
 }
 
@@ -38,73 +35,93 @@ export function clearLinkedHud() {
 
 export function releaseLinkedHud() {
   clearTimeout(hudLinkTimer);
-  hudLinkTimer = setTimeout(() => {
-    document.querySelectorAll('.hud-item.is-linked').forEach(el => el.classList.remove('is-linked'));
-  }, 600);
+  hudLinkTimer = setTimeout(clearLinkedHud, 600);
 }
 
 export function hydrateSliderCtrl(ctrl) {
   const track = ctrl.querySelector('.t-track');
-  const inp = ctrl.querySelector('input[type=range]');
+  const inp = track?.querySelector('input[type=range]');
   if (!track || !inp) return;
 
-  if (!track.querySelector('.t-bg')) {
-    const bg = document.createElement('div'); bg.className = 't-bg';
+  if (!track.querySelector('.t-ticks')) {
+    const ticks = document.createElement('div');
+    ticks.className = 't-ticks';
+    for (let i = 0; i <= 20; i++) {
+      const ic = document.createElement('i');
+      if (i % 5 === 0) ic.className = 'maj';
+      ticks.appendChild(ic);
+    }
     const fill = document.createElement('div'); fill.className = 't-fill';
-    const pips = document.createElement('div'); pips.className = 't-pips';
     const dets = document.createElement('div'); dets.className = 't-detents';
     const thumb = document.createElement('div'); thumb.className = 't-thumb';
+    track.insertBefore(ticks, inp);
+    track.insertBefore(fill, inp);
+    track.insertBefore(dets, inp);
     track.insertBefore(thumb, inp);
-    track.insertBefore(dets, thumb);
-    track.insertBefore(pips, dets);
-    track.insertBefore(fill, pips);
-    track.insertBefore(bg, fill);
-    for (let i = 0; i <= 10; i++) {
-      const sp = document.createElement('span');
-      if (i % 5 === 0) sp.className = 'maj';
-      pips.appendChild(sp);
-    }
-    const endDrag = () => {
-      ctrl.classList.remove('is-drag');
-      thumb.classList.remove('pop');
-      releaseLinkedHud();
-      clearTimeout(ctrl._fadeTimer);
-      ctrl._fadeTimer = setTimeout(() => ctrl.classList.remove('is-awake'), 400);
-    };
-    inp.addEventListener('pointerdown', () => {
-      clearTimeout(ctrl._fadeTimer);
-      ctrl.classList.add('is-drag', 'is-awake');
-      thumb.classList.add('pop');
-      highlightLinkedHud(inp.id);
-      SFX.tick(760);
-    });
-    inp.addEventListener('pointerup', endDrag);
-    inp.addEventListener('pointercancel', endDrag);
-    inp.addEventListener('blur', endDrag);
-    ctrl.addEventListener('pointerleave', () => {
-      if (!ctrl.classList.contains('is-drag')) ctrl.classList.remove('is-awake');
-    });
   }
+
   renderDetentPips(ctrl);
   paintSlider(inp);
+
+  if (!inp.dataset.sliderBound) {
+    inp.dataset.sliderBound = '1';
+    let lastSlX = 0;
+    let lastSlT = 0;
+    let stretchTimer = null;
+    let tickFadeTimer = null;
+
+    inp.addEventListener('pointerdown', e => {
+      clearTimeout(tickFadeTimer);
+      ctrl.classList.add('dragging', 'reveal-ticks');
+      highlightLinkedHud(inp.id);
+      lastSlX = e.clientX;
+      lastSlT = performance.now();
+    });
+    inp.addEventListener('pointermove', e => {
+      if (!ctrl.classList.contains('dragging')) return;
+      const now = performance.now();
+      const dtMs = Math.max(8, now - lastSlT);
+      const vel = Math.abs(e.clientX - lastSlX) / (dtMs / 1000);
+      lastSlX = e.clientX;
+      lastSlT = now;
+      const stretch = Math.min(0.20, vel * 0.00028);
+      ctrl.style.setProperty('--thumb-sx', (1.06 + stretch).toFixed(3));
+      ctrl.style.setProperty('--thumb-sy', (1.04 - stretch * 0.42).toFixed(3));
+      clearTimeout(stretchTimer);
+      stretchTimer = setTimeout(() => {
+        ctrl.style.setProperty('--thumb-sx', '1.06');
+        ctrl.style.setProperty('--thumb-sy', '1.04');
+      }, 75);
+    });
+    const end = () => {
+      if (!ctrl.classList.contains('dragging')) return;
+      ctrl.classList.remove('dragging');
+      releaseLinkedHud();
+      clearTimeout(stretchTimer);
+      ctrl.style.setProperty('--thumb-sx', '1');
+      ctrl.style.setProperty('--thumb-sy', '1');
+      clearTimeout(tickFadeTimer);
+      tickFadeTimer = setTimeout(() => ctrl.classList.remove('reveal-ticks'), 400);
+    };
+    inp.addEventListener('pointerup', end);
+    inp.addEventListener('pointercancel', end);
+    inp.addEventListener('blur', end);
+  }
 }
 
 export function renderDetentPips(ctrl) {
   const detsEl = ctrl.querySelector('.t-detents');
   const inp = ctrl.querySelector('input[type=range]');
   if (!detsEl || !inp) return;
-  const raw = ctrl.dataset.detents || '';
-  const vals = raw ? raw.split(',').map(Number).filter(n => !Number.isNaN(n)) : [];
-  const mn = parseFloat(inp.min);
-  const mx = parseFloat(inp.max);
+  const min = parseFloat(inp.min);
+  const max = parseFloat(inp.max);
+  const raw = (ctrl.dataset.detents || '').split(',').map(Number).filter(v => !Number.isNaN(v) && v >= min && v <= max);
   detsEl.innerHTML = '';
-  vals.forEach(v => {
-    if (v <= mn || v >= mx) return;
-    const p = ((v - mn) / (mx - mn)) * 100;
+  raw.forEach(v => {
     const pip = document.createElement('span');
-    pip.className = 'det-pip';
-    pip.dataset.v = v;
-    pip.style.left = p + '%';
+    pip.className = 't-detent-pip';
+    pip.dataset.val = String(v);
+    pip.style.left = (((v - min) / (max - min)) * 100).toFixed(2) + '%';
     detsEl.appendChild(pip);
   });
 }
@@ -112,47 +129,31 @@ export function renderDetentPips(ctrl) {
 export function applyMagneticSnap(inp, rawVal) {
   const ctrl = inp.closest('.ctrl');
   if (!ctrl || !ctrl.dataset.detents) return { val: rawVal, snapped: false };
-  const mn = parseFloat(inp.min);
-  const mx = parseFloat(inp.max);
-  const span = mx - mn;
-  if (span <= 0) return { val: rawVal, snapped: false };
-  const vals = ctrl.dataset.detents.split(',').map(Number).filter(n => !Number.isNaN(n));
-  const tol = span * 0.017;
-  for (const d of vals) {
-    if (Math.abs(rawVal - d) <= tol) {
-      inp.value = String(d);
+  const min = parseFloat(inp.min);
+  const max = parseFloat(inp.max);
+  const span = max - min;
+  const dets = ctrl.dataset.detents.split(',').map(Number).filter(v => !Number.isNaN(v));
+  const thresh = span * 0.022;
+  for (const d of dets) {
+    if (Math.abs(rawVal - d) <= thresh) {
       return { val: d, snapped: true };
     }
   }
   return { val: rawVal, snapped: false };
 }
 
-export function paintSlider(inp) {
+export function paintSlider(inp, overrideVal = null) {
   if (!inp) return;
   const ctrl = inp.closest('.ctrl');
   if (!ctrl) return;
-  const mn = parseFloat(inp.min);
-  const mx = parseFloat(inp.max);
-  const v = parseFloat(inp.value);
-  const p = mx > mn ? ((v - mn) / (mx - mn)) * 100 : 0;
-  ctrl.style.setProperty('--p', Math.max(0, Math.min(100, p)) + '%');
-  const step = parseFloat(inp.step) || 0.01;
-  ctrl.querySelectorAll('.det-pip').forEach(pip => {
-    const dv = parseFloat(pip.dataset.v);
-    const active = Math.abs(v - dv) < step * 0.55;
-    if (active && !pip.classList.contains('active')) {
-      pip.classList.add('active');
-      if (!reducedMotion.matches) {
-        const th = ctrl.querySelector('.t-thumb');
-        if (th) {
-          th.classList.remove('snap-ring');
-          void th.offsetWidth;
-          th.classList.add('snap-ring');
-        }
-      }
-    } else if (!active) {
-      pip.classList.remove('active');
-    }
+  const min = parseFloat(inp.min) || 0;
+  const max = parseFloat(inp.max) || 100;
+  const val = overrideVal !== null ? overrideVal : (parseFloat(inp.value) || 0);
+  const f = max > min ? Math.max(0, Math.min(1, (val - min) / (max - min))) : 0;
+  ctrl.style.setProperty('--pct', (f * 100).toFixed(2) + '%');
+  ctrl.style.setProperty('--pct-f', f.toFixed(4));
+  ctrl.querySelectorAll('.t-detent-pip').forEach(p => {
+    p.classList.toggle('hit', Math.abs(parseFloat(p.dataset.val) - val) < 1e-3);
   });
 }
 
