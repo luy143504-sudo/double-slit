@@ -7,7 +7,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0071e3?style=for-the-badge&logo=githubpages&logoColor=white)](https://ziangqwq.github.io/double-slit/)
 [![Syllabus](https://img.shields.io/badge/CIE_9702-2025--2027_Syllabus-10b981?style=for-the-badge)](./PROJECT_WHITEPAPER.md)
-[![Zero Dependencies](https://img.shields.io/badge/Web_App-Single_File_HTML5-6366f1?style=for-the-badge&logo=html5&logoColor=white)](./index.html)
+[![Zero Build](https://img.shields.io/badge/Architecture-Native_ES_Modules-6366f1?style=for-the-badge&logo=javascript&logoColor=white)](./index.html)
 [![Bilingual](https://img.shields.io/badge/Language-EN_%7C_%E4%B8%AD%E6%96%87-f59e0b?style=for-the-badge)](https://ziangqwq.github.io/double-slit/)
 
 **[🚀 Open Live Studio / 在线直接体验](https://ziangqwq.github.io/double-slit/)** · **[📘 Full Technical Whitepaper / 项目技术白皮书](./PROJECT_WHITEPAPER.md)**
@@ -61,20 +61,24 @@
 Open directly in any browser with zero installation:
 > **https://ziangqwq.github.io/double-slit/**
 
-### 2. Run Locally (Web Studio)
-Double-click `index.html` directly, or serve locally:
+### 2. Run Locally (macOS One-Click Launcher or HTTP Server)
+> **Note**: Because the modular ES Module architecture uses native browser `import/export`, modern browsers block opening `index.html` directly over `file://`. Use the included launcher on macOS or start a local static server:
+
+- **macOS Finder Double-Click (Recommended)**: Double-click [`Open_Physics_Studio.app`](./Open_Physics_Studio.app) — native silent macOS launcher (bypasses Terminal & Oh My Zsh prompts cleanly), starts or reuses a local HTTP server (`8097+`), and opens the studio in your default browser.
+- **macOS `.command` Alternative**: Double-click [`Open_Physics_Studio.command`](./Open_Physics_Studio.command) if you prefer running the server inside Terminal.
+- **Terminal / Cross-Platform**:
 ```bash
 git clone https://github.com/ziangqwq/double-slit.git
 cd double-slit
-python3 -m http.server 8000
-# Open http://localhost:8000
+python3 -m http.server 8097
+# Open http://127.0.0.1:8097
 ```
 
-### 3. Run Companion Python/Streamlit Double-Slit Prototype
+### 3. Legacy Python/Streamlit Double-Slit Prototype
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-streamlit run app.py
+pip install -r legacy/requirements.txt
+streamlit run legacy/app.py
 ```
 
 ---
@@ -83,11 +87,23 @@ streamlit run app.py
 
 ```text
 double-slit/
-├── index.html             # Primary zero-dependency CIE 9702 Waves Studio (v5.0 Prism)
-├── app.py                 # Companion Streamlit double-slit script (λ = ax / D)
-├── requirements.txt       # Python dependencies (streamlit, numpy, matplotlib)
-├── README.md              # Project overview & quick start
-└── PROJECT_WHITEPAPER.md  # Full technical whitepaper (architecture, physics & QA)
+├── index.html                   # Slim HTML entry shell & Brand Pill Popover unit switcher
+├── Open_Physics_Studio.app/     # Native macOS Finder double-click launcher (silent, zero Terminal)
+├── Open_Physics_Studio.command  # Terminal-based macOS double-click launcher alternative
+├── styles/                      # Modular CSS (tokens, liquid-glass, layout, controls, mobile)
+├── src/
+│   ├── main.js                  # App bootstrap, unit registration & 60fps render loop
+│   ├── core/                    # Shared state, springs, i18n, Web Audio, theme & unit registry
+│   ├── ui/                      # Liquid Glass optics/pills, sliders, equations, presets, nav switcher
+│   ├── render/                  # Canvas palette, rulers/calipers & CIE circuit drawing kit
+│   └── labs/
+│       ├── waves/               # Topic 7 & 8 (7 live labs, 20 sub-views, 28 presets)
+│       ├── electricity/         # Topic 9 & 10 (6 CIE 9702 AS syllabus blueprints — next up)
+│       ├── mechanics/           # Topic 1–6 (6 AS syllabus blueprints)
+│       └── particles/           # Topic 11 (2 AS syllabus blueprints)
+├── legacy/                      # Archived Streamlit companion (app.py & requirements.txt)
+├── README.md                    # Project overview & quick start
+└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (architecture, physics & QA)
 ```
 
 ---

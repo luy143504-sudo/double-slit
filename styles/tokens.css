@@ -1,0 +1,164 @@
+/* ==========================================================================
+   v5.0 — Prism · 棱镜 — Quiet Instrument × Apple Liquid Glass Studio
+   Three material tiers (Glass controls / Warm Ceramic Paper / Pure Ink) +
+   Per-module spectral accent + Viewport-locked equal-height workspace.
+   ========================================================================== */
+:root, [data-theme="light"]{
+  --phys-rgb: 47, 91, 255;
+  --phys-text: #2f5bff;
+  --phys-mark: #2f5bff;
+  --stage-acc-rgb: 110, 139, 255;
+  --paper: #f4f2ee;
+  --sheet: #fbfaf7;
+  --bg: var(--paper);
+  --dot: rgba(21, 23, 28, .072);
+  --ink: #15171c;
+  --ink-soft: #4a4d55;
+  --muted: #8d8f96;
+  --hairline: rgba(21, 23, 28, .08);
+  --hairline-strong: rgba(21, 23, 28, .15);
+
+  /* Editorial Three-Font Stack (Zero Dependencies) */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Inter', 'Helvetica Neue', sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-serif: 'New York', 'Iowan Old Style', 'STIX Two Math', 'Cambria Math', Georgia, serif;
+
+  /* Three-Tier Motion Tokens */
+  --ease-swift: cubic-bezier(.22, 1, .36, 1);
+  --dur-swift: 140ms;
+  --ease-settle: cubic-bezier(.22, 1, .36, 1);
+  --dur-settle: 260ms;
+
+  /* Viewport-Locked Desktop Workspace Height */
+  --studio-h: clamp(580px, calc(100dvh - 102px), 860px);
+
+  /* Liquid Glass Light Material (Strictly Touchable Controls) */
+  --lg-bg: linear-gradient(145deg, rgba(255,255,255,.78), rgba(251,250,247,.52));
+  --lg-bg-solid: rgba(251,250,247,.76);
+  --lg-pill: linear-gradient(180deg, rgba(255,255,255,.94), rgba(248,246,242,.80));
+  --lg-border: rgba(255,255,255,.86);
+  --lg-outer: rgba(21,23,28,.07);
+  --lg-inset-top: rgba(255,255,255,.95);
+  --lg-inset-bot: rgba(21,23,28,.05);
+  --lg-shadow: 0 12px 34px -10px rgba(21,23,28,.10), 0 2px 6px rgba(21,23,28,.04);
+  --lg-shadow-float: 0 14px 38px rgba(21,23,28,.10), 0 2px 8px rgba(21,23,28,.05);
+  --lg-sheen: rgba(255,255,255,.55);
+
+  /* Stage Surface (Prepared for P2 Instrument Black) */
+  --stage-bg: linear-gradient(180deg, #ffffff 0%, #f8f7f4 100%);
+  --stage-rim: rgba(255,255,255,.95);
+  --stage-outer: rgba(21,23,28,.08);
+  --stage-shadow: 0 24px 56px -18px rgba(21,23,28,.12), 0 2px 10px rgba(21,23,28,.04);
+  --sheet-shadow: 0 0 0 1px var(--hairline), 0 24px 52px -28px rgba(21,23,28,.20), 0 2px 6px rgba(21,23,28,.03);
+
+  /* Segmented & Slider Surfaces */
+  --seg-well: rgba(21,23,28,.065);
+  --seg-thumb-bg: linear-gradient(180deg, rgba(255,255,255,.98), rgba(251,250,247,.90));
+  --seg-thumb-shadow: 0 3px 10px rgba(21,23,28,.10), 0 1px 2px rgba(21,23,28,.06), inset 0 1px 0 rgba(255,255,255,1);
+  --track-well: rgba(21,23,28,.08);
+  --track-tick: rgba(21,23,28,.18);
+  --val-pill: rgba(21,23,28,.05);
+}
+
+[data-theme="dark"]{
+  --phys-rgb: 110, 139, 255;
+  --phys-text: #6e8bff;
+  --phys-mark: #4c6ef5;
+  --stage-acc-rgb: 110, 139, 255;
+  --paper: #0a0b0f;
+  --sheet: #121419;
+  --bg: var(--paper);
+  --dot: rgba(255, 255, 255, .048);
+  --ink: #f2f1ee;
+  --ink-soft: #b9bbc2;
+  --muted: #6f727b;
+  --hairline: rgba(255, 255, 255, .075);
+  --hairline-strong: rgba(255, 255, 255, .14);
+
+  /* Liquid Glass Dark Material */
+  --lg-bg: linear-gradient(145deg, rgba(32,35,44,.64), rgba(18,20,26,.50));
+  --lg-bg-solid: rgba(22,24,31,.68);
+  --lg-pill: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.07));
+  --lg-border: rgba(255,255,255,.14);
+  --lg-outer: rgba(0,0,0,.48);
+  --lg-inset-top: rgba(255,255,255,.22);
+  --lg-inset-bot: rgba(0,0,0,.28);
+  --lg-shadow: 0 20px 46px rgba(0,0,0,.52), 0 2px 10px rgba(0,0,0,.3);
+  --lg-shadow-float: 0 18px 42px rgba(0,0,0,.56), 0 2px 8px rgba(0,0,0,.32);
+  --lg-sheen: rgba(255,255,255,.12);
+
+  --stage-bg: radial-gradient(120% 100% at 50% 0%, #10131c 0%, #07080b 76%);
+  --stage-rim: rgba(255,255,255,.10);
+  --stage-outer: rgba(0,0,0,.62);
+  --stage-shadow: 0 28px 64px rgba(0,0,0,.66), 0 2px 12px rgba(0,0,0,.42);
+  --sheet-shadow: 0 0 0 1px var(--hairline), 0 24px 52px -24px rgba(0,0,0,.68);
+
+  --seg-well: rgba(255,255,255,.06);
+  --seg-thumb-bg: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.09));
+  --seg-thumb-shadow: 0 4px 12px rgba(0,0,0,.40), inset 0 1px 0 rgba(255,255,255,.26);
+  --track-well: rgba(255,255,255,.09);
+  --track-tick: rgba(255,255,255,.24);
+  --val-pill: rgba(255,255,255,.07);
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:var(--font-sans);
+  background-color:var(--paper);
+  background-image:radial-gradient(circle, var(--dot) 1px, transparent 1.2px);
+  background-size:22px 22px;
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  transition:background-color .36s var(--ease-swift), color .3s ease;
+  user-select:none;
+}
+
+/* ---------- Ambient Physics Refractive Backdrop (Dual-Layer 140ms Opacity Crossfade · Zero Blur!) ---------- */
+.ambient-bg{
+  position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
+}
+.ambient-layer{
+  position:absolute; inset:0; opacity:0;
+  transition:opacity var(--dur-swift) var(--ease-swift);
+  will-change:opacity;
+}
+.ambient-layer.is-on{opacity:1;}
+.ambient-orb{
+  position:absolute; border-radius:50%;
+}
+.ambient-orb.o1{
+  width:68vw; height:52vw; max-width:960px; max-height:720px;
+  top:-26vw; left:4vw;
+  background:radial-gradient(circle,
+    rgba(var(--wash-rgb, var(--phys-rgb)), .12) 0%,
+    rgba(var(--wash-rgb, var(--phys-rgb)), .06) 32%,
+    rgba(var(--wash-rgb, var(--phys-rgb)), .015) 56%,
+    rgba(var(--wash-rgb, var(--phys-rgb)), 0) 74%);
+}
+.ambient-orb.o2{
+  width:52vw; height:52vw; max-width:720px; max-height:720px;
+  bottom:-26vw; right:-4vw;
+  background:radial-gradient(circle,
+    rgba(var(--wash-rgb, var(--phys-rgb)), .07) 0%,
+    rgba(var(--wash-rgb, var(--phys-rgb)), .03) 34%,
+    rgba(var(--wash-rgb, var(--phys-rgb)), 0) 72%);
+}
+[data-theme="dark"] .ambient-orb.o1{
+  background:radial-gradient(circle,
+    rgba(var(--wash-rgb, var(--phys-rgb)), .16) 0%,
+    rgba(var(--wash-rgb, var(--phys-rgb)), .08) 32%,
+    rgba(var(--wash-rgb, var(--phys-rgb)), .02) 56%,
+    rgba(var(--wash-rgb, var(--phys-rgb)), 0) 74%);
+}
+[data-theme="dark"] .ambient-orb.o2{
+  background:radial-gradient(circle,
+    rgba(var(--wash-rgb, var(--phys-rgb)), .09) 0%,
+    rgba(var(--wash-rgb, var(--phys-rgb)), .04) 34%,
+    rgba(var(--wash-rgb, var(--phys-rgb)), 0) 72%);
+}
+

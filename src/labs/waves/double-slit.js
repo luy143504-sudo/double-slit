@@ -1,0 +1,315 @@
+import { $, MONO, TAU } from "../../core/dom.js";
+import { SFX } from "../../core/audio.js";
+import { APP, M, S, V, canvases, hooks } from "../../core/state.js";
+import { T } from "../../core/i18n.js";
+import { nmRGB } from "../../core/theme.js";
+import { pal } from "../../render/palette.js";
+import { drawGrid, drawHRuler, drawVRuler, drawCaliper } from "../../render/instruments.js";
+import { ensureCanvas } from "../../ui/stage-shell.js";
+import { paintSlider } from "../../ui/sliders.js";
+import { setDynPill, refreshDynDefault } from "../../ui/dyn-pill.js";
+
+export const d6Cache={key:'',canvas:document.createElement('canvas')};
+export let d6Geom={sx:92,ex:440,sy:242,gap:30,lamPx:18,minEx:220,maxEx:520,topY:72,botY:404,h:430};
+export function d6(){
+  const v=ensureCanvas('m6'); if(!v)return;
+  const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
+  const p=pal('m6'), hl=V('hl'), hv=S.hlVar;
+  const aVal=V('a6'), DVal=V('D6'), lVal=V('l6'), pYNorm=V('probeY6'), ar=V('ar6');
+  const [R,G,B]=nmRGB(lVal), col=`rgb(${R},${G},${B})`;
+  const topY=72, botY=h-26, sy=(topY+botY)/2;
+  const sx=Math.max(72, Math.min(92, Math.round(w*0.20)));
+  const plotW=Math.min(170,Math.round(w*0.21));
+  const fieldRightMax=w-plotW-36;
+  const gap=16+(aVal/3.0)*60;
+  const minEx=Math.min(fieldRightMax-20,sx+100);
+  const ex=Math.round(minEx+((DVal-0.5)/4.5)*Math.max(20,fieldRightMax-minEx));
+  const fieldW=Math.max(1,ex-sx), fieldH=botY-topY;
+  const lamPx=(lVal/550)*18;
+  d6Geom={sx,ex,sy,gap,lamPx,minEx,maxEx:fieldRightMax,topY,botY,h};
+
+  /* --- VIEW 2: SUPERPOSITION AT PROBE P (y₁, y₂ & RESULTANT y₁+y₂ OVER TIME t) --- */
+  if(S.view6==='super'){
+    drawGrid(c,w,h,p,40);
+    const probePy=topY+pYNorm*fieldH;
+    const drLam=Math.abs(Math.hypot(ex-sx,probePy-(sy+gap/2))-Math.hypot(ex-sx,probePy-(sy-gap/2)))/lamPx;
+    const phaseDrift=S.coh6?0:(Math.sin(M.m6.t*2.7)*2.4 + Math.cos(M.m6.t*4.3)*1.9);
+    const dPhi=TAU*drLam + phaseDrift;
+
+    const padL=52, padR=24, uw=w-padL-padR;
+    const mid1=topY+(botY-topY)*0.27, mid2=topY+(botY-topY)*0.72;
+    const A1=38, A2=A1*ar;
+
+    c.strokeStyle=p.axis; c.lineWidth=1;
+    c.beginPath();
+    c.moveTo(padL,mid1); c.lineTo(w-padR,mid1);
+    c.moveTo(padL,mid2); c.lineTo(w-padR,mid2); c.stroke();
+    drawHRuler(c, padL, w-padR, botY, 0, 3, 1, 4, p, 'T', false);
+
+    const tShift=M.m6.t*0.7;
+    // Individual waves y₁ & y₂
+    const drawY=(midY, fn, strokeCol, lw, dash=false, glow=false)=>{
+      c.save(); if(glow){c.shadowColor=strokeCol; c.shadowBlur=12;}
+      c.strokeStyle=strokeCol; c.lineWidth=lw; if(dash)c.setLineDash([5,4]);
+      c.beginPath();
+      for(let px=0;px<=uw;px+=2){
+        const tau=(px/uw)*3;
+        const y=fn(tau);
+        px===0?c.moveTo(padL+px,midY-y):c.lineTo(padL+px,midY-y);
+      }
+      c.stroke(); c.setLineDash([]); c.restore();
+    };
+    drawY(mid1, tau=>A1*Math.sin(TAU*(tau-tShift)), '#38bdf8', 2.1, false, false);
+    drawY(mid1, tau=>A2*Math.sin(TAU*(tau-tShift)-dPhi), '#fbbf24', 2.1, true, false);
+    // Vector sum resultant y₁ + y₂
+    drawY(mid2, tau=>A1*Math.sin(TAU*(tau-tShift)) + A2*Math.sin(TAU*(tau-tShift)-dPhi), col, 3.0, false, true);
+
+    c.font=`600 10px ${MONO}`; c.textAlign='left';
+    c.fillStyle='#38bdf8'; c.fillText(APP.lang==='zh'?'— y₁（来自 S₁）':'— y₁ (from S₁)', padL+4, topY+4);
+    c.fillStyle='#fbbf24'; c.fillText(APP.lang==='zh'?`-- y₂（来自 S₂，A₂/A₁=${ar.toFixed(2)}）`:`-- y₂ (from S₂, A₂/A₁=${ar.toFixed(2)})`, padL+(APP.lang==='zh'?124:118), topY+4);
+    c.fillStyle=col;
+    const resAmp=Math.sqrt(1+ar*ar+2*ar*Math.cos(dPhi));
+    c.fillText(APP.lang==='zh'
+      ?`合成波 y = y₁ + y₂ · 合振幅 = ${resAmp.toFixed(2)} A₁（${S.coh6?'相干叠加':'相位随机漂移'}）`
+      :`Resultant y = y₁ + y₂ · A_res = ${resAmp.toFixed(2)} A₁ (${S.coh6?'Coherent':'Incoherent drift!'})`,
+      padL+4, mid2-66);
+    return;
+  }
+
+  /* --- VIEW 3: TWO-SOURCE CIRCULAR WAVEFRONTS (RIPPLE TANK / SOUND / MICROWAVES) --- */
+  if(S.view6==='ripple'){
+    drawGrid(c,w,h,p,40);
+    const sX=Math.round(w*0.24), sSep=Math.max(44, gap*1.55);
+    const s1y=sy-sSep/2, s2y=sy+sSep/2;
+    const lamW=Math.max(22, (lVal/550)*30), phase=(M.m6.t*1.1)%1;
+
+    c.save(); c.beginPath(); c.rect(0,56,w,h-64); c.clip();
+    // Expanding coherent circular wavefronts from S₁ & S₂
+    c.globalCompositeOperation='lighter';
+    for(let r=phase*lamW; r<w*0.95; r+=lamW){
+      const a=Math.max(0.06, 0.55*(1-r/(w*0.95)));
+      c.strokeStyle=`rgba(${R},${G},${B},${a.toFixed(3)})`; c.lineWidth=1.9;
+      c.beginPath(); c.arc(sX,s1y,r,0,TAU); c.stroke();
+      c.beginPath(); c.arc(sX,s2y,r,0,TAU); c.stroke();
+    }
+    c.globalCompositeOperation='source-over';
+
+    // Hyperbolic Antinodal (Constructive: nλ) & Nodal (Destructive: (n+½)λ) loci!
+    const maxK=Math.floor(sSep/lamW);
+    for(let k=-maxK;k<=maxK;k++){
+      const drawHyper=(m, strokeCol, dashed)=>{
+        const dr=m*lamW; if(Math.abs(dr)>=sSep*0.96)return;
+        const aH=Math.abs(dr)/2, cH=sSep/2, bH=Math.sqrt(Math.max(1,cH*cH-aH*aH));
+        c.strokeStyle=strokeCol; c.lineWidth=dashed?1.2:1.6; if(dashed)c.setLineDash([4,4]);
+        c.beginPath();
+        for(let dx=0;dx<=w-sX;dx+=6){
+          const yOff=(dr>=0?1:-1)*aH*Math.sqrt(1+(dx*dx)/(bH*bH));
+          const py=sy+yOff;
+          dx===0?c.moveTo(sX+dx,py):c.lineTo(sX+dx,py);
+        }
+        c.stroke(); c.setLineDash([]);
+      };
+      drawHyper(k, 'rgba(52,211,153,.55)', false);
+      drawHyper(k+0.5, 'rgba(251,113,133,.45)', true);
+    }
+
+    // Sources S₁ & S₂
+    [s1y,s2y].forEach((yy,i)=>{
+      c.save(); c.shadowColor=col; c.shadowBlur=14;
+      c.fillStyle=col; c.beginPath(); c.arc(sX,yy,6,0,TAU); c.fill();
+      c.fillStyle='#fff'; c.beginPath(); c.arc(sX,yy,2.4,0,TAU); c.fill();
+      c.restore();
+      c.fillStyle='#f8fafc'; c.font=`700 10.5px ${MONO}`; c.textAlign='right';
+      c.fillText(i?'S₂':'S₁', sX-12, yy+3.5);
+    });
+    c.font=`600 9.5px ${MONO}`; c.textAlign='right';
+    c.fillStyle='#34d399'; c.fillText(APP.lang==='zh'?'— 腹线（相长 Δr = nλ）':'— Antinodal (Δr = nλ)', w-18, 72);
+    c.fillStyle='#fb7185'; c.fillText(APP.lang==='zh'?'-- 节线（相消 Δr = (n+½)λ）':'-- Nodal (Δr = (n+½)λ)', w-18, 88);
+    c.restore();
+    return;
+  }
+
+  /* --- VIEW 1: OPTICAL BENCH (DOUBLE-SLIT DARKROOM) --- */
+  const moving=(Math.abs(S.a6-aVal)>0.004||Math.abs(S.D6-DVal)>0.004||Math.abs(S.l6-lVal)>0.4);
+  c.fillStyle='#161e2e'; c.strokeStyle=hv==='lam'?col:'rgba(203,213,225,.20)'; c.lineWidth=hv==='lam'?2:1.2;
+  c.beginPath(); c.roundRect(12,sy-16,38,32,8); c.fill(); c.stroke();
+  c.fillStyle='rgba(226,232,240,.80)'; c.font=`600 9.5px ${MONO}`; c.textAlign='center';
+  c.fillText(T('m6CvLaser'),31,sy+3.5);
+  const beamG=c.createLinearGradient(50,sy,sx,sy);
+  beamG.addColorStop(0,`rgba(${R},${G},${B},.62)`);
+  beamG.addColorStop(1,`rgba(${R},${G},${B},.16)`);
+  c.fillStyle=beamG;
+  c.beginPath(); c.moveTo(50,sy-5); c.lineTo(sx,sy-gap/2-12); c.lineTo(sx,sy+gap/2+12); c.lineTo(50,sy+5); c.closePath(); c.fill();
+
+  const scale=moving?0.5:1;
+  const cw=Math.max(1,Math.round(fieldW*scale)), ch=Math.max(1,Math.round(fieldH*scale));
+  const cacheKey=`${cw}|${ch}|${Math.round(lVal)}|${aVal.toFixed(2)}|${DVal.toFixed(2)}`;
+  if(d6Cache.key!==cacheKey){
+    d6Cache.key=cacheKey;
+    d6Cache.canvas.width=cw; d6Cache.canvas.height=ch;
+    const oc=d6Cache.canvas.getContext('2d');
+    const img=oc.createImageData(cw,ch), data=img.data;
+    const s1y=(sy-topY-gap/2)*scale, s2y=(sy-topY+gap/2)*scale, lamS=lamPx*scale, fadeS=60*scale;
+    for(let py=0;py<ch;py++){
+      const dy1=py-s1y, dy2=py-s2y, d1sq=dy1*dy1, d2sq=dy2*dy2;
+      for(let px=0;px<cw;px++){
+        const dxsq=px*px;
+        const r1=Math.sqrt(dxsq+d1sq), r2=Math.sqrt(dxsq+d2sq);
+        const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamS),2);
+        const fade=Math.min(1,px/fadeS);
+        const idx=(py*cw+px)*4;
+        data[idx]=R; data[idx+1]=G; data[idx+2]=B;
+        data[idx+3]=Math.round(inten*fade*215);
+      }
+    }
+    oc.putImageData(img,0,0);
+  }
+  c.save(); c.globalCompositeOperation='lighter';
+  c.drawImage(d6Cache.canvas,sx,topY,fieldW,fieldH);
+  c.restore();
+
+  c.strokeStyle='rgba(203,213,225,.09)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(sx,sy+0.5); c.lineTo(ex,sy+0.5); c.stroke();
+
+  const slitHalf=4;
+  c.fillStyle='#293548';
+  c.fillRect(sx-4,topY,8,Math.max(0,sy-gap/2-slitHalf-topY));
+  if(gap>slitHalf*2)c.fillRect(sx-4,sy-gap/2+slitHalf,8,gap-slitHalf*2);
+  c.fillRect(sx-4,sy+gap/2+slitHalf,8,Math.max(0,botY-(sy+gap/2+slitHalf)));
+  c.save(); c.shadowColor=col; c.shadowBlur=12; c.fillStyle=col;
+  c.beginPath(); c.arc(sx,sy-gap/2,drag6Mode==='a'?5.5:4,0,TAU); c.fill();
+  c.beginPath(); c.arc(sx,sy+gap/2,drag6Mode==='a'?5.5:4,0,TAU); c.fill();
+  c.restore();
+
+  c.fillStyle='#0c1322'; c.fillRect(ex-2,topY,14,fieldH);
+  for(let py=topY;py<botY;py++){
+    const r1=Math.hypot(ex-sx,py-(sy-gap/2)), r2=Math.hypot(ex-sx,py-(sy+gap/2));
+    const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
+    c.fillStyle=`rgba(${R},${G},${B},${inten.toFixed(3)})`;
+    c.fillRect(ex,py,10,1.5);
+  }
+  c.fillStyle=drag6Mode==='D'?'#fbbf24':'rgba(255,255,255,.32)';
+  c.beginPath(); c.roundRect(ex-6,botY+4,22,10,5); c.fill();
+
+  drawVRuler(c, ex+14, topY, botY, -20, 20, 10, 5, p, false);
+
+  const ix0=ex+44, iw=w-ix0-16;
+  if(iw>44){
+    c.strokeStyle='rgba(203,213,225,.10)'; c.lineWidth=1;
+    c.beginPath(); c.moveTo(ix0+0.5,topY); c.lineTo(ix0+0.5,botY); c.stroke();
+    drawHRuler(c, ix0, ix0+iw, botY, 0, 1, 0.5, 2, p, '', false);
+
+    const ig=c.createLinearGradient(ix0,0,ix0+iw,0);
+    ig.addColorStop(0,`rgba(${R},${G},${B},.04)`);
+    ig.addColorStop(1,`rgba(${R},${G},${B},.36)`);
+    c.fillStyle=ig; c.beginPath(); c.moveTo(ix0,topY);
+    for(let py=topY;py<=botY;py+=2){
+      const r1=Math.hypot(ex-sx,py-(sy-gap/2)), r2=Math.hypot(ex-sx,py-(sy+gap/2));
+      const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
+      c.lineTo(ix0+inten*iw,py);
+    }
+    c.lineTo(ix0,botY); c.closePath(); c.fill();
+
+    c.save(); c.shadowColor=col; c.shadowBlur=11;
+    c.strokeStyle=col; c.lineWidth=2.3; c.beginPath();
+    for(let py=topY;py<=botY;py+=2){
+      const r1=Math.hypot(ex-sx,py-(sy-gap/2)), r2=Math.hypot(ex-sx,py-(sy+gap/2));
+      const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
+      const px=ix0+inten*iw;
+      py===topY?c.moveTo(px,py):c.lineTo(px,py);
+    }
+    c.stroke(); c.restore();
+    c.fillStyle='rgba(148,163,184,.58)'; c.font=`600 10px ${MONO}`; c.textAlign='center';
+    c.fillText(T('m6CvInt'),ix0+iw/2,topY-10);
+  }
+
+  const probePy=Math.max(topY,Math.min(botY,topY+pYNorm*fieldH));
+  c.strokeStyle='rgba(255,255,255,.26)'; c.lineWidth=1; c.setLineDash([4,4]);
+  c.beginPath();
+  c.moveTo(sx,sy-gap/2); c.lineTo(ex,probePy);
+  c.moveTo(sx,sy+gap/2); c.lineTo(ex,probePy);
+  c.stroke(); c.setLineDash([]);
+  c.save(); c.shadowColor='#fbbf24'; c.shadowBlur=12;
+  c.fillStyle='#fff'; c.beginPath(); c.arc(ex+5,probePy,4.6,0,TAU); c.fill();
+  c.restore();
+
+  const drLam=Math.abs(Math.hypot(ex-sx,probePy-(sy+gap/2))-Math.hypot(ex-sx,probePy-(sy-gap/2)))/lamPx;
+  const pillTxt=`P · Δr=${drLam.toFixed(2)}λ`;
+  c.font=`600 10px ${MONO}`;
+  const pw=c.measureText(pillTxt).width+14;
+  const pillX=Math.max(sx+12, ex-pw-12), pillY=Math.max(topY+2,Math.min(botY-24,probePy-11));
+  c.fillStyle='rgba(10,14,24,.84)'; c.strokeStyle='rgba(255,255,255,.20)'; c.lineWidth=1;
+  c.beginPath(); c.roundRect(pillX,pillY,pw,22,8); c.fill(); c.stroke();
+  c.fillStyle='#f8fafc'; c.textAlign='left'; c.fillText(pillTxt,pillX+7,pillY+14.5);
+
+  if((hv==='a'||drag6Mode==='a') && (hl>0.03||drag6Mode==='a')){
+    drawCaliper(c, sx-26, sy-gap/2, sx-26, sy+gap/2, `a=${aVal.toFixed(1)}mm`, '#fbbf24', drag6Mode==='a'?1:hl);
+  }
+  if((hv==='D'||drag6Mode==='D') && (hl>0.03||drag6Mode==='D')){
+    drawCaliper(c, sx, botY-16, ex, botY-16, `D = ${DVal.toFixed(1)} m`, '#38bdf8', drag6Mode==='D'?1:hl);
+  }
+  if(hv==='x' && hl>0.03){
+    const fringePx=Math.max(12, Math.min(80, (lamPx*(ex-sx))/Math.max(12,gap)));
+    drawCaliper(c, ex-18, sy, ex-18, sy-fringePx, `x=${(lVal*1e-9*DVal/(aVal*1e-3)*1000).toFixed(2)}mm`, col, hl);
+  }
+
+  c.fillStyle='rgba(203,213,225,.75)'; c.font=`600 10px ${MONO}`; c.textAlign='center';
+  c.fillText('S₁',sx-14,sy-gap/2+3.5); c.fillText('S₂',sx-14,sy+gap/2+3.5);
+  c.fillText(T('m6CvScr'),ex+5,topY-10);
+}
+
+/* ---------- 7. 8.4 DIFFRACTION GRATING (ANGULAR PROTRACTOR / FLAT SCREEN LAB 2y & D) ---------- */
+
+let drag6Mode=null, lastFringeState6='';
+export function bindDrag6() {
+canvases.m6.addEventListener('pointerdown',e=>{
+  if(S.view6!=='bench')return;
+  const r=canvases.m6.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  if(Math.abs(x-d6Geom.sx)<24){
+    drag6Mode='a'; canvases.m6.setPointerCapture(e.pointerId); applyDrag6(x,y,r);
+  } else if(Math.abs(x-d6Geom.ex)<24 && y>r.height-42){
+    drag6Mode='D'; canvases.m6.setPointerCapture(e.pointerId); applyDrag6(x,y,r);
+  } else {
+    drag6Mode='probe'; applyDrag6(x,y,r);
+  }
+});
+canvases.m6.addEventListener('pointermove',e=>{
+  if(APP.activeMod!=='m6'||S.view6!=='bench'){canvases.m6.style.cursor='default'; return;}
+  const r=canvases.m6.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  if(drag6Mode){applyDrag6(x,y,r); return;}
+  if(Math.abs(x-d6Geom.sx)<24){canvases.m6.style.cursor='ns-resize'; return;}
+  if(Math.abs(x-d6Geom.ex)<24 && y>r.height-42){canvases.m6.style.cursor='ew-resize'; return;}
+  canvases.m6.style.cursor='crosshair';
+  S.probeY6=Math.max(0,Math.min(1,(y-d6Geom.topY)/(d6Geom.botY-d6Geom.topY||1)));
+  hooks.upd?.();
+  const st=$('r6st').textContent;
+  if(st!==lastFringeState6 && (st===T('m6StC')||st===T('m6StD'))){
+    lastFringeState6=st;
+    setDynPill('m6', `${st} · Δr = ${$('r6dr').textContent.split(' ')[0]} λ`, true);
+  }
+});
+function applyDrag6(x,y,r){
+  if(drag6Mode==='a'){
+    const halfGap=Math.abs(y-d6Geom.sy);
+    const aVal=Math.round(Math.max(0.2,Math.min(3.0,((halfGap*2-16)/60)*3.0))*10)/10;
+    if(aVal!==S.a6){
+      S.a6=aVal; $('s6a').value=aVal.toFixed(1); paintSlider($('s6a'));
+      SFX.tick(880); hooks.upd?.(); setDynPill('m6',`a = ${aVal.toFixed(1)} mm · x = ${$('r6x').textContent}`, true);
+    }
+  } else if(drag6Mode==='D'){
+    const span=Math.max(20,d6Geom.maxEx-d6Geom.minEx);
+    const norm=Math.max(0,Math.min(1,(x-d6Geom.minEx)/span));
+    const DVal=Math.round((0.5+norm*4.5)*10)/10;
+    if(DVal!==S.D6){
+      S.D6=DVal; $('s6D').value=DVal.toFixed(1); paintSlider($('s6D'));
+      SFX.tick(820); hooks.upd?.(); setDynPill('m6',`D = ${DVal.toFixed(1)} m · x = ${$('r6x').textContent}`, true);
+    }
+  } else {
+    S.probeY6=Math.max(0,Math.min(1,(y-d6Geom.topY)/(d6Geom.botY-d6Geom.topY||1)));
+    hooks.upd?.();
+  }
+}
+['pointerup','pointercancel'].forEach(ev=>canvases.m6.addEventListener(ev,()=>{
+  if(drag6Mode){drag6Mode=null; refreshDynDefault('m6');}
+}));
+}

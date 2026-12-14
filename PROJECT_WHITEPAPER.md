@@ -230,9 +230,45 @@ flowchart TD
 
 ---
 
-## 8. 后续演进路线
+## 8. v6.0 原生 ES Modules 模块化架构与多学科扩展演进
 
-在完成 v5.0（「Prism · 棱镜」整体视觉与交互架构升级、全 20 子视图 + 28 组双语编排预设 + 390px 底部抽屉）后，后续可按需沿以下方向演进：
-1. **考场得分与微测验工具**：按模块内嵌可选 Paper 1 / Paper 2 画布联动检验题与单位换算自查器。
-2. **Paper 3 实验数据闭环与 URL 分享**：支持 URL Query 直达特定题目参数、虚拟标尺读数、多组实验数据表记录与线性拟合导出（CSV / PNG）。
-3. **工程化模块化构建**：拆分 `src/physics/`（含公式单元测试）与 `src/modules/`，并保留单文件零依赖构建产物。
+为支撑从单单元波动实验室扩展至完整的 **CIE AS Physics (9702, 2025–2027) Topics 1–11** 多学科交互平台（优先拓展 Topic 9–10 电学与直流电路），v6.0 在 `feat/modular-studio` 分支上将原 6,905 行单文件 `index.html` 无损重构为零构建、原生浏览器 ES Modules 架构：
+
+### 8.1 模块化项目目录
+```text
+double-slit/
+├── index.html                    # 精简应用外壳：顶栏品牌切换器、舞台容器与 Snell SVG 滤镜
+├── Open_Physics_Studio.app/      # macOS 原生静默启动器（绕开 Terminal/Oh My Zsh，复用本地服务）
+├── Open_Physics_Studio.command   # Terminal 版 macOS 双击启动器（自动选取空闲本地端口并打开浏览器）
+├── styles/                       # 样式按职责拆分
+│   ├── tokens.css                # 设计令牌、亮/暗主题变量、双层环境色光晕
+│   ├── liquid-glass.css          # 水珠(.lg-drop)、锁相胶囊(.tab-pill/.seg-thumb)与折射材质
+│   ├── layout.css                # 顶栏/PopOver/Coach/蓝图舞台/检查器/Hero 公式与 01–04 预设底座
+│   ├── controls.css              # 3px 发丝刻度滑块、磁吸停顿、纯 GPU Odometer 滚轮
+│   └── mobile.css                # <=640px 响应式双行分组与紧凑抽屉隔离样式
+├── src/
+│   ├── main.js                   # ES Modules 入口：单元注册、双语同步与 60fps 主循环
+│   ├── core/                     # 无循环依赖核心层：dom / audio / registry / state / i18n / theme
+│   ├── ui/                       # 通用交互引擎：liquid-optics / liquid-pills / sliders / equations /
+│   │                             #   presets / odometer / dyn-pill / stage-shell / mobile-sheet / nav-switcher
+│   ├── render/                   # Canvas 绘图原语：palette / instruments / circuit-kit（CIE 符号基建）
+│   └── labs/                     # 按 CIE 9702 AS 单元拆分的实验模块
+│       ├── waves/                # Topic 7 & 8（7 大实验、20 子视图、28 预设完整无损迁移）
+│       ├── electricity/          # Topic 9 & 10（9.1–10.3 共 6 组实验蓝图已注册）
+│       ├── mechanics/            # Topic 1–6（2.1–6.1 共 6 组实验蓝图已注册）
+│       └── particles/            # Topic 11（11.1–11.2 共 2 组实验蓝图已注册）
+└── legacy/                       # 归档 Streamlit 早期双缝原型 (app.py / requirements.txt)
+```
+
+### 8.2 轻量「品牌胶囊一体切换器（Brand Pill Popover）」、首访引导与零闪烁切页
+- **零额外导航栏级数与 Apple `⌃⌄` 可交互指示**：保留单行胶囊顶栏视觉纯净度，左上角 `#brandTrigger` 采用轻量胶囊微底衬与 Apple HIG 上下双箭头 `⌃⌄`（快捷键 `⌘K` / `Ctrl+K`），点击原地弹出独立挂靠于 `<body>` 下的毛玻璃单元浮层（`#unitPopover`，避免嵌套 `backdrop-filter` 模糊失效）；
+- **首访一次性指向浮泡（`#unitCoach`）**：首次加载约 `1.2s` 后于 `#brandTrigger` 正下方弹出轻量提示泡（`4.8s` 自动淡出），悬停或点击品牌胶囊即刻收起并写入 `localStorage`（`cie9702_unit_coach_seen`）；
+- **机身锁死零白光闪烁切页（1A）**：取消 `.module` 整层透明度关键帧（防止浅色暖白背景瞬间穿透黑色舞台造成白光频闪），让 `.stage-chamber` 与 `.inspector` 全程保持 `opacity: 1`，仅令内部画布与控件执行 `210ms` `stageContentIn` 柔和入场；
+- **无缝多单元切换**：支持在 **Waves (T7–8)**、**Electricity (T9–10)**、**Mechanics (T1–6)**、**Particles (T11)** 间即时切换，原地刷新中央 `#tabBar` 与 1:1 锁相液态玻璃胶囊（支持桌面端/移动端双行自动分组），同步更新 `#unit/code` Hash 路由（如 `#waves/8.3`、`#electricity/10.3`），切回 `Waves` 时完整保留 Canvas 与滑块状态。
+
+### 8.3 macOS 本地双击启动（方案 1A）
+由于浏览器同源策略禁止 `file://` 协议直接加载 ES Modules `import`，根目录同时提供原生应用 [`Open_Physics_Studio.app`](./Open_Physics_Studio.app)（推荐，静默绕开 Terminal / Oh My Zsh 更新询问，`LSUIElement` 无 Dock 驻留，并复用同工作区已运行服务）与 [`Open_Physics_Studio.command`](./Open_Physics_Studio.command)：自动分配 `8097–8196` 空闲本地端口、拉起 `python3 -m http.server` 并打开默认浏览器，无需任何构建工具，同时保持与 GitHub Pages 原生零构建静态部署 100% 兼容。
+
+### 8.4 模块化重构回归验收（v6.0 基线）
+- **静态校验**：`plutil -lint Open_Physics_Studio.app/Contents/Info.plist`、`bash -n Open_Physics_Studio.command`、`bash -n Open_Physics_Studio.app/Contents/MacOS/Open_Physics_Studio`、全 `src/**/*.js` `node --check` 与 ES Module 导出/导入一致性审计均 **0 报错**；
+- **真实 Chrome（`1366×880` 桌面 + `390×844` 移动端）**：Waves 全部 7 个模块 Canvas 正常渲染（`0` 空白画布）、28 组 `.preset-btn.lg-drop` 正常挂载、`docH === winH === 880 px`、切 Tab 期间 `.stage-chamber` 计算透明度严格为 `1`（零白光闪烁）、首次访问 `#unitCoach` 弹出与点击展开 `#unitPopover` 持久化正常、移动端 `.mobile-below-stage` + 抽屉与 Popover 视口防溢出均通过、多单元切换及 Hash 路由跳转全部通过，全程控制台 **0 报错 / 0 404**。
