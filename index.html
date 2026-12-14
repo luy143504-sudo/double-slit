@@ -1386,67 +1386,127 @@
     font-size:12px; font-weight:560; color:var(--ink); white-space:nowrap;
   }
 
-  /* ---------- De-Carded Compact Bilingual Presets (Paper & Ink · Zero Nested Glass!) ---------- */
+  /* ---------- Recessed Well + Fluid Liquid Glass Preset Keys (Desktop & Mobile) ---------- */
   .preset-box{
     border-top:1px solid var(--hairline);
-    padding-top:12px;
-    display:flex; flex-direction:column; gap:8px;
+    padding-top:11px;
+    display:flex; flex-direction:column; gap:7px;
   }
   .preset-head{
-    display:flex; align-items:center; justify-content:space-between;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .preset-range{
+    font-family:var(--font-mono); font-size:9.5px; font-weight:500;
+    letter-spacing:.08em; color:var(--muted); opacity:.68;
+    font-variant-numeric:tabular-nums;
   }
   .preset-grid{
-    display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:4px 8px;
+    display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:5px;
+    padding:5px; border-radius:15px;
+    background:var(--seg-well);
+    box-shadow:inset 0 1px 2.5px rgba(0,0,0,.055), 0 0 0 0.5px var(--hairline);
   }
   .preset-grid.cols-3{grid-template-columns:repeat(3, minmax(0, 1fr));}
+  [data-theme="dark"] .preset-grid{
+    background:rgba(255,255,255,.042);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.38), 0 0 0 0.5px rgba(255,255,255,.07);
+  }
   .preset-btn{
     position:relative;
-    display:flex; flex-direction:column; align-items:flex-start; gap:2px;
-    padding:8px 10px 8px 12px; border-radius:11px;
-    border:none; background:transparent;
-    backdrop-filter:none; -webkit-backdrop-filter:none;
+    display:flex; flex-direction:column; align-items:flex-start; gap:1.5px;
+    padding:7px 9px 7.5px; border-radius:11px;
+    border:none; background:rgba(255,255,255,.86);
     color:var(--ink); text-align:left; cursor:pointer;
-    box-shadow:none;
-    transition:background .18s ease, color .18s ease;
-  }
-  .preset-btn .p-bar{
-    position:absolute; left:0; top:9px; bottom:9px; width:2.5px; border-radius:2px;
-    background:rgb(var(--phys-rgb));
-    transform-origin:center; transform:scaleY(0); opacity:0;
-    transition:transform .2s var(--ease-swift), opacity .2s ease;
-    pointer-events:none;
+    box-shadow:
+      0 1px 2px rgba(15,23,42,.05),
+      0 3px 8px -4px rgba(15,23,42,.08),
+      inset 0 1px 0 rgba(255,255,255,.96),
+      0 0 0 0.5px rgba(15,23,42,.05);
+    transition:background .2s ease, box-shadow .22s ease, color .18s ease;
+    touch-action:manipulation;
   }
   .preset-btn:hover{
-    background:rgba(var(--phys-rgb), .045);
+    background:#ffffff;
+    box-shadow:
+      0 6px 16px -6px rgba(var(--phys-rgb), .20),
+      0 2px 6px -2px rgba(15,23,42,.07),
+      inset 0 1.5px 1px rgba(255,255,255,1),
+      0 0 0 0.5px rgba(var(--phys-rgb), .24);
   }
-  .preset-btn:hover .p-bar{transform:scaleY(.68); opacity:.52;}
   .preset-btn.active{
-    background:rgba(var(--phys-rgb), .085);
+    background:linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(244,248,255,.86) 54%, rgba(var(--phys-rgb), .12) 100%);
+    box-shadow:
+      0 8px 20px -6px rgba(var(--phys-rgb), .26),
+      0 2px 6px -2px rgba(15,23,42,.08),
+      inset 0 1.5px 1px rgba(255,255,255,1),
+      inset 0 -1.5px 3px rgba(var(--phys-rgb), .16),
+      0 0 0 1px rgba(var(--phys-rgb), .34);
   }
-  .preset-btn.active .p-bar{transform:scaleY(1); opacity:1;}
-  .preset-btn .p-title-row{
-    display:flex; align-items:center; gap:6px; max-width:100%;
+  [data-theme="dark"] .preset-btn{
+    background:rgba(255,255,255,.06);
+    box-shadow:
+      0 2px 8px -4px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.08),
+      0 0 0 0.5px rgba(255,255,255,.06);
+  }
+  [data-theme="dark"] .preset-btn:hover{
+    background:rgba(255,255,255,.10);
+    box-shadow:
+      0 6px 16px -6px rgba(var(--phys-rgb), .24),
+      inset 0 1px 0 rgba(255,255,255,.16),
+      0 0 0 0.5px rgba(var(--phys-rgb), .28);
+  }
+  [data-theme="dark"] .preset-btn.active{
+    background:linear-gradient(180deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.06) 54%, rgba(var(--phys-rgb), .20) 100%);
+    box-shadow:
+      0 8px 22px -6px rgba(0,0,0,.55),
+      0 4px 14px -4px rgba(var(--phys-rgb), .30),
+      inset 0 1.5px 1px rgba(255,255,255,.32),
+      inset 0 -1px 2px rgba(var(--phys-rgb), .22),
+      0 0 0 1px rgba(var(--phys-rgb), .42);
+  }
+  .preset-btn .p-meta-row{
+    display:flex; align-items:center; justify-content:space-between; width:100%;
+    margin-bottom:2px;
+  }
+  .preset-btn .p-idx{
+    font-family:var(--font-mono); font-size:9px; font-weight:600;
+    letter-spacing:.05em; color:var(--muted); opacity:.72;
+    font-variant-numeric:tabular-nums;
+    transition:color .18s ease, opacity .18s ease;
+  }
+  .preset-btn .p-led{
+    width:4.5px; height:4.5px; border-radius:50%; flex-shrink:0;
+    background:rgba(21,23,28,.14);
+    transition:background .18s ease, box-shadow .22s ease;
+  }
+  [data-theme="dark"] .preset-btn .p-led{background:rgba(255,255,255,.16);}
+  .preset-btn:hover .p-led{background:rgba(var(--phys-rgb), .52);}
+  .preset-btn.active .p-idx{color:var(--phys-text); opacity:1;}
+  [data-theme="dark"] .preset-btn.active .p-idx{color:rgb(var(--stage-acc-rgb));}
+  .preset-btn.active .p-led{
+    background:rgb(var(--phys-rgb));
+    box-shadow:0 0 7px rgba(var(--phys-rgb), .68);
+  }
+  [data-theme="dark"] .preset-btn.active .p-led{
+    background:rgb(var(--stage-acc-rgb));
+    box-shadow:0 0 8px rgba(var(--stage-acc-rgb), .82);
   }
   .preset-btn .p-title{
-    font-size:.76rem; font-weight:600; letter-spacing:-.01em; color:var(--ink);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    font-size:.75rem; font-weight:600; letter-spacing:-.01em; color:var(--ink);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+    line-height:1.22;
   }
   .preset-btn.active .p-title{color:var(--phys-text);}
-  .preset-btn .p-dot{
-    width:5.5px; height:5.5px; border-radius:50%; flex-shrink:0;
-    background:rgb(var(--phys-rgb));
-    transform:scale(0); opacity:0;
-    transition:transform .24s var(--ease-settle), opacity .2s ease;
-  }
-  .preset-btn.active .p-dot{transform:scale(1); opacity:1;}
+  [data-theme="dark"] .preset-btn.active .p-title{color:#ffffff;}
   .preset-btn .p-sub{
     font-family:var(--font-sans);
-    font-size:.66rem; font-weight:430; color:var(--muted);
+    font-size:.645rem; font-weight:430; color:var(--muted);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
+    line-height:1.25;
   }
-  [data-theme="dark"] .preset-btn:hover{background:rgba(var(--phys-rgb), .09);}
-  [data-theme="dark"] .preset-btn.active{background:rgba(var(--phys-rgb), .14);}
-  [data-theme="dark"] .preset-btn.active .p-title{color:#f2f1ee;}
+  .preset-btn.active .p-sub{color:var(--ink-soft);}
+  [data-theme="dark"] .preset-btn.active .p-sub{color:rgba(242,241,238,.66);}
 
   /* ---------- Sleek EM Spectrum Ribbon (Module 3 — Compact Paper Strip) ---------- */
   .em-ribbon{
@@ -1511,8 +1571,9 @@
   }
   .em-info b{color:var(--ink); font-weight:650;}
 
-  /* Mobile Sheet Drag Handle (Hidden on Desktop) */
+  /* Mobile Sheet Drag Handle & Below-Stage Dock (Hidden on Desktop) */
   .sheet-handle{display:none;}
+  .mobile-below-stage{display:none;}
 
   /* ---------- Responsive Mobile App Feel + 3-Detent Draggable Bottom Sheet (<=640px) ---------- */
   @media(max-width:1180px){
@@ -1528,45 +1589,90 @@
     .inspector{height:auto; overflow:visible;}
   }
   @media(max-width:640px){
-    body{overflow-x:hidden; padding-bottom:0;}
+    html, body{overflow-x:clip; padding-bottom:0;}
     .module{contain:none;}
-    .topbar{padding:8px 10px 4px;}
-    .topbar-dock{padding:6px 10px; gap:6px; border-radius:20px;}
-    .brand-glyph{width:30px; height:30px; border-radius:9px;}
+    .module.active.is-entering{animation:none; will-change:auto;}
+    .module.active.is-entering > .em-ribbon,
+    .module.active.is-entering > .studio-grid > .stage-chamber,
+    .module.active.is-entering > .studio-grid > .mobile-below-stage{
+      animation:modEnter var(--dur-swift) var(--ease-swift) both;
+      will-change:transform, opacity;
+    }
+    .topbar{padding:6px 8px 2px;}
+    .topbar-dock{padding:5px 8px; gap:5px; border-radius:18px;}
+    .brand-glyph{width:26px; height:26px; border-radius:8px;}
+    .brand-code{display:none;}
     .brand-title{font-size:.82rem;}
-    .wrap{padding:6px 10px 140px;}
-    .stage-chamber{border-radius:22px;}
-    .canvas-wrap{height:278px;}
-    .stage-overlay-top{top:10px; left:12px; right:12px; align-items:center; gap:8px;}
-    .ch-num{font-size:27px;}
+    .glass-icon{width:30px; height:30px;}
+    .tabs-wrap{
+      mask-image:none; -webkit-mask-image:none;
+    }
+    .tabs{
+      display:flex; flex-wrap:wrap; align-items:center; gap:3px;
+      padding:3px; border-radius:14px; width:100%; overflow:hidden;
+    }
+    .tab-sep{
+      flex-basis:100%; height:0; width:100%; margin:0; opacity:0;
+    }
+    .tab{
+      flex:1 1 0; min-width:0; justify-content:center;
+      padding:4.5px 2px; font-size:.68rem; gap:2.5px; border-radius:10px;
+    }
+    html[lang="en"] .tab{font-size:.64rem; gap:2px;}
+    .tab .code{font-size:.63rem;}
+    .tab.active::after{bottom:1.5px; width:10px; margin-left:-5px;}
+    .tab-pill{top:3px; bottom:auto; border-radius:10px;}
+    .wrap{padding:4px 8px calc(86px + env(safe-area-inset-bottom, 0px));}
+    .studio-grid{gap:10px;}
+    .stage-chamber{border-radius:18px;}
+    .canvas-wrap{height:232px;}
+    #m3 .canvas-wrap{height:196px;}
+    .stage-overlay-top{top:8px; left:10px; right:10px; align-items:center; gap:6px;}
+    .ch-num{font-size:24px;}
     .ch-meta{display:none;}
     .dyn-slot{position:static; transform:none; flex:1 1 auto; min-width:0; max-width:none;}
     .overlay-spacer{display:none;}
-    .dyn-pill{max-width:100%; font-size:.67rem; padding:4.5px 10px;}
-    button.act{width:30px; height:30px;}
-    .hud-strip{margin:0 10px 10px; border-radius:14px; grid-template-columns:repeat(2, minmax(0, 1fr)); padding:2px 4px;}
+    .dyn-pill{max-width:100%; font-size:.65rem; padding:4px 9px;}
+    button.act{width:34px; height:34px; touch-action:manipulation;}
+    .hud-strip{margin:0 8px 8px; border-radius:13px; grid-template-columns:repeat(2, minmax(0, 1fr)); padding:2px 4px;}
     .hud-strip.cols-3{grid-template-columns:repeat(3, minmax(0, 1fr));}
-    .hud-item{padding:8px 10px 9px;}
-    .hud-item b{font-size:.98rem;}
-    .hud-item::after{left:10px; bottom:3px;}
-    .em-ribbon{padding:6px 8px; border-radius:16px;}
-    .em-bar{display:flex; overflow-x:auto; scrollbar-width:none; gap:5px;}
+    .hud-item{padding:5px 8px 6px;}
+    .hud-label{font-size:9.5px; margin-bottom:2px;}
+    .hud-item b{font-size:.90rem;}
+    .hud-item::after{left:8px; bottom:2px;}
+    .em-ribbon{padding:4px 6px; border-radius:14px;}
+    .em-bar{
+      display:flex; overflow-x:auto; scrollbar-width:none; gap:5px; padding-right:16px;
+      mask-image:linear-gradient(to right, #000 0, #000 calc(100% - 20px), transparent 100%);
+      -webkit-mask-image:linear-gradient(to right, #000 0, #000 calc(100% - 20px), transparent 100%);
+    }
     .em-bar::-webkit-scrollbar{display:none;}
-    .em-band{flex:0 0 auto; min-width:74px; padding:5px 7px 7px;}
+    .em-band{flex:0 0 auto; min-width:68px; padding:4px 6px 5px;}
     .em-info{display:none;}
-    .view-bar{padding:3px 8px 6px;}
-    .view-seg button{padding:5px 9px; font-size:.69rem;}
+    .view-bar{padding:2px 6px 4px;}
+    .view-seg{max-width:100%; overflow-x:auto; scrollbar-width:none;}
+    .view-seg::-webkit-scrollbar{display:none;}
+    .view-seg button{padding:4.5px 8px; font-size:.68rem; white-space:nowrap;}
 
-    /* Native 3-Detent Draggable Bottom Sheet (Stage Pinned Visible Above!) */
+    /* Equation & Quick Presets Card Directly Below Stage */
+    .mobile-below-stage{
+      display:flex; flex-direction:column; gap:14px;
+      background:var(--sheet); border-radius:20px; padding:14px 16px 16px;
+      box-shadow:var(--sheet-shadow);
+    }
+    .mobile-below-stage .eq-section{padding-top:0; border-top:none;}
+    .mobile-below-stage .preset-box{padding-top:12px; border-top:1px solid var(--hairline);}
+
+    /* Collapsible Controls-Only Bottom Drawer (Zero Stage Cover; Reveal Equation/Presets on Collapse!) */
     .inspector{
       position:fixed; left:0; right:0; bottom:0; z-index:75;
-      height:80dvh; max-height:680px;
-      border-radius:24px 24px 0 0;
-      padding:0 16px calc(22px + env(safe-area-inset-bottom, 0px));
-      gap:14px;
+      height:auto; max-height:var(--sheet-max-h, 46dvh);
+      border-radius:20px 20px 0 0;
+      padding:0 14px calc(12px + env(safe-area-inset-bottom, 0px));
+      gap:8px;
       overflow-y:auto; overscroll-behavior:contain;
       box-shadow:0 -14px 40px -10px rgba(15,17,24,.28), 0 0 0 1px var(--hairline);
-      transform:translate3d(0, var(--sheet-y, 46%), 0);
+      transform:translate3d(0, var(--sheet-y, 0px), 0);
       transition:transform 280ms var(--ease-settle);
       will-change:transform;
     }
@@ -1577,27 +1683,47 @@
     .sheet-handle{
       position:sticky; top:0; z-index:10;
       display:flex; align-items:center; justify-content:space-between; gap:10px;
-      margin:0 -16px 2px; padding:10px 18px 8px;
+      margin:0 -14px 0; padding:8px 16px 5px;
       background:var(--sheet);
       touch-action:none; cursor:grab;
     }
+    .inspector .seg{padding:2.5px; border-radius:13px;}
+    .inspector .seg button{padding:4.5px 6px; font-size:.73rem; border-radius:10px;}
+    .inspector .seg .seg-thumb{top:2.5px; border-radius:10px;}
+    .inspector .seg.wrap-4{grid-template-columns:repeat(4, minmax(0, 1fr)); gap:2px;}
+    .inspector .seg.wrap-4 button{padding:4.5px 3px; font-size:.68rem;}
+    .inspector .controls{gap:7px;}
+    .inspector .ctrl-head{margin-bottom:1px;}
+    .inspector .ctrl-name{font-size:.76rem;}
+    .inspector .ctrl-val{font-size:.96rem;}
+    .inspector .t-track{height:20px;}
+    .inspector .switch-row{padding:1px 2px; font-size:.76rem;}
     .sheet-handle:active{cursor:grabbing;}
     .sheet-pill{
       position:absolute; left:50%; top:8px; transform:translateX(-50%);
       width:38px; height:4px; border-radius:99px;
       background:var(--hairline-strong);
+      transition:width 220ms var(--ease-settle), background 200ms ease, box-shadow 200ms ease;
+    }
+    .inspector.sheet-dragging .sheet-pill,
+    .inspector.sheet-nudge .sheet-pill{
+      width:52px; background:rgb(var(--phys-rgb));
+      box-shadow:0 0 10px rgba(var(--phys-rgb), .42);
     }
     .sheet-hint{
-      font-family:var(--font-mono); font-size:9.5px; font-weight:600;
-      letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
+      font-family:var(--font-mono); font-size:10.5px; font-weight:600;
+      letter-spacing:.02em; text-transform:none; color:var(--muted);
       padding-top:6px;
     }
     .sheet-detent-btn{
+      display:inline-flex; align-items:center; gap:4px;
       border:none; background:var(--seg-well); color:var(--ink-soft);
-      border-radius:999px; padding:3px 9px; margin-top:4px;
-      font-family:var(--font-mono); font-size:9.5px; font-weight:600;
-      cursor:pointer;
+      border-radius:999px; padding:4px 10px 4px 11px; margin-top:4px;
+      font-family:var(--font-mono); font-size:10px; font-weight:600;
+      cursor:pointer; touch-action:manipulation;
     }
+    .sheet-chev{width:11px; height:11px; flex-shrink:0; transition:transform 260ms var(--ease-settle);}
+    .inspector.is-peek .sheet-chev{transform:rotate(180deg);}
   }
 </style>
 </head>
@@ -2221,7 +2347,7 @@ const I18N={
     appTitle:'Waves Studio',
     tab1:'Progressive', tab2:'Doppler', tab3:'Polarisation',
     tab4:'Stationary', tab5:'Diffraction', tab6:'Double-Slit', tab7:'Grating',
-    formulaTag:'Equation', eqHint:'Hover or drag symbols', presetTag:'Quick Presets',
+    formulaTag:'Equation', eqHint:'Hover or drag symbols', eqHintTouch:'Drag symbols left/right', presetTag:'Quick Presets',
     pause:'Pause', play:'Play', reset:'Reset',
     m1BtnT:'Transverse', m1BtnL:'Longitudinal', m1BtnC:'CRO',
     m1LblA:'Amplitude A', m1LblL:'Wavelength λ', m1LblF:'Frequency f', m1LblDx:'Probe Δx',
@@ -2300,94 +2426,94 @@ const I18N={
   zh:{
     docTitle:'CIE AS 物理 (9702) 波动实验室',
     appTitle:'波动实验室',
-    tab1:'行波示波', tab2:'多普勒', tab3:'电磁偏振',
-    tab4:'驻波实验', tab5:'单缝衍射', tab6:'杨氏双缝', tab7:'衍射光栅',
-    formulaTag:'核心公式', eqHint:'悬停高亮 · 左右拖字母调参', presetTag:'一键经典预设',
+    tab1:'行波与示波', tab2:'多普勒', tab3:'电磁与偏振',
+    tab4:'驻波', tab5:'波的衍射', tab6:'杨氏双缝', tab7:'衍射光栅',
+    formulaTag:'核心公式', eqHint:'悬停联动 · 拖拽符号调参', eqHintTouch:'左右拖拽符号调参', presetTag:'经典预设',
     pause:'暂停', play:'继续', reset:'重置',
     m1BtnT:'横波', m1BtnL:'纵波', m1BtnC:'CRO 示波器',
     m1LblA:'振幅 A', m1LblL:'波长 λ', m1LblF:'频率 f', m1LblDx:'探针间距 Δx',
     m1LblP:'波源功率 P', m1LblR:'传播距离 r',
-    m1LblV0:'峰值电压 V₀', m1LblTb:'时基 Time-base', m1LblYg:'增益 Y-gain',
-    v1Yx:'y–x 波形 (距离)', v1Yt:'y–t 时间 (P & Q)', v1Int:'I = P/A 光强扩散',
-    v1CroLive:'实时扫描', v1CroCal:'格数测量卡尺',
-    m1RoV:'波速 v', m1RoT:'周期 T', m1RoI:'相对光强 I/I₀', m1RoPh:'相位差 Δφ',
-    m1RoIntI:'光强 I', m1RoIntA:'球面面积 4πr²', m1RoIntRel:'相对光强 (比1m)', m1RoIntAmp:'相对振幅 (∝ 1/r)',
+    m1LblV0:'峰值电压 V₀', m1LblTb:'扫描时基', m1LblYg:'Y 轴增益',
+    v1Yx:'y–x 波形图', v1Yt:'y–t 振动图 (P / Q)', v1Int:'球面波强 (I = P/A)',
+    v1CroLive:'实时波形', v1CroCal:'格数卡尺 (T & V₀)',
+    m1RoV:'波速 v', m1RoT:'周期 T', m1RoI:'相对强度 I/I₀', m1RoPh:'相位差 Δφ',
+    m1RoIntI:'波强 I', m1RoIntA:'球面积 4πr²', m1RoIntRel:'相对强度 (比 1 m)', m1RoIntAmp:'相对振幅 (∝ 1/r)',
     m1RoCroF:'频率 f', m1RoCroT:'周期 T', m1RoCroDiv:'周期占格', m1RoCroPk:'峰值占格',
-    m1Note:'<b>行波</b>传递能量但不净迁移介质。底部可切换：<b>y–x 波形</b>（读波长 λ；纵波负斜率过零为密部 C、正斜率过零为疏部 R）、<b>y–t 时间</b>（双质点 P/Q 读周期 T 与相位差）及 <b>I = P/(4πr²)</b> 球面光强扩散。',
-    m1NoteCro:'<b>CRO 读数要点：</b>周期 <b>T = 横向格数 × time-base</b>，频率 <b>f = 1/T</b>，峰值电压 <b>V₀ = 纵向格数 × y-gain</b>。可切至「格数测量卡尺」直观读格。',
-    m1CvYX:'y–x 位移–距离', m1CvLong:'纵波质点 + 对齐 y–x 位移图', m1CvYT:'y–t 位移–时间 (P & Q 对比)',
-    m1Hint:'拖波形调 A · 拖 Q 点调 Δx', m1HintYt:'同屏对比质点 P 与 Q 的时间振动与相位差',
-    m1HintInt:'横向拖动球壳探测器实时改变距离 r', m1HintCro:'CRO 示波器 · 悬停公式字母联动高亮',
-    v2Wave:'声波波前', v2Graph:'频率图像 (fₒ–t & fₒ–vₛ)',
-    m2BtnP:'经过观察者', m2BtnT:'逼近', m2BtnA:'远离',
+    m1Note:'<b>行波</b>传递能量但不伴随介质净迁移。底部可切换：<b>y–x 波形图</b>（读波长 λ；纵波负斜率过零为密部 C、正斜率过零为疏部 R）、<b>y–t 振动图</b>（对比质点 P、Q 的周期 T 与相位差）及 <b>I = P/(4πr²)</b> 球面波强分布。',
+    m1NoteCro:'<b>CRO 读数要点：</b>周期 <b>T = 横向格数 × 时基</b>，频率 <b>f = 1/T</b>，峰值电压 <b>V₀ = 纵向格数 × Y 轴增益</b>。切换至「格数卡尺」可直观读格。',
+    m1CvYX:'y–x 位移–距离图', m1CvLong:'纵波质点分布 + 对应 y–x 位移图', m1CvYT:'y–t 位移–时间图（质点 P 与 Q）',
+    m1Hint:'拖动波形调振幅 A · 拖动 Q 点调间距 Δx', m1HintYt:'同屏对比质点 P、Q 的振动与相位差',
+    m1HintInt:'左右拖动球面探测器改变距离 r', m1HintCro:'示波器实时轨迹 · 悬停公式符号高亮读数',
+    v2Wave:'声波波前', v2Graph:'频率曲线 (fₒ–t / fₒ–vₛ)',
+    m2BtnP:'经过观察者', m2BtnT:'靠近', m2BtnA:'远离',
     m2LblFs:'声源频率 fₛ', m2LblVs:'声源速度 vₛ', m2LblV:'声速 v',
-    m2RoFa:'逼近频率 fₒ', m2RoFr:'远离频率 fₒ', m2RoLf:'前方 λ / λ₀', m2RoLb:'后方 λ / λ₀',
-    m2Note:'CIE 9702 仅考<b>运动声源 + 静止观察者</b>：fₒ = fₛ · v / (v ∓ vₛ)。经过观察者瞬间频率呈阶跃陡降，且 fₒ 随 vₛ 呈<b>非线性</b>变化。',
-    m2CvSrcR:'声源 →', m2CvSrcL:'← 声源', m2CvObs:'观察者', m2CvGraph:'fₒ–t 阶跃图', m2CvVs:'fₒ–vₛ 非线性曲线',
-    m2Hint:'运动声源 · 静止观察者', m2HintG:'经过观察者阶跃图 + fₒ 随 vₛ 非线性曲线',
-    m2App:'正在逼近 · 音调升高', m2Rec:'正在远离 · 音调降低',
-    v3Bench:'3D 偏振光路', v3Curve:'马吕斯曲线 (I & A)',
-    m3Btn2:'2 片偏振片', m3Btn3:'3 片串联',
-    m3LblA2:'检偏角 θ', m3LblA3:'中间片夹角 θ',
-    m3RoI:'相对光强 I / I₀', m3RoA:'振幅比 A / A₀', m3RoT:'透射率',
+    m2RoFa:'靠近频率 fₒ', m2RoFr:'远离频率 fₒ', m2RoLf:'前方 λ / λ₀', m2RoLb:'后方 λ / λ₀',
+    m2Note:'CIE 9702 仅考查<b>运动声源 + 静止观察者</b>：fₒ = fₛ · v / (v ∓ vₛ)。声源经过观察者瞬间，观测频率呈阶跃下降，且 fₒ 随 vₛ 呈<b>非线性</b>变化。',
+    m2CvSrcR:'声源 →', m2CvSrcL:'← 声源', m2CvObs:'观察者', m2CvGraph:'fₒ–t 频率阶跃图', m2CvVs:'fₒ–vₛ 非线性曲线',
+    m2Hint:'运动声源 · 静止观察者', m2HintG:'经过观察者阶跃图与 fₒ–vₛ 非线性曲线',
+    m2App:'正在靠近 · 音调升高', m2Rec:'正在远离 · 音调降低',
+    v3Bench:'3D 偏振光路', v3Curve:'马吕斯曲线 (I / A)',
+    m3Btn2:'2 片偏振片', m3Btn3:'3 片偏振片',
+    m3LblA2:'检偏器夹角 θ', m3LblA3:'中间片夹角 θ',
+    m3RoI:'相对光强 I / I₀', m3RoA:'相对振幅 A / A₀', m3RoT:'透射率',
     m3RoW:'适用波型', m3WaveType:'仅横波',
-    m3Note:'<b>偏振</b>证明电磁波是横波（纵波不能偏振）。可切至<b>马吕斯曲线</b>同屏对比 <b>I/I₀ = cos²θ</b> 与 <b>A/A₀ = |cosθ|</b>，避免 Paper 1 混淆光强与振幅。',
-    emPrefix:'自由空间 λ', emAll:'横波 · c = <b>3.0 × 10⁸ m s⁻¹</b>',
+    m3Note:'<b>偏振</b>证明电磁波为横波（纵波不能发生偏振）。切换至<b>马吕斯曲线</b>可同屏对比 <b>I/I₀ = cos²θ</b> 与 <b>A/A₀ = |cosθ|</b>，避免混淆光强与振幅。',
+    emPrefix:'真空波长 λ', emAll:'均为横波 · c = <b>3.0 × 10⁸ m s⁻¹</b>',
     m3CvP1:'起偏器 0°', m3CvA1:'检偏器', m3CvA2:'检偏器 90°',
-    m3Hint:'直接拖转 3D 玻璃检偏片', m3HintC:'在曲线上横向拖动改 θ · 对比光强 I 与振幅 A',
-    m3Max:'0° · 最大透射 (100%)', m3Half:'45° · 半光强临界点 (50%)', m3Ext:'90° · 完全消光 (0%)', m3Peak3:'45° · 三片串联峰值 (25%)',
-    v4Live:'实验装置', v4Graph:'图形法 (0–3T/4)', v4Phase:'X/Y 相位 (y–t)',
+    m3Hint:'直接拖动旋转 3D 检偏片', m3HintC:'沿曲线左右拖动调节 θ · 对比光强 I 与振幅 A',
+    m3Max:'0° · 最大透射 (100%)', m3Half:'45° · 半光强点 (50%)', m3Ext:'90° · 完全消光 (0%)', m3Peak3:'45° · 三片串联透射峰值 (25%)',
+    v4Live:'实验装置', v4Graph:'图形叠加法 (0–3T/4)', v4Phase:'相位对比 (X / Y)',
     m4BtnS:'绷紧弦', m4BtnC:'闭口管', m4BtnO:'开口管', m4BtnM:'微波',
     m4Chk:'显示两列反向行波',
     m4LblN:'谐波序号 n', m4LblL:'长度 L',
     m4RoL:'波长 λ', m4RoNs:'相邻波节距 (λ/2)', m4RoNd:'波节数 (N)', m4RoAn:'波腹数 (A)',
-    m4Note:'由两列同频、同幅、反向行波<b>叠加</b>形成。切至<b>图形法</b>查看 0~3T/4 矢量叠加证明，切至<b>X/Y 相位</b>验证同波腹环内<b>同相 (0°)</b>、跨波节<b>反相 (180°)</b>。',
-    m4CvModes:{string:'绷紧弦 (N — N)',closed:'闭口管 (N — A)',open:'开口管 (A — A)',microwave:'微波反射'},
-    m4CvPlate:'反射板',
-    m4Hint:'点击波形拨动 · 拖动右端边界改 L',
-    m4HintG:'8.1(3) 图形法：0、T/4、T/2、3T/4 四时刻两列行波矢量叠加',
-    m4HintP:'拖动驻波上的 X 与 Y 探针，观察同环同相 / 跨节反相',
-    v5Gap:'单缝水波槽', v5Comp:'w≈λ 与 w≫λ 对比', v5Edge:'障碍物绕射',
+    m4Note:'由两列同频、同幅、反向传播的行波<b>叠加</b>形成。切换至<b>图形叠加法</b>查看 0–3T/4 矢量合成，切换至<b>相位对比</b>验证同波腹环内<b>同相 (0°)</b>、跨奇数波节<b>反相 (180°)</b>。',
+    m4CvModes:{string:'绷紧弦 (N — N)',closed:'闭口管 (N — A)',open:'开口管 (A — A)',microwave:'微波反射驻波'},
+    m4CvPlate:'金属反射板',
+    m4Hint:'点击驻波激发共振 · 拖动右端改变长度 L',
+    m4HintG:'图形叠加法：0、T/4、T/2、3T/4 四时刻两列行波矢量合成',
+    m4HintP:'拖动探针 X、Y 观察同环同相与跨节反相',
+    v5Gap:'单缝水波槽', v5Comp:'w ≈ λ 与 w ≫ λ 对比', v5Edge:'障碍物边缘绕射',
     m5LblW:'缝宽 w', m5LblL:'波长 λ',
-    m5RoR:'缝宽波长比 w / λ', m5RoD:'衍射程度', m5RoV:'波速与 λ', m5Unchanged:'保持不变',
-    m5ExtMax:'最显著', m5ExtMod:'中等', m5ExtMin:'极微弱',
-    m5CvLam:'过缝不变',
-    m5Hint:'直接上下拖动挡板缝口改变 w',
-    m5HintC:'同波长波速对照：窄缝 (w≈λ) 强扩散 vs 宽缝 (w≫λ) 直射阴影',
-    m5HintE:'波前绕过障碍物边缘进入几何阴影区 · 波长与波速不变',
-    m5Snap:'w ≈ λ · 达到最显著衍射临界',
-    m5Note:'当缝宽 <b>w ≈ λ</b>（或 w &lt; λ）时衍射最明显；当 <b>w ≫ λ</b> 时近似直线传播。波经过障碍物边缘也会发生绕射；衍射不改变波速、频率与波长。',
+    m5RoR:'缝宽波长比 w / λ', m5RoD:'衍射程度', m5RoV:'波速与波长', m5Unchanged:'保持不变',
+    m5ExtMax:'最显著', m5ExtMod:'中等', m5ExtMin:'较微弱',
+    m5CvLam:'过缝后不变',
+    m5Hint:'上下拖动挡板边缘直接调节缝宽 w',
+    m5HintC:'同波长波速对照：窄缝强扩散 vs 宽缝近似直线传播',
+    m5HintE:'波前绕过障碍物边缘进入几何阴影区 · 波速与波长不变',
+    m5Snap:'w ≈ λ · 达到最显著衍射条件',
+    m5Note:'当缝宽 <b>w ≈ λ</b>（或 w &lt; λ）时衍射最显著；当 <b>w ≫ λ</b> 时近似直线传播。波经过障碍物边缘也会发生绕射；衍射不改变波速、频率与波长。',
     v6Bench:'双缝光路', v6Super:'P 点叠加 (y–t)', v6Ripple:'双波源波前',
-    m6LblL:'波长 λ', m6LblA:'双缝间距 a', m6LblD:'缝屏距 D',
-    m6Coh:'相干波源 (恒定相位差)', m6AmpR:'振幅比 A₂/A₁',
-    m6RoX:'条纹间距 x', m6RoS:'5 条纹跨度 (4x)', m6RoDr:'波程差 Δr', m6RoSt:'干涉状态',
-    m6StC:'相长 (亮纹)', m6StD:'相消 (暗纹)', m6StI:'中间过渡', m6StInc:'条纹消失',
-    m6CvInt:'光强 I', m6CvScr:'观察屏', m6CvLaser:'激光',
-    m6Hint:'可直拖狭缝 a / 观察屏 D / 探测 P 点',
-    m6HintS:'P 点两列波矢量叠加 y₁+y₂ · 可测试非相干与不等幅条件',
-    m6HintR:'水波/声波/微波双相干点波源 · 腹线(亮)与节线(暗)',
-    m6Note:'清晰条纹要求波源<b>相干</b>且振幅相近。相长：Δr = <b>nλ</b>；相消：Δr = <b>(n + ½)λ</b>。底部可切换查看 P 点双波时间叠加及双波源圆形波前腹线/节线。',
-    v7Angle:'量角器角度', v7Screen:'平屏测波长 (2y, D)',
+    m6LblL:'波长 λ', m6LblA:'双缝间距 a', m6LblD:'缝屏距离 D',
+    m6Coh:'相干波源（恒定相位差）', m6AmpR:'振幅比 A₂ / A₁',
+    m6RoX:'条纹间距 x', m6RoS:'5 条亮纹跨度 (4x)', m6RoDr:'波程差 Δr', m6RoSt:'干涉类型',
+    m6StC:'相长（亮纹）', m6StD:'相消（暗纹）', m6StI:'中间过渡', m6StInc:'条纹消失',
+    m6CvInt:'光强分布 I', m6CvScr:'观察屏', m6CvLaser:'激光',
+    m6Hint:'直接拖动双缝 a、观察屏 D 或移动探测点 P',
+    m6HintS:'P 点矢量叠加 y₁ + y₂ · 可切换相干性与振幅比',
+    m6HintR:'双相干点波源波前 · 腹线（相长）与节线（相消）',
+    m6Note:'清晰稳定的干涉条纹要求波源<b>相干</b>且振幅相近。相长条件：Δr = <b>nλ</b>；相消条件：Δr = <b>(n + ½)λ</b>。底部可切换查看 P 点时间叠加及双波源圆形波前。',
+    v7Angle:'衍射角量角器', v7Screen:'平屏测波长 (2y, D)',
     m7BtnM:'单色光', m7BtnW:'白光光谱',
     m7LblN:'刻线密度 N', m7LblL:'波长 λ', m7LblD:'光栅屏距 D',
-    m7RoD:'光栅常数 d', m7RoT1:'一级角 θ₁', m7RoNm:'最高级数 n_max', m7RoTot:'总亮纹数',
+    m7RoD:'光栅常数 d', m7RoT1:'一级衍射角 θ₁', m7RoNm:'最高级数 nₘₐₓ', m7RoTot:'可见亮纹总数',
     m7Ro2y:'对称跨度 2yₙ', m7RoYn:'n 级斑距 yₙ',
-    m7None:'无', m7Cont:'连续光谱', m7CvWhite:'白光', m7CvMono:'激光', m7CvGr:'光栅', m7CvZero:'n=0 (白)',
-    m7Hint:'悬停任意衍射光线查看级数详情',
-    m7HintS:'点击平屏任意光斑测 2y · 注意平屏光斑外疏内密非均匀',
-    m7Note:'先换算 <b>d = 1 / (N × 10³)</b>。在「平屏测波长」视图中测对称两级跨度 <b>2y</b> 以减小误差，由 <b>tan θ = y / D</b> 求 θ 后代入 <b>d sin θ = nλ</b>；平屏上高阶光斑间距随角度增大而变宽。',
+    m7None:'无', m7Cont:'连续光谱', m7CvWhite:'白光', m7CvMono:'激光', m7CvGr:'光栅', m7CvZero:'n = 0（白光）',
+    m7Hint:'悬停任意衍射光线查看该级数参数',
+    m7HintS:'点击平屏光斑测量跨度 2y · 注意条纹内密外疏',
+    m7Note:'先将刻线密度换算为 <b>d = 1 / (N × 10³)</b>。在「平屏测波长」视图中测对称两级跨度 <b>2y</b> 以减小误差，由 <b>tan θ = y / D</b> 求 θ 后代入 <b>d sin θ = nλ</b>；平屏上高阶光斑呈内密外疏分布。',
     colors:{Violet:'紫光',Blue:'蓝光',Cyan:'青光',Green:'绿光',Yellow:'黄光',Orange:'橙光',Red:'红光'}
   }
 };
 
 const EM_BANDS=[
-  {en:'Radio',zh:'无线电波',wl:'> 10⁻¹ m',col:'#64748b',rgb:'100,116,139',useEn:'Broadcasting & comms',useZh:'广播与远距通信'},
-  {en:'Microwave',zh:'微波',wl:'10⁻¹–10⁻³ m',col:'#8b5cf6',rgb:'139,92,246',useEn:'Satellites & standing waves',useZh:'卫星与驻波实验'},
-  {en:'Infrared',zh:'红外',wl:'10⁻³–7×10⁻⁷ m',col:'#f43f5e',rgb:'244,63,94',useEn:'Thermal imaging & fibres',useZh:'热成像与光纤'},
-  {en:'Visible',zh:'可见光',wl:'400–700 nm',col:'#10b981',rgb:'16,185,129',useEn:'Double-slit & grating labs',useZh:'双缝与光栅实验'},
-  {en:'UV',zh:'紫外',wl:'4×10⁻⁷–10⁻⁸ m',col:'#6366f1',rgb:'99,102,241',useEn:'Fluorescence & photoelectric',useZh:'荧光与光电效应'},
-  {en:'X-ray',zh:'X 射线',wl:'10⁻⁸–10⁻¹² m',col:'#0ea5e9',rgb:'14,165,233',useEn:'Medical imaging & crystals',useZh:'医学拍片与晶体'},
-  {en:'γ-ray',zh:'γ 射线',wl:'< 10⁻¹² m',col:'#14b8a6',rgb:'20,184,166',useEn:'Nuclear decay & radiotherapy',useZh:'核衰变与放疗'}
+  {en:'Radio',zh:'无线电波',wl:'> 10⁻¹ m',col:'#64748b',rgb:'100,116,139',useEn:'Broadcasting & comms',useZh:'广播与无线通信'},
+  {en:'Microwave',zh:'微波',wl:'10⁻¹–10⁻³ m',col:'#8b5cf6',rgb:'139,92,246',useEn:'Satellites & standing waves',useZh:'卫星通信与驻波实验'},
+  {en:'Infrared',zh:'红外线',wl:'10⁻³–7×10⁻⁷ m',col:'#f43f5e',rgb:'244,63,94',useEn:'Thermal imaging & fibres',useZh:'热成像与光纤通信'},
+  {en:'Visible',zh:'可见光',wl:'400–700 nm',col:'#10b981',rgb:'16,185,129',useEn:'Double-slit & grating labs',useZh:'双缝干涉与光栅实验'},
+  {en:'UV',zh:'紫外线',wl:'4×10⁻⁷–10⁻⁸ m',col:'#6366f1',rgb:'99,102,241',useEn:'Fluorescence & photoelectric',useZh:'荧光检测与光电效应'},
+  {en:'X-ray',zh:'X 射线',wl:'10⁻⁸–10⁻¹² m',col:'#0ea5e9',rgb:'14,165,233',useEn:'Medical imaging & crystals',useZh:'医学影像与晶体衍射'},
+  {en:'γ-ray',zh:'γ 射线',wl:'< 10⁻¹² m',col:'#14b8a6',rgb:'20,184,166',useEn:'Nuclear decay & radiotherapy',useZh:'核衰变与放射治疗'}
 ];
 
 let lang=(()=>{try{return localStorage.getItem('cie9702_lang')==='zh'?'zh':'en';}catch{return 'en';}})();
@@ -2427,13 +2553,13 @@ const MODULE_ACCENTS={
 };
 
 const CHAPTER_META={
-  m1:{maj:'7',min:'1',en:'Progressive Waves',enSub:'Waves, Intensity & CRO',zh:'行波与示波器',zhSub:'横波 · 纵波 · 示波器'},
-  m2:{maj:'7',min:'3',en:'Doppler Effect',enSub:'Moving Sound Source',zh:'声波多普勒效应',zhSub:'运动声源与波前'},
-  m3:{maj:'7',min:'5',en:'EM & Polarisation',enSub:"Spectrum & Malus's Law",zh:'电磁波谱与偏振',zhSub:'七波段与马吕斯定律'},
-  m4:{maj:'8',min:'1',en:'Stationary Waves',enSub:'Nodes, Antinodes & Harmonics',zh:'驻波与谐波',zhSub:'波节 · 波腹与共振'},
-  m5:{maj:'8',min:'2',en:'Diffraction',enSub:'Ripple Tank & Edge Spreading',zh:'水波槽衍射',zhSub:'狭缝与障碍物绕射'},
-  m6:{maj:'8',min:'3',en:"Young's Double-Slit",enSub:'Two-Source Interference',zh:'杨氏双缝干涉',zhSub:'双相干源叠加'},
-  m7:{maj:'8',min:'4',en:'Diffraction Grating',enSub:'Multiple-Slit Spectra',zh:'衍射光栅',zhSub:'多缝分光与平屏测波长'}
+  m1:{maj:'7',min:'1',en:'Progressive Waves',enSub:'Waves, Intensity & CRO',zh:'行波与示波器',zhSub:'横波 · 纵波 · 波强 · 示波器'},
+  m2:{maj:'7',min:'3',en:'Doppler Effect',enSub:'Moving Sound Source',zh:'声波多普勒效应',zhSub:'运动声源 · 静止观察者'},
+  m3:{maj:'7',min:'5',en:'EM & Polarisation',enSub:"Spectrum & Malus's Law",zh:'电磁波谱与偏振',zhSub:'电磁波七波段 · 马吕斯定律'},
+  m4:{maj:'8',min:'1',en:'Stationary Waves',enSub:'Nodes, Antinodes & Harmonics',zh:'驻波与谐波',zhSub:'波节 · 波腹与共振模式'},
+  m5:{maj:'8',min:'2',en:'Diffraction',enSub:'Ripple Tank & Edge Spreading',zh:'波的衍射',zhSub:'水波槽狭缝与障碍物绕射'},
+  m6:{maj:'8',min:'3',en:"Young's Double-Slit",enSub:'Two-Source Interference',zh:'杨氏双缝干涉',zhSub:'双相干波源干涉与叠加'},
+  m7:{maj:'8',min:'4',en:'Diffraction Grating',enSub:'Multiple-Slit Spectra',zh:'衍射光栅',zhSub:'多缝分光 · 平屏测量波长'}
 };
 function syncChapterMeta(){
   document.querySelectorAll('.stage-chapter[data-ch]').forEach(el=>{
@@ -3054,8 +3180,8 @@ function refreshDynDefault(mod){
     if(S.view1==='int'){setDynPill('m1',T('m1HintInt'),false); return;}
     const deg=(S.dx1/S.l1)*360;
     const mod360=((deg%360)+360)%360;
-    if(Math.abs(mod360-180)<4) setDynPill('m1', lang==='zh'?'Δφ = 180° · 完全反相 (Antiphase)':'Δφ = 180° · Exact Antiphase', true);
-    else if(deg>10 && (mod360<4||mod360>356)) setDynPill('m1', lang==='zh'?'Δφ = 360° · 完全同相 (In Phase)':'Δφ = 360° · Exact In Phase', true);
+    if(Math.abs(mod360-180)<4) setDynPill('m1', lang==='zh'?'Δφ = 180° · 完全反相':'Δφ = 180° · Exact Antiphase', true);
+    else if(deg>10 && (mod360<4||mod360>356)) setDynPill('m1', lang==='zh'?'Δφ = 360° · 完全同相':'Δφ = 360° · Exact In Phase', true);
     else if(Math.abs(mod360-90)<4) setDynPill('m1', lang==='zh'?'Δφ = 90° · 正交相位 (π/2)':'Δφ = 90° · Quadrature (π/2)', true);
     else setDynPill('m1', S.view1==='yt'?T('m1HintYt'):T('m1Hint'), false);
   } else if(mod==='m2'){
@@ -3251,7 +3377,8 @@ function renderPillState(st){
   const dynSx=Math.max(0.76, Math.min(1.34, st.sx * (1 + stretchX)));
   const dynSy=Math.max(0.72, Math.min(1.32, st.sy - stretchX*0.36 + stretchY*0.42));
   const drawX=st.x + st.px;
-  const drawY=st.isTabBar ? st.py : (st.y + st.py);
+  const twoD=!st.isTabBar || window.innerWidth<=640;
+  const drawY=twoD ? (st.y + st.py) : st.py;
   st.thumb.style.transform=`translate3d(${drawX.toFixed(2)}px, ${drawY.toFixed(2)}px, 0) rotate(${totalRot.toFixed(2)}deg) scale(${dynSx.toFixed(4)}, ${dynSy.toFixed(4)})`;
 
   // Lock active button label 1:1 to the bouncing frosted glass pill (zero white-vs-blue split!)
@@ -3275,14 +3402,16 @@ function syncSegThumb(box, snap=false){
     resetDropTransform(st.activeEl);
   }
   st.activeEl=active;
-  if(!st.isTabBar && st.baseTop===undefined)st.baseTop=parseFloat(getComputedStyle(st.thumb).top)||3;
+  const twoD=!st.isTabBar || window.innerWidth<=640;
+  if(twoD && st.baseTop===undefined)st.baseTop=parseFloat(getComputedStyle(st.thumb).top)||3;
   const nx=active.offsetLeft;
-  const ny=st.isTabBar ? 0 : (active.offsetTop - st.baseTop);
+  const ny=twoD ? (active.offsetTop - st.baseTop) : 0;
   const nw=active.offsetWidth, nh=active.offsetHeight;
   const moved=Math.abs(nx-st.tx)>1 || Math.abs(ny-st.ty)>1;
   st.tx=nx; st.ty=ny; st.tw=nw; st.th=nh;
   if(Math.abs(st.w-nw)>0.5 || !st.init){st.w=nw; st.thumb.style.width=nw.toFixed(1)+'px';}
-  if(!st.isTabBar && (Math.abs(st.h-nh)>0.5 || !st.init)){st.h=nh; st.thumb.style.height=nh.toFixed(1)+'px';}
+  if(twoD){if(Math.abs(st.h-nh)>0.5 || !st.init){st.h=nh; st.thumb.style.height=nh.toFixed(1)+'px';}}
+  else if(st.thumb.style.height){st.thumb.style.height='';}
   if(snap || !st.init || reducedMotion.matches){
     st.x=nx; st.vx=0; st.y=ny; st.vy=0;
     st.px=0; st.vpx=0; st.tpx=0; st.py=0; st.vpy=0; st.tpy=0;
@@ -3309,7 +3438,7 @@ function stepSegSprings(dt){
     let alive=false;
     const kPos=st.sliding?380:310, dPos=st.sliding?21:14.8;
     alive=stepHarmonic(st,'x','vx',st.tx,dt,kPos,dPos)||alive;
-    if(!st.isTabBar)alive=stepHarmonic(st,'y','vy',st.ty,dt,kPos,dPos)||alive;
+    if(!st.isTabBar || window.innerWidth<=640)alive=stepHarmonic(st,'y','vy',st.ty,dt,kPos,dPos)||alive;
     // High-bounce out-of-phase water-droplet jelly springs (zeta ~ 0.18!)
     alive=stepHarmonic(st,'sx','vsx',st.tsx,dt,460,7.8)||alive;
     alive=stepHarmonic(st,'sy','vsy',st.tsy,dt,460,7.8)||alive;
@@ -3338,10 +3467,11 @@ function bindLiquidSlideBar(bar, itemSelector, isTabBar=false){
   const getItems=()=>Array.from(bar.querySelectorAll(itemSelector));
   const hitItem=(clientX, clientY)=>{
     const items=getItems();
+    const padY=(isTabBar && window.innerWidth<=640)?2:26;
     let best=null, bestD=Infinity;
     for(const it of items){
       const r=it.getBoundingClientRect();
-      if(clientX>=r.left && clientX<=r.right && clientY>=r.top-26 && clientY<=r.bottom+26)return it;
+      if(clientX>=r.left && clientX<=r.right && clientY>=r.top-padY && clientY<=r.bottom+padY)return it;
       const cx=(r.left+r.right)/2, cy=(r.top+r.bottom)/2;
       const d=Math.hypot(clientX-cx, (clientY-cy)*1.8);
       if(d<bestD){bestD=d; best=it;}
@@ -3464,11 +3594,12 @@ function bindLiquidSlideBar(bar, itemSelector, isTabBar=false){
     const hr=hit.getBoundingClientRect();
     const pullOff=Math.max(-10, Math.min(10, (e.clientX-(hr.left+hr.width/2))*0.20));
 
-    if(!isTabBar && st.baseTop===undefined)st.baseTop=parseFloat(getComputedStyle(st.thumb).top)||3;
+    const twoD=!isTabBar || window.innerWidth<=640;
+    if(twoD && st.baseTop===undefined)st.baseTop=parseFloat(getComputedStyle(st.thumb).top)||3;
     st.tx=hit.offsetLeft + pullOff;
-    st.ty=isTabBar ? 0 : (hit.offsetTop - st.baseTop);
+    st.ty=twoD ? (hit.offsetTop - st.baseTop) : 0;
     if(Math.abs(st.w-hit.offsetWidth)>0.5){st.w=hit.offsetWidth; st.thumb.style.width=st.w.toFixed(1)+'px';}
-    if(!isTabBar && Math.abs(st.h-hit.offsetHeight)>0.5){st.h=hit.offsetHeight; st.thumb.style.height=st.h.toFixed(1)+'px';}
+    if(twoD && Math.abs(st.h-hit.offsetHeight)>0.5){st.h=hit.offsetHeight; st.thumb.style.height=st.h.toFixed(1)+'px';}
     st.thumb.style.setProperty('--lx', Math.max(4,Math.min(hr.width-4,e.clientX-hr.left)).toFixed(1)+'px');
     st.thumb.style.setProperty('--ly', (hr.height*0.5).toFixed(1)+'px');
     st.active=true;
@@ -3520,73 +3651,73 @@ function bindLiquidSlideBar(bar, itemSelector, isTabBar=false){
    ========================================================================== */
 const PRESETS={
   m1:[
-    {en:'Antiphase 180°', zh:'完全反相 180°', sub:'Δx = λ/2 · y–x wave', subZh:'Δx = λ/2 · 位移距离图', modeBox:'m1Modes', mode:'transverse', viewBox:'v1Modes', view:'yx',
+    {en:'Antiphase 180°', zh:'完全反相 180°', sub:'Δx = λ/2 · y–x wave', subZh:'Δx = λ/2 · y–x 波形图', modeBox:'m1Modes', mode:'transverse', viewBox:'v1Modes', view:'yx',
       vals:{a1:['s1a',2.0], l1:['s1l',8.0], f1:['s1f',1.0], dx1:['s1dx',4.0]}},
-    {en:'2×A ⇒ 4×I', zh:'双倍振幅 4×光强', sub:'I ∝ A² · 360° in phase', subZh:'I ∝ A² · 360° 同相', modeBox:'m1Modes', mode:'transverse', viewBox:'v1Modes', view:'yx',
+    {en:'2×A ⇒ 4×I', zh:'振幅加倍 · 4×强度', sub:'I ∝ A² · 360° in phase', subZh:'I ∝ A² · 360° 同相', modeBox:'m1Modes', mode:'transverse', viewBox:'v1Modes', view:'yx',
       vals:{a1:['s1a',4.0], l1:['s1l',8.0], f1:['s1f',1.0], dx1:['s1dx',8.0]}},
-    {en:'Longitudinal C/R', zh:'纵波密疏 C/R', sub:'Aligned y–x crossings', subZh:'对齐 y–x 过零点', modeBox:'m1Modes', mode:'longitudinal', viewBox:'v1Modes', view:'yx',
+    {en:'Longitudinal C/R', zh:'纵波密部与疏部', sub:'Aligned y–x crossings', subZh:'对应 y–x 过零点', modeBox:'m1Modes', mode:'longitudinal', viewBox:'v1Modes', view:'yx',
       vals:{a1:['s1a',2.5], l1:['s1l',8.0], f1:['s1f',0.8], dx1:['s1dx',4.0]}},
-    {en:'CRO 50 Hz Lab', zh:'CRO 50Hz 读格', sub:'5 ms/div · 2 V/div', subZh:'5 ms/格 · 2 V/格', modeBox:'m1Modes', mode:'cro', viewBox:'v1CroModes', view:'cal',
+    {en:'CRO 50 Hz Lab', zh:'示波器 50 Hz 读格', sub:'5 ms/div · 2 V/div', subZh:'5 ms/格 · 2 V/格', modeBox:'m1Modes', mode:'cro', viewBox:'v1CroModes', view:'cal',
       vals:{v01:['s1v0',6.0], f1:['s1f',0.5], tb1:['s1tb',5.0], yg1:['s1yg',2.0]}}
   ],
   m2:[
     {en:'Ambulance 30 m/s', zh:'救护车 30 m/s', sub:'700 Hz · Pass-by', subZh:'700 Hz · 经过观察者', modeBox:'m2Modes', mode:'passby', viewBox:'v2Modes', view:'wave',
       vals:{fs2:['s2fs',700], vs2:['s2vs',30], v2:['s2v',340]}},
-    {en:'Fast Car Graphs', zh:'高速车频率图', sub:'80 m/s · fₒ–t & fₒ–vₛ', subZh:'80 m/s · 阶跃与曲线', modeBox:'m2Modes', mode:'passby', viewBox:'v2Modes', view:'graph',
+    {en:'Fast Car Graphs', zh:'高速车频率曲线', sub:'80 m/s · fₒ–t & fₒ–vₛ', subZh:'80 m/s · fₒ–t 与 fₒ–vₛ', modeBox:'m2Modes', mode:'passby', viewBox:'v2Modes', view:'graph',
       vals:{fs2:['s2fs',500], vs2:['s2vs',80], v2:['s2v',340]}},
-    {en:'Mach 0.5 (2×fₛ)', zh:'半音速 2×频移', sub:'170 m/s · 800 Hz', subZh:'170 m/s · 频率翻倍', modeBox:'m2Modes', mode:'towards', viewBox:'v2Modes', view:'wave',
+    {en:'Mach 0.5 (2×fₛ)', zh:'半音速 · 频率翻倍', sub:'170 m/s · 800 Hz', subZh:'170 m/s · fₒ = 800 Hz', modeBox:'m2Modes', mode:'towards', viewBox:'v2Modes', view:'wave',
       vals:{fs2:['s2fs',400], vs2:['s2vs',170], v2:['s2v',340]}},
-    {en:'Receding 100 m/s', zh:'高速远离', sub:'500 → 386 Hz drop', subZh:'500 → 386 Hz 降频', modeBox:'m2Modes', mode:'away', viewBox:'v2Modes', view:'wave',
+    {en:'Receding 100 m/s', zh:'高速远离 100 m/s', sub:'500 → 386 Hz drop', subZh:'500 → 386 Hz 降频', modeBox:'m2Modes', mode:'away', viewBox:'v2Modes', view:'wave',
       vals:{fs2:['s2fs',500], vs2:['s2vs',100], v2:['s2v',340]}}
   ],
   m3:[
-    {en:'Malus 45° (50%)', zh:'45° 半光强', sub:'I/I₀ = 0.50 transmitted', subZh:'透射光强 I/I₀ = 0.50', modeBox:'m3Modes', mode:'two', viewBox:'v3Modes', view:'bench', emIdx:3,
+    {en:'Malus 45° (50%)', zh:'45° 半光强透射', sub:'I/I₀ = 0.50 transmitted', subZh:'透射光强 I/I₀ = 0.50', modeBox:'m3Modes', mode:'two', viewBox:'v3Modes', view:'bench', emIdx:3,
       vals:{a3:['s3a',45]}},
-    {en:'Crossed 90° (0%)', zh:'90° 完全消光', sub:'Full extinction', subZh:'正交偏振完全阻挡', modeBox:'m3Modes', mode:'two', viewBox:'v3Modes', view:'bench', emIdx:3,
+    {en:'Crossed 90° (0%)', zh:'90° 正交消光', sub:'Full extinction', subZh:'偏振方向垂直 · 完全消光', modeBox:'m3Modes', mode:'two', viewBox:'v3Modes', view:'bench', emIdx:3,
       vals:{a3:['s3a',90]}},
-    {en:'3-Filter 45° Peak', zh:'三片 45° 透光', sub:'I/I₀ = 25% peak', subZh:'中片 45° 最大 25%', modeBox:'m3Modes', mode:'three', viewBox:'v3Modes', view:'bench', emIdx:3,
+    {en:'3-Filter 45° Peak', zh:'三片串联 45° 峰值', sub:'I/I₀ = 25% peak', subZh:'中片 45° · 最大透射 25%', modeBox:'m3Modes', mode:'three', viewBox:'v3Modes', view:'bench', emIdx:3,
       vals:{a3:['s3a',45]}},
-    {en:'I vs A Curve', zh:'光强 vs 振幅曲线', sub:'cos²θ vs |cosθ|', subZh:'cos²θ 对比 |cosθ|', modeBox:'m3Modes', mode:'two', viewBox:'v3Modes', view:'curve', emIdx:3,
+    {en:'I vs A Curve', zh:'光强与振幅对比', sub:'cos²θ vs |cosθ|', subZh:'cos²θ 对比 |cosθ|', modeBox:'m3Modes', mode:'two', viewBox:'v3Modes', view:'curve', emIdx:3,
       vals:{a3:['s3a',60]}}
   ],
   m4:[
-    {en:'String n = 3', zh:'弦 3 阶谐波', sub:'L = 3λ/2 · 4 nodes', subZh:'L = 3λ/2 · 4 个波节', modeBox:'m4Modes', mode:'string', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',true]},
+    {en:'String n = 3', zh:'弦 · 三次谐波 (n = 3)', sub:'L = 3λ/2 · 4 nodes', subZh:'L = 3λ/2 · 4 个波节', modeBox:'m4Modes', mode:'string', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',true]},
       vals:{n4:['s4n',3], l4:['s4l',60]}},
-    {en:'Closed Pipe f₁', zh:'闭口管基频', sub:'L = λ/4 · N to A', subZh:'L = λ/4 · 节到腹', modeBox:'m4Modes', mode:'closed', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',true]},
+    {en:'Closed Pipe f₁', zh:'闭口管基频', sub:'L = λ/4 · N to A', subZh:'L = λ/4 · 一端节一端腹', modeBox:'m4Modes', mode:'closed', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',true]},
       vals:{n4:['s4n',1], l4:['s4l',40]}},
-    {en:'Open Pipe Phase', zh:'开口管反相验证', sub:'0° vs 180° · y–t', subZh:'同环同相 · 跨节反相', modeBox:'m4Modes', mode:'open', viewBox:'v4Modes', view:'phase',
+    {en:'Open Pipe Phase', zh:'开口管相位验证', sub:'0° vs 180° · y–t', subZh:'同环同相 · 跨节反相', modeBox:'m4Modes', mode:'open', viewBox:'v4Modes', view:'phase',
       vals:{n4:['s4n',2], l4:['s4l',80]}, extra:()=>{S.x4=0.25; S.y4=0.75;}},
-    {en:'Microwave Nodes', zh:'微波反射驻波', sub:'Node spacing λ/2', subZh:'相邻波节距 λ/2', modeBox:'m4Modes', mode:'microwave', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',false]},
+    {en:'Microwave Nodes', zh:'微波反射驻波', sub:'Node spacing λ/2', subZh:'相邻波节间距 λ/2', modeBox:'m4Modes', mode:'microwave', viewBox:'v4Modes', view:'live', chk:{chk4sup:['sup4',false]},
       vals:{n4:['s4n',4], l4:['s4l',60]}}
   ],
   m5:[
-    {en:'Max Spread w=λ', zh:'最强衍射 w=λ', sub:'3.0 cm / 3.0 cm', subZh:'缝宽 = 波长 3.0 cm', viewBox:'v5Modes', view:'gap',
+    {en:'Max Spread w=λ', zh:'最显著衍射 (w = λ)', sub:'3.0 cm / 3.0 cm', subZh:'缝宽 = 波长 = 3.0 cm', viewBox:'v5Modes', view:'gap',
       vals:{w5:['s5w',3.0], l5:['s5l',3.0]}},
-    {en:'Narrow w < λ', zh:'极窄缝扩散', sub:'1.5 cm / 4.0 cm', subZh:'缝宽 1.5 · 波长 4.0', viewBox:'v5Modes', view:'gap',
+    {en:'Narrow w < λ', zh:'极窄缝强扩散', sub:'1.5 cm / 4.0 cm', subZh:'缝宽 1.5 cm · 波长 4.0 cm', viewBox:'v5Modes', view:'gap',
       vals:{w5:['s5w',1.5], l5:['s5l',4.0]}},
-    {en:'Compare w≈λ/w≫λ', zh:'窄缝 vs 宽缝', sub:'Side-by-side tanks', subZh:'双水波槽实时对照', viewBox:'v5Modes', view:'compare',
+    {en:'Compare w≈λ/w≫λ', zh:'窄缝与宽缝对照', sub:'Side-by-side tanks', subZh:'双水波槽实时对比', viewBox:'v5Modes', view:'compare',
       vals:{w5:['s5w',3.0], l5:['s5l',2.4]}},
-    {en:'Obstacle Edge', zh:'障碍物绕射', sub:'Curved into shadow', subZh:'波前绕入几何阴影', viewBox:'v5Modes', view:'edge',
+    {en:'Obstacle Edge', zh:'障碍物边缘绕射', sub:'Curved into shadow', subZh:'波前绕入几何阴影区', viewBox:'v5Modes', view:'edge',
       vals:{w5:['s5w',3.0], l5:['s5l',3.4]}}
   ],
   m6:[
-    {en:'He-Ne Red 630nm', zh:'氦氖红光 630nm', sub:'a = 0.5 mm · D = 2 m', subZh:'a=0.5 mm · D=2 m', viewBox:'v6Modes', view:'bench', chk:{chk6coh:['coh6',true]},
+    {en:'He-Ne Red 630nm', zh:'氦氖红光 630 nm', sub:'a = 0.5 mm · D = 2 m', subZh:'a = 0.5 mm · D = 2 m', viewBox:'v6Modes', view:'bench', chk:{chk6coh:['coh6',true]},
       vals:{l6:['s6l',630], a6:['s6a',0.5], D6:['s6D',2.0], ar6:['s6ar',1.0]}},
-    {en:'Green 530nm Lab', zh:'绿光激光 530nm', sub:'a = 1.0 mm · D = 3 m', subZh:'a=1.0 mm · D=3 m', viewBox:'v6Modes', view:'bench', chk:{chk6coh:['coh6',true]},
+    {en:'Green 530nm Lab', zh:'绿光激光 530 nm', sub:'a = 1.0 mm · D = 3 m', subZh:'a = 1.0 mm · D = 3 m', viewBox:'v6Modes', view:'bench', chk:{chk6coh:['coh6',true]},
       vals:{l6:['s6l',530], a6:['s6a',1.0], D6:['s6D',3.0], ar6:['s6ar',1.0]}},
-    {en:'Incoherent Test', zh:'非相干对比', sub:'Random phase · y–t', subZh:'随机相位 · 条纹消失', viewBox:'v6Modes', view:'super', chk:{chk6coh:['coh6',false]},
+    {en:'Incoherent Test', zh:'非相干波源对比', sub:'Random phase · y–t', subZh:'相位随机漂移 · 条纹消失', viewBox:'v6Modes', view:'super', chk:{chk6coh:['coh6',false]},
       vals:{l6:['s6l',550], a6:['s6a',1.0], D6:['s6D',2.0], ar6:['s6ar',1.0]}},
-    {en:'2-Source Ripple', zh:'双源圆形波前', sub:'Antinodal & nodal lines', subZh:'腹线与节线双曲线', viewBox:'v6Modes', view:'ripple', chk:{chk6coh:['coh6',true]},
+    {en:'2-Source Ripple', zh:'双波源圆形波前', sub:'Antinodal & nodal lines', subZh:'腹线与节线双曲线分布', viewBox:'v6Modes', view:'ripple', chk:{chk6coh:['coh6',true]},
       vals:{l6:['s6l',480], a6:['s6a',1.2], D6:['s6D',2.0], ar6:['s6ar',1.0]}}
   ],
   m7:[
-    {en:'300 /mm · Red', zh:'300线 红光多级', sub:'n_max = 5 orders', subZh:'最高 5 级 · 650 nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'angle',
+    {en:'300 /mm · Red', zh:'300 线/mm · 红光', sub:'n_max = 5 orders', subZh:'最高 5 级 · 650 nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'angle',
       vals:{N7:['s7N',300], l7:['s7l',650], D7:['s7D',1.5]}},
-    {en:'600 /mm · 2y Lab', zh:'600线 平屏测2y', sub:'Flat screen · D = 1.5 m', subZh:'平屏对称跨度 · 530 nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'screen',
+    {en:'600 /mm · 2y Lab', zh:'600 线/mm · 平屏测 2y', sub:'Flat screen · D = 1.5 m', subZh:'平屏对称跨度 · 530 nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'screen',
       vals:{N7:['s7N',600], l7:['s7l',530], D7:['s7D',1.5]}, extra:()=>{S.selOrd7=1;}},
-    {en:'White Spectrum', zh:'白光连续光谱', sub:'Order overlap', subZh:'多级连续光谱重叠', modeBox:'m7Modes', mode:'white', viewBox:'v7Modes', view:'angle',
+    {en:'White Spectrum', zh:'白光多级光谱', sub:'Order overlap', subZh:'相邻级次光谱重叠', modeBox:'m7Modes', mode:'white', viewBox:'v7Modes', view:'angle',
       vals:{N7:['s7N',600], l7:['s7l',550], D7:['s7D',1.5]}},
-    {en:'1000 /mm · Blue', zh:'1000线 高色散', sub:'d = 1.0 μm · 450 nm', subZh:'d=1.0 μm · 450 nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'angle',
+    {en:'1000 /mm · Blue', zh:'1000 线/mm · 蓝光', sub:'d = 1.0 μm · 450 nm', subZh:'d = 1.0 μm · 450 nm', modeBox:'m7Modes', mode:'mono', viewBox:'v7Modes', view:'angle',
       vals:{N7:['s7N',1000], l7:['s7l',450], D7:['s7D',1.5]}}
   ]
 };
@@ -3703,6 +3834,13 @@ function buildPresets(){
   Object.entries(PRESETS).forEach(([mod, list])=>{
     const box=$('pre'+mod.slice(1));
     if(!box)return;
+    const head=box.querySelector('.preset-head');
+    if(head && !head.querySelector('.preset-range')){
+      const rng=document.createElement('span');
+      rng.className='preset-range';
+      rng.textContent=`01 — ${String(list.length).padStart(2,'0')}`;
+      head.appendChild(rng);
+    }
     const grid=box.querySelector('.preset-grid');
     if(grid.children.length!==list.length){
       grid.innerHTML='';
@@ -3710,9 +3848,10 @@ function buildPresets(){
         const btn=document.createElement('button');
         btn.type='button';
         btn.className='preset-btn';
-        btn.innerHTML=`<span class="p-bar" aria-hidden="true"></span><span class="p-title-row"><span class="p-title">${lang==='zh'?p.zh:p.en}</span><span class="p-dot" aria-hidden="true"></span></span><span class="p-sub">${lang==='zh'?p.subZh:p.sub}</span>`;
+        const code=String(idx+1).padStart(2,'0');
+        btn.innerHTML=`<span class="p-meta-row" aria-hidden="true"><span class="p-idx">${code}</span><span class="p-led"></span></span><span class="p-title">${lang==='zh'?p.zh:p.en}</span><span class="p-sub">${lang==='zh'?p.subZh:p.sub}</span>`;
         btn.onclick=()=>applyPreset(mod, idx);
-        attachLiquidDrop(btn,{pull:1.0, tilt:1.0, hoverScale:1.015, squashX:1.04, squashY:0.95, rim:false, k:450, d:9.5, kick:0.6});
+        attachLiquidDrop(btn,{pull:0.65, tilt:0.55, hoverScale:1.012, squashX:1.022, squashY:0.978, rim:true, k:420, d:14.5, kick:0.32});
         grid.appendChild(btn);
       });
     } else {
@@ -3801,7 +3940,7 @@ function renderLiveEquations(){
   // m5
   $('f5math').innerHTML=
     hero(cl(`${frac(ev('w','w','s5w'), ev('λ','lam','s5l'))} ≈ 1`)) +
-    sub(cl(`v, f, λ = const`));
+    sub(cl(lang==='zh'?'v, f, λ 保持不变':'v, f, λ = const'));
   // m6
   $('f6math').innerHTML=S.view6==='super'
     ? hero(cl(`y = y<sub>1</sub> + y<sub>2</sub>`)) + sub(cl(`Δφ = ${frac('2π Δr', ev('λ','lam','s6l'))}`))
@@ -3894,7 +4033,7 @@ function setBtnReset(id){
 function applyTheme(){
   document.documentElement.setAttribute('data-theme',theme);
   setIconHTML($('themeBtn'), theme==='light'?ICO.moon:ICO.sun);
-  $('themeBtn').title=theme==='light'?(lang==='zh'?'切换暗色暗房':'Switch to Dark Studio'):(lang==='zh'?'切换亮白陶瓷':'Switch to Light Ceramic');
+  $('themeBtn').title=theme==='light'?(lang==='zh'?'切换深色模式':'Switch to Dark Studio'):(lang==='zh'?'切换浅色模式':'Switch to Light Ceramic');
   syncPhysicsAccent();
   drawActive(0);
 }
@@ -3910,7 +4049,7 @@ function applySoundUI(){
   const btn=$('soundBtn');
   setIconHTML(btn, SFX.on?ICO.soundOn:ICO.soundOff);
   btn.classList.toggle('on',SFX.on);
-  btn.title=SFX.on?(lang==='zh'?'关闭物理微音效':'Mute tactile sound'):(lang==='zh'?'开启物理微音效':'Enable tactile sound');
+  btn.title=SFX.on?(lang==='zh'?'关闭交互音效':'Mute tactile sound'):(lang==='zh'?'开启交互音效':'Enable tactile sound');
 }
 $('soundBtn').onclick=()=>{
   SFX.on=!SFX.on;
@@ -3918,6 +4057,11 @@ $('soundBtn').onclick=()=>{
   if(SFX.on)SFX.detent();
 };
 
+const isTouchOrNarrow=()=>window.matchMedia('(max-width: 640px), (hover: none)').matches;
+function syncEqHints(){
+  const txt=isTouchOrNarrow()?T('eqHintTouch'):T('eqHint');
+  document.querySelectorAll('[data-i18n="eqHint"]').forEach(el=>{el.innerHTML=txt;});
+}
 function applyLang(){
   document.documentElement.lang=lang==='zh'?'zh-CN':'en';
   document.title=T('docTitle');
@@ -3925,6 +4069,7 @@ function applyLang(){
   $('langZh').classList.toggle('active',lang==='zh');
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const key=el.getAttribute('data-i18n');
+    if(key==='eqHint'){el.innerHTML=isTouchOrNarrow()?T('eqHintTouch'):T('eqHint'); return;}
     if(I18N[lang][key]!==undefined)el.innerHTML=I18N[lang][key];
   });
   [['b1p','m1'],['b2p','m2'],['b3p','m3'],['b4p','m4'],['b5p','m5']].forEach(([id,mod])=>setBtnPlay(id,M[mod].run));
@@ -3943,7 +4088,10 @@ function applyLang(){
   refreshDynDefault(activeMod);
   drawActive(0);
   syncTabTarget(false);
-  requestAnimationFrame(()=>syncAllSegThumbs(false));
+  requestAnimationFrame(()=>{
+    syncAllSegThumbs(false);
+    syncMobileSheetPosition(true);
+  });
 }
 document.querySelectorAll('.lang-btn').forEach(btn=>btn.onclick=()=>{
   if(lang===btn.dataset.lang)return;
@@ -4022,6 +4170,7 @@ function switchTab(newMod){
   ensureCanvas(activeMod);
   drawActive(0);
   newEl.querySelectorAll('.seg, .view-seg').forEach(b=>syncSegThumb(b,true));
+  if(window.innerWidth<=640)syncMobileSheetPosition(true);
 
   if(!reducedMotion.matches){
     // Pause continuous 60fps canvas redraw for 145ms so GPU devotes 100% bandwidth to the pill & 140ms fade!
@@ -4087,7 +4236,7 @@ function d1(){
   const t=M.m1.t, amp=V('a1'), lam=V('l1'), dx=V('dx1');
 
   if(S.m1Mode==='cro'){
-    const padX=48, padY=56, gw=w-padX*2, gh=h-padY-28;
+    const padX=48, padY=h<260?46:56, gw=w-padX*2, gh=h-padY-(h<260?22:28);
     const cols=10, rows=8, dxG=gw/cols, dyG=gh/rows;
     const v0=V('v01'), tb=V('tb1'), yg=V('yg1');
     const bg=c.createRadialGradient(w/2,padY+gh/2,20,w/2,padY+gh/2,gw*0.72);
@@ -4137,12 +4286,12 @@ function d1(){
       const spanPx=Math.min(gw-16, divsPerT*dxG);
       const x0=padX+0.25*spanPx, x1=Math.min(padX+gw-4, x0+spanPx);
       const yTop=Math.max(padY+18, midY-Math.min(gh/2-14,ampDivs*dyG)-12);
-      drawCaliper(c, x0, yTop, x1, yTop, `1T = ${divsPerT.toFixed(2)} div (${Tms.toFixed(1)} ms)`, '#fbbf24', showCal?0.95:hl);
+      drawCaliper(c, x0, yTop, x1, yTop, lang==='zh'?`1T = ${divsPerT.toFixed(2)} 格 (${Tms.toFixed(1)} ms)`:`1T = ${divsPerT.toFixed(2)} div (${Tms.toFixed(1)} ms)`, '#fbbf24', showCal?0.95:hl);
     }
     if(showCal || (hv==='yg' && hl>0.03)){
       const ampPx=Math.min(gh/2-6, ampDivs*dyG);
       const xPk=padX+Math.min(gw-36, 0.25*divsPerT*dxG);
-      drawCaliper(c, xPk, midY, xPk, midY-ampPx, `V₀ = ${ampDivs.toFixed(2)} div (${v0.toFixed(1)} V)`, '#38bdf8', showCal?0.95:hl);
+      drawCaliper(c, xPk, midY, xPk, midY-ampPx, lang==='zh'?`V₀ = ${ampDivs.toFixed(2)} 格 (${v0.toFixed(1)} V)`:`V₀ = ${ampDivs.toFixed(2)} div (${v0.toFixed(1)} V)`, '#38bdf8', showCal?0.95:hl);
     }
 
     c.strokeStyle='rgba(52,211,153,.24)'; c.lineWidth=1.2;
@@ -4151,8 +4300,9 @@ function d1(){
   }
 
   drawGrid(c,w,h,p,40);
+  const compact1=h<320;
   const padL=46, padR=22, usableW=w-padL-padR;
-  const topStart=72, botEnd=h-28;
+  const topStart=compact1?52:72, botEnd=compact1?(h-22):(h-28);
 
   /* --- VIEW 3: I = P / (4πr²) Spherical Wave Intensity --- */
   if(S.view1==='int'){
@@ -4323,10 +4473,11 @@ function d1(){
     }
 
     // Legend
+    const y1Lbl=compact1?topStart-2:topStart+4;
     c.font=`600 10.5px ${MONO}`; c.textAlign='left';
-    c.fillStyle=p.label; c.fillText(T('m1CvYT'), padL+6, topStart+4);
-    c.fillStyle=p.green; c.fillText('— P', w-110, topStart+4);
-    c.fillStyle=p.amber; c.fillText('-- Q', w-64, topStart+4);
+    c.fillStyle=p.label; c.fillText(T('m1CvYT'), padL+6, y1Lbl);
+    c.fillStyle=p.green; c.fillText('— P', w-110, y1Lbl);
+    c.fillStyle=p.amber; c.fillText('-- Q', w-64, y1Lbl);
     return;
   }
 
@@ -4390,7 +4541,7 @@ function d1(){
     const dxHi=(hv==='dx'||drag1Mode==='q')?1:0.62;
     c.save(); c.globalAlpha=dxHi;
     c.strokeStyle=p.amber; c.lineWidth=(hv==='dx'||drag1Mode==='q')?1.8:1.2;
-    const by=topStart+20;
+    const by=compact1?topStart+24:topStart+20;
     c.beginPath(); c.moveTo(padL+xP*sc,by); c.lineTo(padL+xQ*sc,by);
     c.moveTo(padL+xP*sc,by-4); c.lineTo(padL+xP*sc,by+4);
     c.moveTo(padL+xQ*sc,by-4); c.lineTo(padL+xQ*sc,by+4); c.stroke();
@@ -4407,7 +4558,7 @@ function d1(){
       drawCaliper(c, c0, mid-amp*scY-16, c1, mid-amp*scY-16, `λ = ${lam.toFixed(1)} cm`, p.wave, hl);
     }
     c.fillStyle=p.label; c.font=`600 10.5px ${MONO}`; c.textAlign='left';
-    c.fillText(T('m1CvYX'),padL+6,topStart+4);
+    c.fillText(T('m1CvYX'),padL+6,compact1?topStart-2:topStart+4);
   } else {
     /* Longitudinal Mode: Top = Particles, Bottom = Aligned Longitudinal y–x Graph (C = neg slope, R = pos slope!) */
     const splitY=Math.round(h*0.50);
@@ -4417,7 +4568,7 @@ function d1(){
     geom1={...geom1, padL, padR, usableW, topMid:graphMid, splitY:botEnd, sc, xP, xQ, scY};
 
     c.fillStyle=p.label; c.font=`600 10px ${MONO}`; c.textAlign='left';
-    c.fillText(T('m1CvLong'),padL+4,topStart+4);
+    c.fillText(T('m1CvLong'),padL+4,compact1?topStart-2:topStart+4);
 
     // Compression glow bands & vertical guides linking particles to y–x zero-crossings!
     // Use modulo phase so C/R markers stay permanently visible across any elapsed time t!
@@ -4487,8 +4638,8 @@ function d1(){
       }
     }
     c.font=`500 9.5px ${MONO}`; c.textAlign='right';
-    c.fillStyle=p.rose; c.fillText(lang==='zh'?'● C 密部 (斜率 < 0)':'● C Compression (slope < 0)', w-padR, splitY+16);
-    c.fillStyle=p.green; c.fillText(lang==='zh'?'● R 疏部 (斜率 > 0)':'● R Rarefaction (slope > 0)', w-padR, splitY+30);
+    c.fillStyle=p.rose; c.fillText(lang==='zh'?'● C 密部（斜率 < 0）':'● C Compression (slope < 0)', w-padR, splitY+16);
+    c.fillStyle=p.green; c.fillText(lang==='zh'?'● R 疏部（斜率 > 0）':'● R Rarefaction (slope > 0)', w-padR, splitY+30);
   }
 }
 
@@ -4524,18 +4675,20 @@ function d2(dt){
     const fApp=fs*vSnd/(vSnd-vs), fRec=fs*vSnd/(vSnd+vs);
     // Fixed full-domain Y-axis (max fₒ = 1000 × 300 / (300−200) = 3000 Hz): zero rescaling jumps!
     const fMax=3000;
-    const topY=88, botY=h-36;
     const twoCol=w>560;
-    const g1={x:56, y:topY, w:twoCol?Math.round(w*0.44)-40:w-82, h:twoCol?(botY-topY):Math.round((botY-topY)*0.44)};
+    const topY=twoCol?88:58, botY=twoCol?(h-36):(h-22);
+    const yStep=twoCol?500:1000;
+    const g1H=twoCol?(botY-topY):Math.round((botY-topY-28)*0.48);
+    const g1={x:56, y:topY, w:twoCol?Math.round(w*0.44)-40:w-82, h:g1H};
     const g2=twoCol
       ? {x:g1.x+g1.w+66, y:topY, w:w-(g1.x+g1.w+90), h:botY-topY}
-      : {x:56, y:topY+g1.h+44, w:w-82, h:botY-(topY+g1.h+44)};
+      : {x:56, y:topY+g1.h+28, w:w-82, h:botY-(topY+g1.h+28)};
 
     const mapF=(g,f)=>g.y+g.h-(Math.min(fMax,f)/fMax)*g.h;
     const lineCol=p.sec;
 
     // Graph A: fₒ vs Time (Step Graph)
-    drawVRuler(c, g1.x, g1.y, g1.y+g1.h, 0, fMax, 500, 2, p, true);
+    drawVRuler(c, g1.x, g1.y, g1.y+g1.h, 0, fMax, yStep, 2, p, true);
     c.strokeStyle=p.axis; c.beginPath(); c.moveTo(g1.x,g1.y+g1.h+0.5); c.lineTo(g1.x+g1.w,g1.y+g1.h+0.5); c.stroke();
     const yFs1=mapF(g1,fs), yApp1=mapF(g1,fApp), yRec1=mapF(g1,fRec), midG=g1.x+g1.w*0.5;
     c.strokeStyle=hv==='fs'?p.wave:p.axis; c.setLineDash([4,4]);
@@ -4562,7 +4715,7 @@ function d2(dt){
     c.fillText(T('m2CvGraph'),g1.x,g1.y-12);
 
     // Graph B: Non-linear fₒ vs vₛ
-    drawVRuler(c, g2.x, g2.y, g2.y+g2.h, 0, fMax, 500, 2, p, true);
+    drawVRuler(c, g2.x, g2.y, g2.y+g2.h, 0, fMax, yStep, 2, p, true);
     drawHRuler(c, g2.x, g2.x+g2.w, g2.y+g2.h, 0, 200, 50, 2, p, 'm/s', false);
     const yFs2=mapF(g2,fs);
     c.strokeStyle=p.axis; c.setLineDash([4,4]);
@@ -4592,10 +4745,17 @@ function d2(dt){
     c.fillStyle=p.sec; c.beginPath(); c.arc(vx,mapF(g2,fRec),5,0,TAU); c.fill();
 
     c.fillStyle=p.ink; c.font=`650 10.5px ${MONO}`; c.textAlign='left';
-    c.fillText(T('m2CvVs'),g2.x,g2.y-12);
+    c.fillText(T('m2CvVs'),g2.x,g2.y-(twoCol?12:10));
     c.font=`500 9.5px ${MONO}`;
-    c.fillStyle=p.wave; c.fillText(lang==='zh'?'— 逼近 (v−vₛ)':'— Towards (v−vₛ)', g2.x+10, g2.y+16);
-    c.fillStyle=p.sec; c.fillText(lang==='zh'?'-- 远离 (v+vₛ)':'-- Away (v+vₛ)', g2.x+10, g2.y+30);
+    if(twoCol){
+      c.fillStyle=p.wave; c.fillText(lang==='zh'?'— 靠近 (v − vₛ)':'— Towards (v−vₛ)', g2.x+10, g2.y+16);
+      c.fillStyle=p.sec; c.fillText(lang==='zh'?'-- 远离 (v + vₛ)':'-- Away (v+vₛ)', g2.x+10, g2.y+30);
+    } else {
+      c.textAlign='right';
+      const twTxt=lang==='zh'?'— 靠近':'— Towards', awTxt=lang==='zh'?'-- 远离':'-- Away';
+      c.fillStyle=p.sec; c.fillText(awTxt, g2.x+g2.w, g2.y-10);
+      c.fillStyle=p.wave; c.fillText(twTxt, g2.x+g2.w-c.measureText(awTxt).width-10, g2.y-10);
+    }
     return;
   }
 
@@ -4629,8 +4789,8 @@ function d2(dt){
   // Compressed front λ vs stretched back λ brackets
   const lam0Vis=vVis*0.22, lamF=lam0Vis*(1-vs/vSnd), lamB=lam0Vis*(1+vs/vSnd);
   if(srcX2>80 && srcX2<w-80){
-    drawCaliper(c, srcX2, cy+52, srcX2+dir*lamF, cy+52, `λ_front`, p.rose, 0.85);
-    drawCaliper(c, srcX2-dir*lamB, cy-52, srcX2, cy-52, `λ_back`, p.wave, 0.85);
+    drawCaliper(c, srcX2, cy+52, srcX2+dir*lamF, cy+52, lang==='zh'?'前方 λ':'λ_front', p.rose, 0.85);
+    drawCaliper(c, srcX2-dir*lamB, cy-52, srcX2, cy-52, lang==='zh'?'后方 λ':'λ_back', p.wave, 0.85);
   }
   if(hv==='vs' && hl>0.03){
     drawCaliper(c, srcX2, cy+26, srcX2+dir*Math.max(32, vsVis*0.9), cy+26, `vₛ = ${Math.round(vs)} m/s`, p.rose, hl);
@@ -4741,10 +4901,11 @@ function d3(){
   }
   c.stroke();
 
+  const s3=h<250?Math.max(0.70,h/265):1;
   function drawGlassFilter(zPos, ang, rimCol, label, alpha=1, showScale=false, highlight=false){
     if(alpha<0.02)return;
     c.save(); c.globalAlpha=alpha;
-    const R=74, segs=48;
+    const R=Math.round(74*s3), segs=48;
     const makeRing=()=>{
       c.beginPath();
       for(let i=0;i<=segs;i++){
@@ -4786,7 +4947,8 @@ function d3(){
 
     const dx=Math.sin(ang), dy=Math.cos(ang), px=Math.cos(ang), py=-Math.sin(ang);
     c.strokeStyle=rimCol.replace('1)','0.22)'); c.lineWidth=1;
-    for(let off=-56; off<=56; off+=14){
+    const maxOff=Math.round(56*s3), offStep=Math.max(10,Math.round(14*s3));
+    for(let off=-maxOff; off<=maxOff; off+=offStep){
       const chord=Math.sqrt(Math.max(0,R*R-off*off));
       const a=proj(zPos, px*off - dx*chord, py*off - dy*chord);
       const b=proj(zPos, px*off + dx*chord, py*off + dy*chord);
@@ -4805,7 +4967,7 @@ function d3(){
 
     if(showScale){
       // Vector decomposition on analyser face: incident A₀ (vertical), A₀cosθ (transmitted), A₀sinθ (blocked)
-      const vLen=54, o=proj(zPos,0,0), vInc=proj(zPos,0,vLen);
+      const vLen=Math.round(54*s3), o=proj(zPos,0,0), vInc=proj(zPos,0,vLen);
       const vPar=proj(zPos, dx*vLen*Math.cos(ang), dy*vLen*Math.cos(ang));
       c.strokeStyle='rgba(56,189,248,.65)'; c.lineWidth=1.8; c.setLineDash([3,3]);
       c.beginPath(); c.moveTo(o.X,o.Y); c.lineTo(vInc.X,vInc.Y); c.stroke();
@@ -4822,7 +4984,7 @@ function d3(){
       c.restore();
     }
 
-    const lblPt=proj(zPos,0,-R-24);
+    const lblPt=proj(zPos,0,-R-(s3<1?16:24));
     c.fillStyle=rimCol; c.font=`600 10.5px ${MONO}`; c.textAlign='center';
     c.fillText(label,lblPt.X,lblPt.Y);
     c.restore();
@@ -4865,13 +5027,13 @@ function d3(){
     c.stroke(); c.restore();
   }
 
-  const A0=56, zP1=0.22, zA1=0.58 - mix3*0.08, zA2=0.80;
+  const A0=Math.round(56*s3), zP1=0.22, zA1=0.58 - mix3*0.08, zA2=0.80;
   drawWave3D(0.0, zP1, Math.PI/2, A0*0.52, '148,163,184', 0.25);
   drawWave3D(0.0, zP1, 0, A0, '56,189,248', 0.95);
   drawGlassFilter(zP1, 0, 'rgba(52,211,153,1)', T('m3CvP1'), 1, false, false);
 
   drawWave3D(zP1, zA1, 0, A0, '56,189,248', 1.0);
-  drawGlassFilter(zA1, th, 'rgba(251,191,36,1)', `${T('m3CvA1')} ${Math.round(thDeg)}°`, 1, true, hv==='theta'||drag3);
+  drawGlassFilter(zA1, th, 'rgba(251,191,36,1)', `${(lang==='zh'&&mix3>0.5)?'中间片':T('m3CvA1')} ${Math.round(thDeg)}°`, 1, true, hv==='theta'||drag3);
 
   const cos1=Math.cos(th), I1=cos1*cos1;
   const amp2=cos1*Math.sin(th), I2=amp2*amp2;
@@ -4968,9 +5130,9 @@ function d4(){
     });
 
     c.font=`600 9.5px ${MONO}`; c.textAlign='left';
-    c.fillStyle=p.green; c.fillText('-- Wave →', padL, topY-8);
-    c.fillStyle=p.rose; c.fillText('-- Wave ←', padL+84, topY-8);
-    c.fillStyle=p.wave; c.fillText('— Resultant', padL+168, topY-8);
+    c.fillStyle=p.green; c.fillText(lang==='zh'?'-- 向右行波 →':'-- Wave →', padL, topY-8);
+    c.fillStyle=p.rose; c.fillText(lang==='zh'?'-- 向左行波 ←':'-- Wave ←', padL+(lang==='zh'?96:84), topY-8);
+    c.fillStyle=p.wave; c.fillText(lang==='zh'?'— 合成驻波':'— Resultant', padL+(lang==='zh'?192:168), topY-8);
     return;
   }
 
@@ -5054,10 +5216,10 @@ function d4(){
     // Exact CIE Phase Relation Pill
     const prod=sxX*sxY;
     const phaseTxt=(Math.abs(sxX)<0.06||Math.abs(sxY)<0.06)
-      ? (lang==='zh'?'位于波节 N (振幅 = 0)':'At Node N (Amplitude = 0)')
+      ? (lang==='zh'?'位于波节 N（振幅 = 0）':'At Node N (Amplitude = 0)')
       : prod>0
-        ? (lang==='zh'?'Δφ = 0° · 同相 (同一波腹环或偶跨波节)':'Δφ = 0° · In Phase (same loop)')
-        : (lang==='zh'?'Δφ = 180° (π) · 反相 (跨过奇数个波节)':'Δφ = 180° (π) · Antiphase (across node)');
+        ? (lang==='zh'?'Δφ = 0° · 同相（同环或隔偶数波节）':'Δφ = 0° · In Phase (same loop)')
+        : (lang==='zh'?'Δφ = 180° (π) · 反相（隔奇数波节）':'Δφ = 180° (π) · Antiphase (across node)');
     c.font=`650 10.5px ${MONO}`; c.textAlign='left';
     c.fillStyle=prod>=0?p.green:p.rose;
     c.fillText(phaseTxt, pad, splitY+18);
@@ -5261,9 +5423,9 @@ function d5(){
   /* --- VIEW 2: SIDE-BY-SIDE COMPARE (w ≈ λ vs w ≫ λ) --- */
   if(S.view5==='compare'){
     const topY=56, midY=Math.round((topY+h-24)/2);
-    drawTank(topY, midY-4, lam, lang==='zh'?`窄缝 w = λ (${lam.toFixed(1)} cm) · 强衍射扩散`:`Narrow gap w = λ (${lam.toFixed(1)} cm) · Strong spreading`, false);
+    drawTank(topY, midY-4, lam, lang==='zh'?`窄缝 w = λ (${lam.toFixed(1)} cm) · 显著衍射扩散`:`Narrow gap w = λ (${lam.toFixed(1)} cm) · Strong spreading`, false);
     c.strokeStyle=p.axis; c.lineWidth=1; c.beginPath(); c.moveTo(0,midY); c.lineTo(w,midY); c.stroke();
-    drawTank(midY+4, h-24, Math.min(11, lam*3.8), lang==='zh'?`宽缝 w ≈ 4λ · 近似直线传播 (几何阴影)`:`Wide gap w ≈ 4λ · Mostly straight (shadow zone)`, false);
+    drawTank(midY+4, h-24, Math.min(11, lam*3.8), lang==='zh'?`宽缝 w ≈ 4λ · 近似直线传播（形成几何阴影）`:`Wide gap w ≈ 4λ · Mostly straight (shadow zone)`, false);
     return;
   }
 
@@ -5297,7 +5459,7 @@ function d5(){
     else{barG.addColorStop(0,'#1e293b'); barG.addColorStop(0.5,'#64748b'); barG.addColorStop(1,'#1e293b');}
     c.fillStyle=barG; c.beginPath(); c.roundRect(bx-6,edgeY,12,botY-edgeY,[6,6,2,2]); c.fill();
     c.fillStyle=p.label; c.font=`600 10px ${MONO}`; c.textAlign='left';
-    c.fillText(lang==='zh'?'几何阴影区 (波前绕入)':'Geometric shadow (waves bend in)', bx+18, botY-16);
+    c.fillText(lang==='zh'?'几何阴影区（波前向内绕射）':'Geometric shadow (waves bend in)', bx+18, botY-16);
     c.restore();
     drawHRuler(c, 16, 16+Math.round((w-32)/pxPerCm)*pxPerCm, h-24, 0, Math.round((w-32)/pxPerCm), 5, 5, p, 'cm', false);
     return;
@@ -5373,12 +5535,12 @@ function d6(){
     drawY(mid2, tau=>A1*Math.sin(TAU*(tau-tShift)) + A2*Math.sin(TAU*(tau-tShift)-dPhi), col, 3.0, false, true);
 
     c.font=`600 10px ${MONO}`; c.textAlign='left';
-    c.fillStyle='#38bdf8'; c.fillText('— y₁ (from S₁)', padL+4, topY+4);
-    c.fillStyle='#fbbf24'; c.fillText(`-- y₂ (from S₂, A₂/A₁=${ar.toFixed(2)})`, padL+118, topY+4);
+    c.fillStyle='#38bdf8'; c.fillText(lang==='zh'?'— y₁（来自 S₁）':'— y₁ (from S₁)', padL+4, topY+4);
+    c.fillStyle='#fbbf24'; c.fillText(lang==='zh'?`-- y₂（来自 S₂，A₂/A₁=${ar.toFixed(2)}）`:`-- y₂ (from S₂, A₂/A₁=${ar.toFixed(2)})`, padL+(lang==='zh'?124:118), topY+4);
     c.fillStyle=col;
     const resAmp=Math.sqrt(1+ar*ar+2*ar*Math.cos(dPhi));
     c.fillText(lang==='zh'
-      ?`合成波 y = y₁ + y₂ · 合成振幅 = ${resAmp.toFixed(2)} A₁ (${S.coh6?'相干':'非相干漂移!'})`
+      ?`合成波 y = y₁ + y₂ · 合振幅 = ${resAmp.toFixed(2)} A₁（${S.coh6?'相干叠加':'相位随机漂移'}）`
       :`Resultant y = y₁ + y₂ · A_res = ${resAmp.toFixed(2)} A₁ (${S.coh6?'Coherent':'Incoherent drift!'})`,
       padL+4, mid2-66);
     return;
@@ -5431,8 +5593,8 @@ function d6(){
       c.fillText(i?'S₂':'S₁', sX-12, yy+3.5);
     });
     c.font=`600 9.5px ${MONO}`; c.textAlign='right';
-    c.fillStyle='#34d399'; c.fillText(lang==='zh'?'— 腹线 (相长 Δr = nλ)':'— Antinodal (Δr = nλ)', w-18, 72);
-    c.fillStyle='#fb7185'; c.fillText(lang==='zh'?'-- 节线 (相消 Δr = (n+½)λ)':'-- Nodal (Δr = (n+½)λ)', w-18, 88);
+    c.fillStyle='#34d399'; c.fillText(lang==='zh'?'— 腹线（相长 Δr = nλ）':'— Antinodal (Δr = nλ)', w-18, 72);
+    c.fillStyle='#fb7185'; c.fillText(lang==='zh'?'-- 节线（相消 Δr = (n+½)λ）':'-- Nodal (Δr = (n+½)λ)', w-18, 88);
     c.restore();
     return;
   }
@@ -5578,11 +5740,20 @@ function d7(){
 
   /* --- VIEW 2: FLAT SCREEN WAVELENGTH LAB (CIE 8.4(2): 2y, D, tan θ = y/D!) --- */
   if(S.view7==='screen'){
-    const gx=Math.round(w*0.18), cy=h/2+12;
-    const minSx=gx+110, maxSx=Math.round(w*0.68);
+    const compact7=h<320;
+    const gx=Math.round(w*0.18);
+    const topY=compact7?48:68, botY=compact7?(h-20):(h-30);
+    const cy=compact7?Math.round((topY+botY)/2):(h/2+12), halfH=(botY-topY)/2;
+    const minSx=gx+(compact7?84:110), maxSx=Math.round(w*(w<460?0.56:0.68));
     const scrX=Math.round(minSx + ((D7val-0.5)/2.5)*(maxSx-minSx));
-    const topY=68, botY=h-30, halfH=(botY-topY)/2;
-    const pxPerM=Math.max(55, (scrX-gx)/D7val);
+    let pxPerM=Math.max(compact7?34:55, (scrX-gx)/D7val);
+    const nMaxPre=Math.min(5, Math.floor(d_m/lam));
+    if(compact7 && nMaxPre>=1){
+      const refOrd=Math.min(2, nMaxPre);
+      const sinRef=Math.min(0.95, (refOrd*lam)/d_m);
+      const yRef=D7val*Math.tan(Math.asin(sinRef));
+      pxPerM=Math.min(pxPerM, (halfH-14)/Math.max(0.05, yRef));
+    }
 
     // Axis & incident beam
     c.strokeStyle='rgba(203,213,225,.10)'; c.lineWidth=1;
@@ -5593,9 +5764,10 @@ function d7(){
     c.beginPath(); c.moveTo(16,cy); c.lineTo(gx-5,cy); c.stroke(); c.restore();
 
     // Grating
-    c.fillStyle='#1e293b'; c.fillRect(gx-5,cy-60,10,120);
+    const grH=compact7?42:60;
+    c.fillStyle='#1e293b'; c.fillRect(gx-5,cy-grH,10,grH*2);
     c.strokeStyle='#34d399'; c.lineWidth=1.2;
-    for(let y=-50;y<=50;y+=7){c.beginPath(); c.moveTo(gx-4,cy+y); c.lineTo(gx+4,cy+y); c.stroke();}
+    for(let y=-(grH-10);y<=grH-10;y+=7){c.beginPath(); c.moveTo(gx-4,cy+y); c.lineTo(gx+4,cy+y); c.stroke();}
 
     // Flat screen strip
     c.fillStyle='#0c1322'; c.fillRect(scrX-2,topY,10,botY-topY);
@@ -5627,7 +5799,8 @@ function d7(){
     // Symmetric 2y caliper for selected order (offset cleanly right of n labels)!
     const posSpot=spots7.find(s=>s.n===S.selOrd7), negSpot=spots7.find(s=>s.n===-S.selOrd7);
     if(posSpot && negSpot){
-      drawCaliper(c, scrX+48, posSpot.y, scrX+48, negSpot.y, `2y${S.selOrd7}=${(2*Math.abs(posSpot.yM)).toFixed(2)}m`, '#fbbf24', 0.95);
+      const calX=scrX+(compact7?42:48);
+      drawCaliper(c, calX, posSpot.y, calX, negSpot.y, `2y${S.selOrd7}=${(2*Math.abs(posSpot.yM)).toFixed(2)}m`, '#fbbf24', 0.95);
     }
     // Distance D caliper
     drawCaliper(c, gx, botY-10, scrX, botY-10, `D = ${D7val.toFixed(1)} m`, '#38bdf8', hv==='D7'?1:0.8);
@@ -5660,7 +5833,7 @@ function d7(){
           c.beginPath(); c.arc(px0+(n/nSpan)*pw, py0+ph-sn*ph, n===S.selOrd7?4.2:3, 0, TAU); c.fill();
         }
         c.fillStyle='#e2e8f0'; c.font=`600 9px ${MONO}`; c.textAlign='center';
-        c.fillText('sin θ vs n (m = λ/d)', ix+iw/2, iy+13);
+        c.fillText(lang==='zh'?'sin θ–n 线性图（斜率 λ/d）':'sin θ vs n (m = λ/d)', ix+iw/2, iy+13);
         c.fillStyle='rgba(148,163,184,.6)'; c.fillText('0', px0, py0+ph+12); c.fillText(`n=${nSpan}`, px0+pw, py0+ph+12);
       }
     }
@@ -5703,7 +5876,7 @@ function d7(){
   c.strokeStyle=hv==='d'?'#fbbf24':'#34d399'; c.lineWidth=hv==='d'?1.8:1.2;
   for(let y=-58;y<=58;y+=7){c.beginPath(); c.moveTo(gx-4,cy+y); c.lineTo(gx+4,cy+y); c.stroke();}
   c.fillStyle='rgba(203,213,225,.82)'; c.font=`600 10px ${MONO}`; c.textAlign='center';
-  c.fillText(`${T('m7CvGr')} (${Math.round(Nval)}/mm)`,gx,cy+92);
+  c.fillText(`${T('m7CvGr')} (${Math.round(Nval)}${lang==='zh'?' 线/mm':'/mm'})`,gx,cy+92);
 
   rays7=[];
   if(S.m7Mode==='mono'){
@@ -5863,14 +6036,14 @@ function upd(){
   setOdoVal($('v1P'), String(S.P1), 'W');
   setOdoVal($('v1r'), S.r1.toFixed(1), 'm');
   setOdoVal($('v1v0'), S.v01.toFixed(1), 'V');
-  setOdoVal($('v1tb'), S.tb1.toFixed(1), 'ms/div');
-  setOdoVal($('v1yg'), S.yg1.toFixed(1), 'V/div');
+  setOdoVal($('v1tb'), S.tb1.toFixed(1), lang==='zh'?'ms/格':'ms/div');
+  setOdoVal($('v1yg'), S.yg1.toFixed(1), lang==='zh'?'V/格':'V/div');
   if(S.m1Mode==='cro'){
     const fHz=S.f1*100, Tms=1000/fHz;
     $('l1r1').textContent=T('m1RoCroF'); setOdoVal($('r1v'), fHz.toFixed(0), 'Hz');
     $('l1r2').textContent=T('m1RoCroT'); setOdoVal($('r1t'), Tms.toFixed(2), 'ms');
-    $('l1r3').textContent=T('m1RoCroDiv'); setOdoVal($('r1i'), (Tms/S.tb1).toFixed(2), 'div');
-    $('l1r4').textContent=T('m1RoCroPk'); setOdoVal($('r1ph'), (S.v01/S.yg1).toFixed(2), 'div');
+    $('l1r3').textContent=T('m1RoCroDiv'); setOdoVal($('r1i'), (Tms/S.tb1).toFixed(2), lang==='zh'?'格':'div');
+    $('l1r4').textContent=T('m1RoCroPk'); setOdoVal($('r1ph'), (S.v01/S.yg1).toFixed(2), lang==='zh'?'格':'div');
     $('f1res').innerHTML=eqKV([['T', `${Tms.toFixed(2)} ms`], ['f', `${fHz.toFixed(0)} Hz`]]);
   } else if(S.view1==='int'){
     const area=4*Math.PI*S.r1*S.r1, Ival=S.P1/area, relI=1/(S.r1*S.r1), relA=1/S.r1;
@@ -5899,7 +6072,7 @@ function upd(){
   setOdoVal($('r2lf'), ((S.v2-S.vs2)/S.v2).toFixed(2));
   setOdoVal($('r2lb'), ((S.v2+S.vs2)/S.v2).toFixed(2));
   $('f2res').innerHTML=eqKV(lang==='zh'
-    ?[['逼近 fₒ', `${fApp.toFixed(1)} Hz`], ['远离 fₒ', `${fRec.toFixed(1)} Hz`]]
+    ?[['靠近 fₒ', `${fApp.toFixed(1)} Hz`], ['远离 fₒ', `${fRec.toFixed(1)} Hz`]]
     :[['Towards fₒ', `${fApp.toFixed(1)} Hz`], ['Away fₒ', `${fRec.toFixed(1)} Hz`]]);
 
   // m3
@@ -5922,7 +6095,9 @@ function upd(){
   } else {
     lam4=2*S.l4/S.n4; nd4=S.n4+1; an4=S.n4;
   }
-  $('f4res').innerHTML=eqKV([['λ', `${lam4.toFixed(1)} cm`], ['N–N (λ/2)', `${(lam4/2).toFixed(1)} cm`]]);
+  $('f4res').innerHTML=eqKV(lang==='zh'
+    ?[['波长 λ', `${lam4.toFixed(1)} cm`], ['波节距 (λ/2)', `${(lam4/2).toFixed(1)} cm`]]
+    :[['λ', `${lam4.toFixed(1)} cm`], ['N–N (λ/2)', `${(lam4/2).toFixed(1)} cm`]]);
   setOdoVal($('r4l'), lam4.toFixed(1), 'cm');
   setOdoVal($('r4ns'), (lam4/2).toFixed(1), 'cm');
   setOdoVal($('r4nd'), String(nd4)); setOdoVal($('r4an'), String(an4));
@@ -5964,7 +6139,7 @@ function upd(){
   }
 
   // m7
-  setOdoVal($('v7N'), String(S.N7), '/mm');
+  setOdoVal($('v7N'), String(S.N7), lang==='zh'?'线/mm':'/mm');
   setOdoVal($('v7l'), String(S.l7), 'nm');
   setOdoVal($('v7D'), S.D7.toFixed(2), 'm');
   const d_m=1/(S.N7*1000), d_um=d_m*1e6, lam7=S.l7*1e-9, nMax=Math.floor(d_m/lam7);
@@ -5978,12 +6153,12 @@ function upd(){
     $('l7r4').textContent=T('m7RoTot'); setOdoVal($('r7tot'), String(2*nMax+1));
     $('f7res').innerHTML=nMax>=1
       ?eqKV([[`y (n=${ord})`, `${yO.toFixed(2)} m`], [`θ (n=${ord})`, `${(thO*180/Math.PI).toFixed(1)}°`]])
-      :eqKV([['d', `${d_um.toFixed(2)} μm`], ['n_max', '0']]);
+      :eqKV([['d', `${d_um.toFixed(2)} μm`], ['nₘₐₓ', '0']]);
   } else if(S.m7Mode==='mono'){
     $('l7r2').textContent=T('m7RoT1'); nMax>=1?setOdoVal($('r7t1'), (Math.asin(lam7/d_m)*180/Math.PI).toFixed(1), '°'):setPlainVal($('r7t1'), T('m7None'));
     $('l7r3').textContent=T('m7RoNm'); setOdoVal($('r7nm'), String(nMax));
     $('l7r4').textContent=T('m7RoTot'); setOdoVal($('r7tot'), String(2*nMax+1));
-    $('f7res').innerHTML=eqKV([['d', `${d_um.toFixed(2)} μm`], ['n_max', String(nMax)]]);
+    $('f7res').innerHTML=eqKV([['d', `${d_um.toFixed(2)} μm`], ['nₘₐₓ', String(nMax)]]);
   } else {
     const th1V=(Math.asin(Math.min(1,400e-9/d_m))*180/Math.PI).toFixed(1);
     const th1R=(Math.asin(Math.min(1,700e-9/d_m))*180/Math.PI).toFixed(1);
@@ -5992,7 +6167,7 @@ function upd(){
     $('l7r3').textContent=T('m7RoNm'); setPlainVal($('r7nm'), lang==='zh'?`${nMaxR}(红)–${nMaxV}(紫)`:`${nMaxR}(R)–${nMaxV}(V)`);
     $('l7r4').textContent=T('m7RoTot'); setPlainVal($('r7tot'), T('m7Cont'));
     $('f7res').innerHTML=eqKV(lang==='zh'
-      ?[['1级紫光', `${th1V}°`], ['1级红光', `${th1R}°`]]
+      ?[['一级紫光', `${th1V}°`], ['一级红光', `${th1R}°`]]
       :[['1st violet', `${th1V}°`], ['1st red', `${th1R}°`]]);
   }
 
@@ -6015,6 +6190,7 @@ function bindModes(containerId,stateKey,onChange){
     renderLiveEquations();
     syncPhysicsAccent();
     upd(); refreshDynDefault(activeMod); drawActive(0);
+    if(window.innerWidth<=640)syncMobileSheetPosition(true);
   });
 }
 function bindViews(containerId,stateKey,onChange){
@@ -6030,6 +6206,7 @@ function bindViews(containerId,stateKey,onChange){
     renderLiveEquations();
     syncPhysicsAccent();
     upd(); refreshDynDefault(activeMod); drawActive(0);
+    if(window.innerWidth<=640)syncMobileSheetPosition(true);
   });
 }
 bindModes('m1Modes','m1Mode',()=>{
@@ -6214,7 +6391,7 @@ canvases.m4.addEventListener('pointerdown',e=>{
   } else {
     SP.pluck4.x=1.0; SP.pluck4.v=2.2;
     SFX.pluck(S.n4);
-    setDynPill('m4', lang==='zh'?`拨弦共振 · n = ${S.n4} 阶谐波`:`Resonance plucked · Harmonic n = ${S.n4}`, true, true, 1600);
+    setDynPill('m4', lang==='zh'?`${S.m4Mode==='string'?'拨弦共振':'激发共振'} · n = ${S.n4}`:`Resonance plucked · Harmonic n = ${S.n4}`, true, true, 1600);
   }
 });
 canvases.m4.addEventListener('pointermove',e=>{
@@ -6445,7 +6622,7 @@ function prewarmModules(){
       const ref=views[activeMod];
       if(cv && ref){
         const d=devicePixelRatio||1;
-        const h=mod==='m3'?Math.max(260,ref.h-104):ref.h;
+        const h=mod==='m3'?(window.innerWidth<=640?196:Math.max(260,ref.h-104)):ref.h;
         cv.dataset.h=String(h);
         cv.width=Math.round(ref.w*d); cv.height=Math.round(h*d);
         const ctx=cv.getContext('2d'); ctx.setTransform(d,0,0,d,0,0);
@@ -6462,82 +6639,235 @@ function prewarmModules(){
 }
 
 /* ==========================================================================
-   18B. MOBILE 3-DETENT DRAGGABLE BOTTOM SHEET (<=640px · STAGE PINNED ABOVE)
+   18B. MOBILE BELOW-STAGE EQUATION/PRESETS & COLLAPSIBLE CONTROLS DRAWER (<=640px)
    ========================================================================== */
-const SHEET_DETENTS={full:0, half:48, peek:85};
-let mobileSheetState='half';
+let mobileSheetState='open';
+function syncMobileDockDOM(){
+  const isMob=window.innerWidth<=640;
+  document.querySelectorAll('.module').forEach(mod=>{
+    const grid=mod.querySelector('.studio-grid');
+    const stage=mod.querySelector('.stage-chamber');
+    const ins=mod.querySelector('.inspector');
+    const eq=mod.querySelector('.eq-section');
+    const pre=mod.querySelector('.preset-box');
+    if(!grid||!stage||!ins||!eq||!pre)return;
+    let dock=mod.querySelector('.mobile-below-stage');
+    if(isMob){
+      if(!dock){
+        dock=document.createElement('div');
+        dock.className='mobile-below-stage';
+        stage.insertAdjacentElement('afterend', dock);
+      }
+      if(eq.parentElement!==dock)dock.appendChild(eq);
+      if(pre.parentElement!==dock)dock.appendChild(pre);
+      if(!dock.dataset.swipeBound){
+        dock.dataset.swipeBound='1';
+        let sx=0, sy=0, track=false;
+        dock.addEventListener('touchstart',e=>{
+          if(window.innerWidth>640 || e.target.closest('.eq-var')){track=false; return;}
+          const t=e.touches[0]; if(!t)return;
+          sx=t.clientX; sy=t.clientY; track=true;
+        },{passive:true});
+        dock.addEventListener('touchend',e=>{
+          if(!track || window.innerWidth>640 || performance.now()<mobScrollLockUntil){track=false; return;}
+          track=false;
+          const t=e.changedTouches[0]; if(!t)return;
+          const dx=t.clientX-sx, dy=t.clientY-sy;
+          if(Math.abs(dy)>26 && Math.abs(dy)>Math.abs(dx)*1.4){
+            if(dy<-26 && mobileSheetState==='open'){
+              markMobileSheetHintSeen();
+              mobScrolledDown=true;
+              setMobileSheetDetent('peek');
+            } else if(dy>32 && (window.scrollY||0)<=6 && mobileSheetState==='peek'){
+              mobScrolledDown=false;
+              setMobileSheetDetent('open');
+            }
+          }
+        },{passive:true});
+      }
+    } else {
+      if(eq.parentElement!==ins)ins.appendChild(eq);
+      if(pre.parentElement!==ins)ins.appendChild(pre);
+    }
+  });
+}
+const MOB_HINT_KEY='cie9702_mob_sheet_hint';
+let mobNudgeTimers=[], mobNudgeStarted=false;
+function markMobileSheetHintSeen(){
+  mobNudgeTimers.forEach(clearTimeout);
+  mobNudgeTimers=[];
+  document.querySelectorAll('.inspector').forEach(ins=>ins.classList.remove('sheet-nudge'));
+  try{localStorage.setItem(MOB_HINT_KEY,'1');}catch{}
+}
+function scheduleMobileSheetNudge(){
+  if(mobNudgeStarted || window.innerWidth>640 || reducedMotion.matches || mobileSheetState!=='open')return;
+  try{if(localStorage.getItem(MOB_HINT_KEY)==='1')return;}catch{}
+  mobNudgeStarted=true;
+  const t1=setTimeout(()=>{
+    if(window.innerWidth>640 || mobileSheetState!=='open')return;
+    const activeIns=$(activeMod)?.querySelector('.inspector');
+    if(!activeIns || activeIns.classList.contains('sheet-dragging'))return;
+    document.querySelectorAll('.inspector').forEach(ins=>{
+      ins.classList.add('sheet-nudge');
+      ins.style.setProperty('--sheet-y', '18px');
+    });
+    const t2=setTimeout(()=>{
+      document.querySelectorAll('.inspector').forEach(ins=>{
+        if(mobileSheetState==='open' && !ins.classList.contains('sheet-dragging')){
+          ins.style.setProperty('--sheet-y', '0px');
+        }
+      });
+      const t3=setTimeout(()=>markMobileSheetHintSeen(), 320);
+      mobNudgeTimers.push(t3);
+    }, 360);
+    mobNudgeTimers.push(t2);
+  }, 900);
+  mobNudgeTimers.push(t1);
+}
 function syncMobileSheetLabels(){
-  const hintTxt=lang==='zh'?'参数与公式':'Controls';
-  const btnTxt=mobileSheetState==='full'?(lang==='zh'?'收起':'Collapse')
-    :mobileSheetState==='peek'?(lang==='zh'?'展开':'Expand')
-    :(lang==='zh'?'全屏':'Full');
+  const isPeek=mobileSheetState==='peek';
+  const hintTxt=isPeek
+    ?(lang==='zh'?'上滑或点按调参数':'Swipe up for controls')
+    :(lang==='zh'?'参数 · 下滑看公式':'Swipe down for equations');
+  const btnTxt=isPeek?(lang==='zh'?'展开':'Adjust'):(lang==='zh'?'收起':'Hide');
+  document.querySelectorAll('.inspector').forEach(ins=>ins.classList.toggle('is-peek', isPeek));
   document.querySelectorAll('.sheet-handle').forEach(h=>{
-    const ht=h.querySelector('.sheet-hint'), bt=h.querySelector('.sheet-detent-btn');
+    const ht=h.querySelector('.sheet-hint'), bt=h.querySelector('.sheet-btn-txt');
     if(ht)ht.textContent=hintTxt;
     if(bt)bt.textContent=btnTxt;
   });
 }
-function setMobileSheetDetent(state){
-  mobileSheetState=SHEET_DETENTS[state]!==undefined?state:'half';
-  const pct=SHEET_DETENTS[mobileSheetState]+'%';
+function getSheetOffsets(ins){
+  const vh=window.innerHeight||844;
+  const sheetH=(ins&&ins.offsetHeight)||Math.round(vh*0.44);
+  return {open:0, peek:Math.max(0, sheetH-52)};
+}
+function syncMobileSheetPosition(instant=false){
+  if(window.innerWidth>640){
+    document.querySelectorAll('.inspector').forEach(ins=>{
+      ins.classList.remove('sheet-dragging','sheet-nudge','is-peek');
+      ins.style.removeProperty('--sheet-y');
+      ins.style.removeProperty('--sheet-max-h');
+    });
+    return;
+  }
+  const vh=window.innerHeight||844;
+  const stageEl=$(activeMod)?.querySelector('.stage-chamber');
+  const stageBot=stageEl?Math.round(stageEl.getBoundingClientRect().bottom):Math.round(vh*0.52);
+  const maxCap=Math.round(vh*0.48);
+  const baseMaxH=Math.max(185, Math.min(maxCap, Math.round(vh-stageBot-8)));
+  const activeIns=$(activeMod)?.querySelector('.inspector');
+  if(activeIns){
+    activeIns.classList.add('sheet-dragging');
+    activeIns.style.setProperty('--sheet-max-h', `${baseMaxH}px`);
+    void activeIns.offsetHeight;
+  }
+  let maxH=baseMaxH;
+  if(activeIns){
+    const ov=activeIns.scrollHeight-baseMaxH;
+    if(ov>0 && ov<=36 && activeIns.scrollHeight<=maxCap)maxH=activeIns.scrollHeight;
+  }
   document.querySelectorAll('.inspector').forEach(ins=>{
-    ins.classList.remove('sheet-dragging');
-    ins.style.setProperty('--sheet-y', pct);
+    if(instant)ins.classList.add('sheet-dragging');
+    else ins.classList.remove('sheet-dragging');
+    ins.style.setProperty('--sheet-max-h', `${maxH}px`);
   });
+  const offsets=getSheetOffsets(activeIns);
+  const y=mobileSheetState==='peek'?offsets.peek:offsets.open;
+  document.querySelectorAll('.inspector').forEach(ins=>{
+    ins.style.setProperty('--sheet-y', `${y}px`);
+    if(mobileSheetState==='peek')ins.scrollTop=0;
+  });
+  if(instant){
+    if(activeIns)void activeIns.offsetHeight;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      document.querySelectorAll('.inspector').forEach(ins=>ins.classList.remove('sheet-dragging'));
+    }));
+  }
+}
+let lastMobScrollY=0, mobScrolledDown=false, mobScrollLockUntil=0;
+function setMobileSheetDetent(state){
+  mobScrollLockUntil=performance.now()+240;
+  mobileSheetState=state==='peek'?'peek':'open';
+  syncMobileSheetPosition(false);
   syncMobileSheetLabels();
 }
+window.addEventListener('scroll',()=>{
+  if(window.innerWidth>640)return;
+  const sy=window.scrollY||0;
+  const dy=sy-lastMobScrollY;
+  lastMobScrollY=sy;
+  if(performance.now()<mobScrollLockUntil)return;
+  if(sy>20)mobScrolledDown=true;
+  if(sy>20 && dy>2 && mobileSheetState==='open'){
+    markMobileSheetHintSeen();
+    setMobileSheetDetent('peek');
+  } else if(sy<=6 && mobScrolledDown && mobileSheetState==='peek'){
+    mobScrolledDown=false;
+    setMobileSheetDetent('open');
+  }
+},{passive:true});
 function initMobileSheets(){
+  syncMobileDockDOM();
   document.querySelectorAll('.inspector').forEach(ins=>{
     if(ins.querySelector('.sheet-handle'))return;
     const handle=document.createElement('div');
     handle.className='sheet-handle';
-    handle.innerHTML='<span class="sheet-pill" aria-hidden="true"></span><span class="sheet-hint">Controls</span><button type="button" class="sheet-detent-btn">Full</button>';
+    handle.innerHTML='<span class="sheet-pill" aria-hidden="true"></span><span class="sheet-hint">Swipe down for equations</span><button type="button" class="sheet-detent-btn"><span class="sheet-btn-txt">Hide</span><svg class="sheet-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>';
     ins.insertBefore(handle, ins.firstChild);
 
     const btn=handle.querySelector('.sheet-detent-btn');
     btn.addEventListener('pointerdown',e=>e.stopPropagation());
     btn.onclick=()=>{
-      const next=mobileSheetState==='half'?'full':mobileSheetState==='full'?'peek':'half';
+      markMobileSheetHintSeen();
+      const next=mobileSheetState==='open'?'peek':'open';
       SFX.tick(900);
       setMobileSheetDetent(next);
     };
 
-    let dragging=false, startY=0, startPct=52, lastY=0, lastT=0, vel=0;
+    let dragging=false, moved=false, startY=0, startPx=0, lastY=0, lastT=0, vel=0, offsets={open:0,peek:240};
     handle.addEventListener('pointerdown',e=>{
       if(window.innerWidth>640 || e.target.closest('.sheet-detent-btn'))return;
-      dragging=true; startY=e.clientY; lastY=e.clientY; lastT=performance.now(); vel=0;
-      startPct=SHEET_DETENTS[mobileSheetState];
+      markMobileSheetHintSeen();
+      dragging=true; moved=false; startY=e.clientY; lastY=e.clientY; lastT=performance.now(); vel=0;
+      offsets=getSheetOffsets(ins);
+      const curPx=parseFloat(ins.style.getPropertyValue('--sheet-y'));
+      startPx=Number.isFinite(curPx)?curPx:(mobileSheetState==='peek'?offsets.peek:offsets.open);
       ins.classList.add('sheet-dragging');
       try{handle.setPointerCapture(e.pointerId);}catch{}
     });
     handle.addEventListener('pointermove',e=>{
       if(!dragging)return;
+      if(Math.abs(e.clientY-startY)>6)moved=true;
       const now=performance.now(), dt=Math.max(8, now-lastT);
       vel=(e.clientY-lastY)/dt;
       lastY=e.clientY; lastT=now;
-      const h=ins.offsetHeight||640;
-      const pct=Math.max(0, Math.min(88, startPct + ((e.clientY-startY)/h)*100));
-      ins.style.setProperty('--sheet-y', pct.toFixed(2)+'%');
+      const px=Math.max(offsets.open, Math.min(offsets.peek, startPx+(e.clientY-startY)));
+      ins.style.setProperty('--sheet-y', `${px.toFixed(1)}px`);
     });
     const endDrag=()=>{
       if(!dragging)return;
       dragging=false;
       ins.classList.remove('sheet-dragging');
-      const cur=parseFloat(ins.style.getPropertyValue('--sheet-y'))||startPct;
-      let target='half';
-      if(vel<-0.35) target=startPct>52?'half':'full';
-      else if(vel>0.35) target=startPct<52?'half':'peek';
-      else {
-        const order=['full','half','peek'];
-        target=order.reduce((best,k)=>Math.abs(SHEET_DETENTS[k]-cur)<Math.abs(SHEET_DETENTS[best]-cur)?k:best,'half');
+      if(!moved){
+        const next=mobileSheetState==='open'?'peek':'open';
+        SFX.tick(900);
+        setMobileSheetDetent(next);
+        return;
       }
+      const cur=parseFloat(ins.style.getPropertyValue('--sheet-y'));
+      const curPx=Number.isFinite(cur)?cur:startPx;
+      let target='open';
+      if(vel<-0.28) target='open';
+      else if(vel>0.28) target='peek';
+      else target=curPx>(offsets.peek*0.45)?'peek':'open';
       SFX.tick(860);
       setMobileSheetDetent(target);
     };
     handle.addEventListener('pointerup',endDrag);
     handle.addEventListener('pointercancel',endDrag);
   });
-  setMobileSheetDetent('half');
+  setMobileSheetDetent('open');
 }
 
 $('s3a').value=S.a3;
@@ -6550,12 +6880,16 @@ window.onresize=()=>{
   if(resizeRaf)return;
   resizeRaf=requestAnimationFrame(()=>{
     resizeRaf=0;
+    syncMobileDockDOM();
     Object.keys(views).forEach(k=>{delete views[k];});
     d6Cache.key='';
     ensureCanvas(activeMod);
     drawActive(0);
     syncTabTarget(true);
     syncAllSegThumbs(true);
+    syncMobileSheetPosition(true);
+    syncEqHints();
+    scheduleMobileSheetNudge();
   });
 };
 applyLang();
@@ -6564,6 +6898,7 @@ requestAnimationFrame(()=>{
   syncAllSegThumbs(true);
   requestAnimationFrame(loop);
   prewarmModules();
+  scheduleMobileSheetNudge();
 });
 </script>
 </body>
