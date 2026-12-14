@@ -9,7 +9,7 @@ import { getUnit } from '../core/registry.js';
 const dynTimers = {};
 
 export function setDynPill(mod, text, engaged = false, pulse = false, autoRevertMs = 0) {
-  const el = $('dp' + mod.slice(1));
+  const el = $(mod)?.querySelector('.dyn-pill') || $('dp_' + mod) || $('dp' + mod.slice(1));
   if (!el) return;
   const txt = el.querySelector('.dyn-txt');
   if (txt) txt.textContent = text;

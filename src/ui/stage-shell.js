@@ -133,6 +133,7 @@ export function switchTab(newMod, opts = {}) {
 
   cancelPresetChoreo();
   APP.activeMod = newMod;
+  document.body.classList.toggle('is-blueprint-unit', newEl.hasAttribute('data-bp-mod'));
   syncPhysicsAccent(true);
   refreshDynDefault(APP.activeMod);
   updateUrlHash(APP.activeUnitId, APP.activeMod);

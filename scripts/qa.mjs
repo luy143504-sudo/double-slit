@@ -63,10 +63,12 @@ function runStaticChecks() {
     execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
   }
 
-  // Ensure zero per-frame shadowBlur in waves renderers
-  for (const f of walkFiles(path.join(ROOT, 'src/labs/waves'), ['.js'])) {
-    const txt = fs.readFileSync(f, 'utf8');
-    assert(!/\bshadowBlur\b/.test(txt), `Found prohibited shadowBlur in ${path.relative(ROOT, f)}`);
+  // Ensure zero per-frame shadowBlur in live Canvas renderers (waves + electricity)
+  for (const dir of ['src/labs/waves', 'src/labs/electricity']) {
+    for (const f of walkFiles(path.join(ROOT, dir), ['.js'])) {
+      const txt = fs.readFileSync(f, 'utf8');
+      assert(!/\bshadowBlur\b/.test(txt), `Found prohibited shadowBlur in ${path.relative(ROOT, f)}`);
+    }
   }
 
   // Static ES module import/export audit
@@ -240,8 +242,20 @@ async function runBrowserQA(port) {
       width: 1366, height: 880, deviceScaleFactor: 2, mobile: false
     });
 
+    const waitForApp = async () => {
+      for (let i = 0; i < 60; i++) {
+        if (errors.length) throw new Error(`Runtime errors during boot: ${errors.join(' | ')}`);
+        if (await evalJS('Boolean(document.querySelector("#tabBar .tab") && document.querySelector(".module.active .dyn-pill"))')) {
+          await sleep(120);
+          return;
+        }
+        await sleep(80);
+      }
+      throw new Error('Timed out waiting for Studio app boot');
+    };
+
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html` });
-    await sleep(650);
+    await waitForApp();
 
     // 1. Desktop initial gate
     const desk0 = await evalJS(`(() => ({
@@ -339,20 +353,56 @@ async function runBrowserQA(port) {
     assert(unitCheck.unitCount === 4 && unitCheck.isDark && unitCheck.elecMods >= 4 && unitCheck.elecHash.startsWith('#electricity/') && unitCheck.partHash.startsWith('#particles/'),
       `Unit / Theme / Lang check failed: ${JSON.stringify(unitCheck)}`);
 
-    // Deep-link verification: #electricity/10.3 -> #waves/8.3
+    // Deep-link verification: #electricity/9.1 (live lab) -> #electricity/10.3 (blueprint) -> #waves/8.3
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/9.1` });
+    await waitForApp();
+    const elec91 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('e1');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'e1 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_e1')).backdropFilter || 'none';
+      const inp = document.getElementById('se1i');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="se1i"].is-slider-linked');
+      const hudLit = !!document.getElementById('re1v')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('be1g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('be1p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('be1p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#e1Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vE1Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_e1 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      elec91.ok && elec91.docH === 880 && elec91.maxH === 880 && elec91.kpCount === 0 &&
+      elec91.dynBf === 'none' && elec91.eqLit && elec91.hudLit && elec91.ghostOn &&
+      elec91.spaceToggled && elec91.modes === 2 && elec91.views === 3 && elec91.presets === 4,
+      `Electricity 9.1 QA failed: ${JSON.stringify(elec91)}`
+    );
+
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.3` });
-    await sleep(450);
+    await waitForApp();
     const elecDeep = await evalJS(`({
       hash: window.location.hash,
-      unitHost: document.querySelector('.unit-host')?.dataset?.unitHost,
+      isBpBody: document.body.classList.contains('is-blueprint-unit'),
       activeTabCode: document.querySelector('#tabBar .tab.active .code')?.textContent?.trim(),
       activeMod: document.querySelector('.module.active')?.id
     })`);
-    assert(elecDeep.hash === '#electricity/10.3' && elecDeep.activeTabCode === '10.3',
+    assert(elecDeep.hash === '#electricity/10.3' && elecDeep.isBpBody && elecDeep.activeTabCode === '10.3',
       `Deep link #electricity/10.3 failed: ${JSON.stringify(elecDeep)}`);
 
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#waves/8.3` });
-    await sleep(500);
+    await waitForApp();
     const deepHash = await evalJS(`({ hash: window.location.hash, activeMod: document.querySelector('.module.active')?.id, g6: !!document.getElementById('b6g') })`);
     assert(deepHash.activeMod === 'm6' && deepHash.g6, `Deep link #waves/8.3 failed: ${JSON.stringify(deepHash)}`);
 
@@ -420,10 +470,31 @@ async function runBrowserQA(port) {
       `Mobile drawer check failed: ${JSON.stringify(mob)}`
     );
 
+    // Also verify 390x844 mobile layout on #electricity/9.1
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/9.1` });
+    await waitForApp();
+    const mobE1 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const hasBtn = !!document.querySelector('#e1 .sheet-detent-btn');
+      const pad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      const ins = document.querySelector('#e1 .inspector');
+      const below = document.querySelector('#e1 .mobile-below-stage');
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(340);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn, pad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobE1.overflow === 0 && mobE1.hasBtn && mobE1.pad >= mobE1.insH && mobE1.peekCleared,
+      `Mobile #electricity/9.1 check failed: ${JSON.stringify(mobE1)}`);
+
     assert(errors.length === 0, `Browser errors detected: ${errors.join(' | ')}`);
     assert(failedHttp.length === 0, `HTTP >=400 errors: ${failedHttp.join(' | ')}`);
 
-    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, deepHash, mob };
+    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elecDeep, deepHash, mob, mobE1 };
   } finally {
     cdp.close();
     const exited = new Promise(r => chrome.once('exit', r));

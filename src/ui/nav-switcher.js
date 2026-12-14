@@ -156,21 +156,17 @@ export function renderUnitPopover() {
   });
 }
 
-function renderBlueprintUnitHost(unit) {
-  const host = document.createElement('div');
-  host.className = 'unit-host';
-  host.dataset.unitHost = unit.id;
-  host.innerHTML = unit.tabs.map((tab, idx) => {
-    const parts = String(tab.code).split('.');
-    const maj = parts[0] || '';
-    const min = parts[1] || '';
-    return `
-    <section class="module${idx === 0 ? ' active' : ''}" id="${tab.id}" data-bp-mod="${tab.id}">
+export function renderBlueprintSectionHtml(tab, isActive = false) {
+  const parts = String(tab.code).split('.');
+  const maj = parts[0] || '';
+  const min = parts[1] || '';
+  return `
+    <section class="module${isActive ? ' active' : ''}" id="${tab.id}" data-bp-mod="${tab.id}">
       <div class="studio-grid">
         <div class="stage-chamber is-darkroom">
           <div class="stage-overlay-top">
             <div class="stage-chapter" data-ch="${tab.id}"><div class="ch-num"><em class="ch-maj">${maj}</em><span class="ch-dot">.</span><span class="ch-min">${min}</span></div><div class="ch-meta"><span class="ch-title"></span><span class="ch-sub"></span></div></div>
-            <div class="dyn-slot"><div class="dyn-pill" id="dp${tab.id.slice(1)}"><span class="dyn-dot"></span><span class="dyn-txt"></span></div></div>
+            <div class="dyn-slot"><div class="dyn-pill" id="dp_${tab.id}"><span class="dyn-dot"></span><span class="dyn-txt"></span></div></div>
             <div class="overlay-spacer" aria-hidden="true"></div>
           </div>
           <div class="bp-stage">
@@ -212,24 +208,34 @@ function renderBlueprintUnitHost(unit) {
         </aside>
       </div>
     </section>`;
-  }).join('');
+}
 
+export function bindBlueprintReturns(host) {
+  if (!host) return;
   host.querySelectorAll('[data-bp-return]').forEach(btn => {
     btn.onclick = () => {
       SFX.tick(880);
       switchUnit('waves');
     };
   });
+}
+
+function renderBlueprintUnitHost(unit) {
+  const host = document.createElement('div');
+  host.className = 'unit-host';
+  host.dataset.unitHost = unit.id;
+  host.innerHTML = unit.tabs.map((tab, idx) => renderBlueprintSectionHtml(tab, idx === 0)).join('');
+  bindBlueprintReturns(host);
   return host;
 }
 
 export function syncBlueprintLabels() {
   const isZh = APP.lang === 'zh';
   getUnits().forEach(unit => {
-    if (unit.status === 'live') return;
     const host = unitHosts.get(unit.id);
     if (!host) return;
     unit.tabs.forEach(tab => {
+      if (!host.querySelector(`[data-bp-mod="${tab.id}"]`)) return;
       const stEl = host.querySelector(`[data-bp-status="${tab.id}"]`);
       const leadEl = host.querySelector(`[data-bp-lead="${tab.id}"]`);
       const outEl = host.querySelector(`[data-bp-outcomes="${tab.id}"]`);
@@ -343,6 +349,7 @@ export function switchUnit(unitId, targetModOrCode = null, opts = {}) {
   rebuildTabBar(unit, resolvedMod);
   hooks.applyLang?.(true);
   switchTab(resolvedMod, { force: true, snapPill: true, silent });
+  document.body.classList.toggle('is-blueprint-unit', !!$(APP.activeMod)?.hasAttribute('data-bp-mod'));
   morphBrandWave(unit.tabs.find(t => t.id === resolvedMod)?.brandPath || unit.glyphPath || resolvedMod, true);
   hooks.syncMobileDockDOM?.();
   syncPhysicsAccent(true);

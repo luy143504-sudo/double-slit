@@ -254,7 +254,8 @@ double-slit/
 │   ├── render/                   # Canvas 绘图原语：palette / instruments / circuit-kit / graph-kit（绘图与发光基建）
 │   └── labs/                     # 按 CIE 9702 AS 单元拆分的实验模块
 │       ├── waves/                # Topic 7 & 8（7 大实验、20 子视图、28 预设完整无损迁移）
-│       ├── electricity/          # Topic 9 & 10（9.1–10.3 共 6 组实验蓝图已注册）
+│       ├── electricity/          # Topic 9 & 10（9.1 电流与漂移速度已上线 · 9.2–10.3 蓝图待建）
+│       │   ├── config.js / controls.js / current.js / index.js
 │       ├── mechanics/            # Topic 1–6（2.1–6.1 共 6 组实验蓝图已注册）
 │       └── particles/            # Topic 11（11.1–11.2 共 2 组实验蓝图已注册）
 ├── scripts/                      # 零依赖自动化验收：qa.mjs（静态检查 + Headless Chrome 1366/390px 全回归）
@@ -283,3 +284,11 @@ double-slit/
   - 在 7.1（`#b1g`）、7.5（`#b3g`）、8.3（`#b6g`）上线 **Ghost 参考对比曲线**（锁定当前曲线为暖白虚线参考，调参即实时同屏对比）；
   - 新建 [src/ui/panel-builder.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/panel-builder.js) 与 [src/render/graph-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/graph-kit.js) 供后续 9.1+ 电学/力学复用，并将 Waves Canvas 全部热路径 `shadowBlur` 替换为双层描边 `strokeGlow` / `fillGlowDot`（`src/labs/waves/` 零 `shadowBlur`）；
 - **零依赖自动验收（[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs)）**：`37` 个 JS/MJS 语法与 `187` 条 ES Module 导入导出静态校验、`plutil -lint` 与启动脚本 `bash -n` 全过；Headless Chrome 桌面端 `1366×880`（7 模块 × 14 模式 × 20 子视图 × 28 预设、`docH === winH === 880`、四向联动/Ghost 曲线/快捷键、`EN/中文`、明暗主题、4 单元及 `#electricity/10.3` / `#waves/8.3` 路由）与移动端 `390×844`（`overflow = 0`、`.sheet-detent-btn` 圆角胶囊及展开 `202px`/收起 `70px` 滚到底部零遮挡）全量通过，控制台 **0 报错 / 0 404**。
+
+### 8.5 Topic 9.1 电流与漂移速度实验室（`#electricity/9.1`）上线
+- **混合单元引擎兼容**：重构 [src/ui/dyn-pill.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/dyn-pill.js)、[src/ui/presets.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/presets.js)、[src/ui/nav-switcher.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/nav-switcher.js) 与 [src/ui/stage-shell.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/stage-shell.js)，消除跨学科 DOM ID 冲突并支持同一单元内已上线实验（`9.1`）与考纲蓝图页（`9.2–10.3`）无缝共存；
+- **三大 CIE 9702 AS 视图 + 双载流子模式（[src/labs/electricity/](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/electricity/index.js)）**：
+  - **微观漂移管（`I = Anvq`）**：实时区分自由电子 `−e`（逆习惯电流 $I$ 漂移）与正离子 `+e`（顺 $I$ 漂移），支持拖动管壁调面积 $A$、扫掠体积高亮 $\Delta V = A v \Delta t$ 与铜线 vs 半导体漂移速率对比；
+  - **变截面串联（$A_1 \to A_2$）**：严格保持串联电流守恒 $I_1 = I_2$，展示截面减半/线径减半时窄段载流子间距拉大与速率倍增（$v_2 / v_1 = A_1 / A_2$）；
+  - **电荷累加（$Q = It = Ne$）**：基于 [src/render/graph-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/graph-kit.js) 绘制 $Q\text{–}t$ 曲线与斜率三角形（斜率 $= I$），联动底部量子化电荷包（$e = 1.60\times10^{-19}\text{ C}$）与 Ghost 参考对比；
+- **扩展回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`40` 个 JS/MJS 语法与 `222` 条 ES Module 导入/导出校验通过，Waves 与 Electricity 均保持 **0** `shadowBlur`；Chrome 桌面端 `1366×880` 完整走查 `#electricity/9.1`（`docH = maxH = 880`、四向联动、`#be1g` Ghost、Space/R、2 模式 × 3 视图 × 4 预设）与 `#electricity/10.3` 蓝图路由，移动端 `390×844` 下 `overflow = 0`、`.sheet-detent-btn` 与动态底部留白（`pad = 192px` ≥ 抽屉 `174px`）全过。

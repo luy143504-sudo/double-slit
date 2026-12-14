@@ -54,10 +54,10 @@ export function buildLabSection(def) {
     c.rawHtml ? c.rawHtml : buildSliderCtrlHtml(c)
   ).join('');
 
-  const presetsHtml = def.presetGridId
-    ? `<div class="preset-box">
+  const presetsHtml = (def.presets !== false)
+    ? `<div class="preset-box" id="${escAttr(def.presetBoxId || `pre_${def.id}`)}">
         <div class="preset-head"><span class="box-title" data-i18n="presetTag">Quick Presets</span>${def.presetRange ? `<span class="preset-range">${escAttr(def.presetRange)}</span>` : ''}</div>
-        <div class="preset-grid${def.presetCols === 3 ? ' cols-3' : ''}" id="${escAttr(def.presetGridId)}"></div>
+        <div class="preset-grid${def.presetCols === 3 ? ' cols-3' : ''}"${def.presetGridId ? ` id="${escAttr(def.presetGridId)}"` : ''}></div>
       </div>`
     : '';
 
@@ -66,7 +66,7 @@ export function buildLabSection(def) {
       <div class="stage-chamber${def.darkroom === false ? '' : ' is-darkroom'}" id="${escAttr(def.chamberId || `ch_${def.id}`)}">
         <div class="stage-overlay-top">
           <div class="stage-chapter" data-ch="${escAttr(def.id)}"><div class="ch-num"><em class="ch-maj">${escAttr(def.maj || '')}</em><span class="ch-dot">.</span><span class="ch-min">${escAttr(def.min || '')}</span></div><div class="ch-meta"><span class="ch-title">${escAttr(def.title || '')}</span><span class="ch-sub">${escAttr(def.sub || '')}</span></div></div>
-          <div class="dyn-slot"><div class="dyn-pill" id="${escAttr(def.dynId)}"><span class="dyn-dot"></span><span class="dyn-txt">${escAttr(def.dynInit || '')}</span></div></div>
+          <div class="dyn-slot"><div class="dyn-pill" id="${escAttr(def.dynId || `dp_${def.id}`)}"><span class="dyn-dot"></span><span class="dyn-txt">${escAttr(def.dynInit || '')}</span></div></div>
           <div class="float-actions">${actBtns}</div>
         </div>
         <div class="canvas-wrap"><canvas id="${escAttr(def.canvasId)}" height="${def.canvasHeight || 430}"></canvas></div>

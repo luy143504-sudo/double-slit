@@ -79,7 +79,10 @@ export function syncMobileSheetPosition(instant = false) {
     return;
   }
   const activeIns = $(APP.activeMod)?.querySelector('.inspector:not(.bp-inspector)');
-  if (!activeIns) return;
+  if (!activeIns) {
+    document.documentElement.style.removeProperty('--mob-sheet-pad');
+    return;
+  }
 
   const vh = window.innerHeight || 844;
   const stageEl = $(APP.activeMod)?.querySelector('.stage-chamber');

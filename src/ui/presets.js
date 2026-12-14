@@ -64,9 +64,11 @@ export function stepPresetChoreo(now) {
   }
 }
 
+const getPresetBox = mod => $(mod)?.querySelector('.preset-box') || $('pre_' + mod) || $('pre' + mod.slice(1));
+
 export function clearPresetActive(mod) {
   cancelPresetChoreo();
-  const box = $('pre' + mod.slice(1));
+  const box = getPresetBox(mod);
   if (box) box.querySelectorAll('.preset-btn.active').forEach(b => b.classList.remove('active'));
 }
 
@@ -105,7 +107,7 @@ export function applyPreset(mod, idx) {
     APP.presetBatching = false;
   }
 
-  const box = $('pre' + mod.slice(1));
+  const box = getPresetBox(mod);
   if (box) {
     box.querySelectorAll('.preset-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
   }
@@ -155,7 +157,7 @@ export function applyPreset(mod, idx) {
 
 export function buildPresets() {
   Object.entries(PRESETS).forEach(([mod, list]) => {
-    const box = $('pre' + mod.slice(1));
+    const box = getPresetBox(mod);
     if (!box) return;
     const head = box.querySelector('.preset-head');
     if (head && !head.querySelector('.preset-range')) {
