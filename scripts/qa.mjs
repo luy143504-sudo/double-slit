@@ -390,6 +390,74 @@ async function runBrowserQA(port) {
       `Electricity 9.1 QA failed: ${JSON.stringify(elec91)}`
     );
 
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/9.2` });
+    await waitForApp();
+    const elec92 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('e2');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'e2 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_e2')).backdropFilter || 'none';
+      const inp = document.getElementById('se2v');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="se2v"].is-slider-linked');
+      const hudLit = !!document.getElementById('re2p')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('be2g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('be2p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('be2p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#e2Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vE2Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_e2 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      elec92.ok && elec92.docH === 880 && elec92.maxH === 880 && elec92.kpCount === 0 &&
+      elec92.dynBf === 'none' && elec92.eqLit && elec92.hudLit && elec92.ghostOn &&
+      elec92.spaceToggled && elec92.modes === 2 && elec92.views === 3 && elec92.presets === 4,
+      `Electricity 9.2 QA failed: ${JSON.stringify(elec92)}`
+    );
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/9.3` });
+    await waitForApp();
+    const elec93 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('e3');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'e3 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_e3')).backdropFilter || 'none';
+      const inp = document.getElementById('se3v');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="se3v"].is-slider-linked');
+      const hudLit = !!document.getElementById('re3r')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('be3g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#e3Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vE3Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_e3 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, modes, views, presets };
+    })()`);
+    assert(
+      elec93.ok && elec93.docH === 880 && elec93.maxH === 880 && elec93.kpCount === 0 &&
+      elec93.dynBf === 'none' && elec93.eqLit && elec93.hudLit && elec93.ghostOn &&
+      elec93.modes === 3 && elec93.views === 3 && elec93.presets === 4,
+      `Electricity 9.3 QA failed: ${JSON.stringify(elec93)}`
+    );
+
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.3` });
     await waitForApp();
     const elecDeep = await evalJS(`({
@@ -491,10 +559,70 @@ async function runBrowserQA(port) {
     assert(mobE1.overflow === 0 && mobE1.hasBtn && mobE1.pad >= mobE1.insH && mobE1.peekCleared,
       `Mobile #electricity/9.1 check failed: ${JSON.stringify(mobE1)}`);
 
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/9.2` });
+    await waitForApp();
+    const mobE2 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#e2 .sheet-detent-btn');
+      const ins = document.querySelector('#e2 .inspector');
+      const below = document.querySelector('#e2 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobE2.overflow === 0 && mobE2.hasBtn && mobE2.openPad >= mobE2.insH && mobE2.openCleared && mobE2.peekPad === 70 && mobE2.peekCleared,
+      `Mobile #electricity/9.2 check failed: ${JSON.stringify(mobE2)}`);
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/9.3` });
+    await waitForApp();
+    const mobE3 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#e3 .sheet-detent-btn');
+      const ins = document.querySelector('#e3 .inspector');
+      const below = document.querySelector('#e3 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobE3.overflow === 0 && mobE3.hasBtn && mobE3.openPad >= mobE3.insH && mobE3.openCleared && mobE3.peekPad === 70 && mobE3.peekCleared,
+      `Mobile #electricity/9.3 check failed: ${JSON.stringify(mobE3)}`);
+
     assert(errors.length === 0, `Browser errors detected: ${errors.join(' | ')}`);
     assert(failedHttp.length === 0, `HTTP >=400 errors: ${failedHttp.join(' | ')}`);
 
-    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elecDeep, deepHash, mob, mobE1 };
+    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elecDeep, deepHash, mob, mobE1, mobE2, mobE3 };
   } finally {
     cdp.close();
     const exited = new Promise(r => chrome.once('exit', r));

@@ -254,8 +254,8 @@ double-slit/
 │   ├── render/                   # Canvas 绘图原语：palette / instruments / circuit-kit / graph-kit（绘图与发光基建）
 │   └── labs/                     # 按 CIE 9702 AS 单元拆分的实验模块
 │       ├── waves/                # Topic 7 & 8（7 大实验、20 子视图、28 预设完整无损迁移）
-│       ├── electricity/          # Topic 9 & 10（9.1 电流与漂移速度已上线 · 9.2–10.3 蓝图待建）
-│       │   ├── config.js / controls.js / current.js / index.js
+│       ├── electricity/          # Topic 9 & 10（9.1 电流、9.2 功率、9.3 电阻与 I–V 已上线 · 10.1–10.3 蓝图待建）
+│       │   ├── config.js / controls.js / current.js / power.js / resistance.js / index.js
 │       ├── mechanics/            # Topic 1–6（2.1–6.1 共 6 组实验蓝图已注册）
 │       └── particles/            # Topic 11（11.1–11.2 共 2 组实验蓝图已注册）
 ├── scripts/                      # 零依赖自动化验收：qa.mjs（静态检查 + Headless Chrome 1366/390px 全回归）
@@ -292,3 +292,20 @@ double-slit/
   - **变截面串联（$A_1 \to A_2$）**：严格保持串联电流守恒 $I_1 = I_2$，展示截面减半/线径减半时窄段载流子间距拉大与速率倍增（$v_2 / v_1 = A_1 / A_2$）；
   - **电荷累加（$Q = It = Ne$）**：基于 [src/render/graph-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/graph-kit.js) 绘制 $Q\text{–}t$ 曲线与斜率三角形（斜率 $= I$），联动底部量子化电荷包（$e = 1.60\times10^{-19}\text{ C}$）与 Ghost 参考对比；
 - **扩展回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`40` 个 JS/MJS 语法与 `222` 条 ES Module 导入/导出校验通过，Waves 与 Electricity 均保持 **0** `shadowBlur`；Chrome 桌面端 `1366×880` 完整走查 `#electricity/9.1`（`docH = maxH = 880`、四向联动、`#be1g` Ghost、Space/R、2 模式 × 3 视图 × 4 预设）与 `#electricity/10.3` 蓝图路由，移动端 `390×844` 下 `overflow = 0`、`.sheet-detent-btn` 与动态底部留白（`pad = 192px` ≥ 抽屉 `174px`）全过。
+
+### 8.6 Topic 9.2 电势差与电功率实验室（`#electricity/9.2`）上线
+- **IEC 标准电路基建扩展（[src/render/circuit-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/circuit-kit.js)）**：新增 CIE 9702 规范的长细 `+` / 短粗 `−` 电源符号 `drawCellSymbol`、热功率微光矩形电阻 `drawResistorBox` 与圆表头 `drawMeterCircle`（严格不使用美式锯齿电阻）；
+- **严格对标 9702 AS 9.2 考纲范围（[src/labs/electricity/power.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/electricity/power.js)）**：
+  - **能量转换视图（$V = W / Q$）**：单位库仑电荷携带高度正比于 $V$ 的能量柱进入 $R_1$，经过纯阻负载后能量完全转化为热能（$W = VQ = VIt = Pt$），支持上下拖动画布调节电源电压；
+  - **串并联功率分配（$P = I^2R$ vs $P = V^2/R$）**：交互切换「串联同电流 $I$（$P \propto R$，大电阻发热更剧）」与「并联同电压 $V$（$P \propto 1/R$，小电阻发热更剧）」，右侧实时对比 $P_1 / P_2 / P_{\text{tot}}$ 柱状图；
+  - **功率平方曲线（`P–V` / `P–I`）**：基于 [graph-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/graph-kit.js) 绘制固定量程（并联 `0–12 V / 0–150 W`、串联 `0–4.0 A / 0–80 W`，零坐标跳变）$P = V^2/R$ 与 $P = I^2R$ 抛物线对比、防重叠 $P_1/P_2$ 标记及 `#be2g` Ghost 虚线参考，并配齐 4 组一键预设；
+- **开发缓存防抖修复**：`Open_Physics_Studio.app` 与 `Open_Physics_Studio.command` 改用 `Cache-Control: no-store` 的 `ThreadingHTTPServer`，杜绝浏览器混合加载旧缓存 ES Modules；
+- **全回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`41` 个 JS/MJS 语法、`235` 条 ES Module 导入导出、零 `shadowBlur` 全过；Chrome 桌面端 `1366×880` 完整走查 `#electricity/9.2`（`docH = maxH = 880`、四向联动、`#be2g` Ghost、Space/R、2 模式 × 3 视图 × 4 预设）与移动端 `390×844`（`overflow = 0`、展开 `pad = 237px` ≥ 抽屉 `219px` / 收起 `70px` 零遮挡）全量通过。
+
+### 8.7 Topic 9.3 电阻、I–V 特性曲线、电阻率与 LDR/NTC 实验室（`#electricity/9.3`）上线
+- **IEC 符号扩展（[src/render/circuit-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/circuit-kit.js)）**：新增白炽灯泡 `drawFilamentLamp`（圆+交叉×+发热光晕）、二极管 `drawDiodeSymbol`、带圆框与入射光箭头的 `drawLDRSymbol` 以及斜杠曲棍球棒符号 `drawThermistorSymbol`；
+- **三大固定量程 CIE 9702 AS 视图（[src/labs/electricity/resistance.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/electricity/resistance.js)）**：
+  - **I–V 特性曲线仪（$V \in [-6, +6]\text{ V}$，$I \in [-2.0, +2.0]\text{ A}$）**：支持切换「恒温金属导体」「白炽灯丝（升温晶格离子振动加剧导致 $R = V/I$ 增大）」与「半导体二极管（约 `0.6 V` 正向开启、反向截止）」，绘制原点割线强调考纲重点 **$R = V / I$ 而非切线斜率倒数**，支持 `#be3g` Ghost 虚线叠对比；
+  - **电阻率几何台（$R = \rho L / A$）**：实体金属丝长度随 $L$、半径随 $\sqrt{A}$ 缩放，联动 $L$ / $A$（与等效直径 $d$）卡尺及 Ghost 参考线框，支持直接拖动画布右端与管壁调节 $L$ 和 $A$；
+  - **LDR 与 NTC 敏感元件（`0–10 kΩ` 固定纵轴）**：左右双图并列实时演示光照增强 $\Rightarrow R_{\text{LDR}}\downarrow$ 与温度升高 $\Rightarrow R_{\text{NTC}}\downarrow$，支持跨图拖拽与 Ghost 参考点对比；
+- **全量回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`42` 个 JS/MJS 语法与 `248` 条 ES Module 导入导出校验通过，零 `shadowBlur`；Chrome 桌面端 `1366×880` 完整走查 `#electricity/9.3`（`docH = maxH = 880`、四向联动、`#be3g` Ghost、3 模式 × 3 视图 × 4 预设）与 `#electricity/10.3` 蓝图路由，移动端 `390×844` 下 `overflow = 0`、展开 `pad = 235px` ≥ 抽屉 `217px` 与收起 `70px` 零遮挡全过。

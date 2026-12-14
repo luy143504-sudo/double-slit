@@ -22,12 +22,16 @@ import {
   ELEC_STATE_DEFAULTS
 } from './config.js';
 import { de1 } from './current.js';
+import { de2 } from './power.js';
+import { de3 } from './resistance.js';
 import {
   bindElecControls,
   refreshElecDynDefault,
   renderElecEquations,
   stepElecSprings,
   syncE1Controls,
+  syncE2Controls,
+  syncE3Controls,
   syncElecLang,
   updElec
 } from './controls.js';
@@ -65,7 +69,11 @@ registerEqVarMeta(ELEC_EQ_VAR_META);
 Object.assign(S, ELEC_STATE_DEFAULTS);
 ELEC_SPRING_SEEDS.forEach(([k, v]) => initSpring(k, v));
 M.e1 = { run: true, t: 0, phase: 0 };
+M.e2 = { run: true, t: 0, phase: 0 };
+M.e3 = { run: true, t: 0, phase: 0 };
 drawers.e1 = de1;
+drawers.e2 = de2;
+drawers.e3 = de3;
 
 const E1_LAB_DEF = {
   id: 'e1',
@@ -115,44 +123,107 @@ const E1_LAB_DEF = {
   eqResultId: 'fe1res'
 };
 
+const E2_LAB_DEF = {
+  id: 'e2',
+  active: false,
+  maj: '9',
+  min: '2',
+  title: 'p.d. & Electrical Power',
+  sub: 'Energy per Unit Charge & Power',
+  dynInit: '1 C carries V J into R₁ · Drag cell to adjust V',
+  canvasId: 'ce2',
+  actions: [
+    { id: 'be2g', aria: 'Pin reference trace' },
+    { id: 'be2p', aria: 'Play or Pause', primary: true },
+    { id: 'be2r', aria: 'Reset' }
+  ],
+  views: [
+    {
+      id: 'vE2Modes',
+      items: [
+        { val: 'energy', i18n: 'vE2Energy', label: 'Energy V = W/Q' },
+        { val: 'compare', i18n: 'vE2Comp', label: 'Series vs Parallel Power' },
+        { val: 'curve', i18n: 'vE2Curve', label: 'Power P–V / P–I Curve' }
+      ]
+    }
+  ],
+  hud: [
+    { labelId: 'le2r1', i18n: 'e2RoP', label: 'Total Power P', valId: 're2p', initText: '12.0 W', lead: true },
+    { labelId: 'le2r2', i18n: 'e2RoI', label: 'Total Current I', valId: 're2i', initText: '2.00 A' },
+    { labelId: 'le2r3', label: 'Energy W = Pt', valId: 're2w', initText: '60.0 J' },
+    { labelId: 'le2r4', label: 'Charge Q = It', valId: 're2q', initText: '10.0 C' }
+  ],
+  modes: {
+    id: 'e2Modes',
+    items: [
+      { val: 'series', i18n: 'e2BtnSer', label: 'Series (Same I)' },
+      { val: 'parallel', i18n: 'e2BtnPar', label: 'Parallel (Same V)' }
+    ]
+  },
+  controls: [
+    { inputId: 'se2v', valId: 've2v', i18n: 'e2LblV', label: 'Supply p.d. V', min: 1.0, max: 12.0, step: 0.5, value: 6.0, detents: '3,6,9,12', initText: '6.0 V' },
+    { inputId: 'se2r1', valId: 've2r1', i18n: 'e2LblR1', label: 'Resistor R₁', min: 1.0, max: 12.0, step: 0.5, value: 3.0, detents: '2,3,6,12', initText: '3.0 Ω' },
+    { className: 'e2-r2 hidden', inputId: 'se2r2', valId: 've2r2', i18n: 'e2LblR2', label: 'Resistor R₂', min: 1.0, max: 12.0, step: 0.5, value: 6.0, detents: '2,4,6,12', initText: '6.0 Ω' },
+    { className: 'e2-time', inputId: 'se2t', valId: 've2t', i18n: 'e2LblT', label: 'Time interval t', min: 1.0, max: 10.0, step: 0.2, value: 5.0, detents: '2,5,8,10', initText: '5.0 s' }
+  ],
+  eqBoxId: 'fe2',
+  eqResultId: 'fe2res'
+};
+
+const E3_LAB_DEF = {
+  id: 'e3',
+  active: false,
+  maj: '9',
+  min: '3',
+  title: 'Resistance & Resistivity',
+  sub: 'I–V Curves, R = ρL/A, LDR & NTC',
+  dynInit: 'Ohmic metal (const. T): I ∝ V · Straight line through origin',
+  canvasId: 'ce3',
+  actions: [
+    { id: 'be3g', aria: 'Pin reference trace' },
+    { id: 'be3r', aria: 'Reset' }
+  ],
+  views: [
+    {
+      id: 'vE3Modes',
+      items: [
+        { val: 'iv', i18n: 'vE3Iv', label: 'I–V Characteristic' },
+        { val: 'rho', i18n: 'vE3Rho', label: 'Resistivity R = ρL/A' },
+        { val: 'sensor', i18n: 'vE3Sen', label: 'LDR & NTC Sensors' }
+      ]
+    }
+  ],
+  hud: [
+    { labelId: 'le3r1', label: 'Resistance V / I', valId: 're3r', initText: '4.00 Ω', lead: true },
+    { labelId: 'le3r2', label: 'Current I', valId: 're3i', initText: '1.00 A' },
+    { labelId: 'le3r3', label: 'Applied p.d. V', valId: 're3v', initText: '4.0 V' },
+    { labelId: 'le3r4', label: 'Conductance I / V', valId: 're3g', initText: '0.25 S' }
+  ],
+  modes: {
+    id: 'e3Modes',
+    items: [
+      { val: 'ohmic', i18n: 'e3BtnOhm', label: 'Ohmic Metal' },
+      { val: 'lamp', i18n: 'e3BtnLamp', label: 'Filament Lamp' },
+      { val: 'diode', i18n: 'e3BtnDiode', label: 'Diode' }
+    ]
+  },
+  controls: [
+    { className: 'e3-iv', inputId: 'se3v', valId: 've3v', i18n: 'e3LblV', label: 'Applied p.d. V', min: -6.0, max: 6.0, step: 0.2, value: 4.0, detents: '-4,0,0.6,4', initText: '4.0 V' },
+    { className: 'e3-r0', inputId: 'se3r0', valId: 've3r0', i18n: 'e3LblR0', label: 'Base R₀ (T₀)', min: 1.0, max: 10.0, step: 0.5, value: 4.0, detents: '2,4,6,8', initText: '4.0 Ω' },
+    { className: 'e3-rho hidden', inputId: 'se3rho', valId: 've3rho', i18n: 'e3LblRho', label: 'Resistivity ρ', min: 1.0, max: 20.0, step: 0.5, value: 11.0, detents: '1.7,11.0', initText: '11.0×10⁻⁷ Ωm' },
+    { className: 'e3-rho hidden', inputId: 'se3l', valId: 've3l', i18n: 'e3LblL', label: 'Wire Length L', min: 0.5, max: 5.0, step: 0.1, value: 2.0, detents: '1,2,4', initText: '2.0 m' },
+    { className: 'e3-rho hidden', inputId: 'se3a', valId: 've3a', i18n: 'e3LblA', label: 'Cross-Section A', min: 0.2, max: 4.0, step: 0.1, value: 1.0, detents: '0.5,1,2,4', initText: '1.0 mm²' },
+    { className: 'e3-sen hidden', inputId: 'se3lux', valId: 've3lux', i18n: 'e3LblLux', label: 'Light Intensity', min: 0, max: 100, step: 2, value: 40, detents: '10,40,80', initText: '40 %' },
+    { className: 'e3-sen hidden', inputId: 'se3tmp', valId: 've3tmp', i18n: 'e3LblTmp', label: 'Temperature T', min: 0, max: 100, step: 2, value: 25, detents: '20,50,80', initText: '25 °C' }
+  ],
+  eqBoxId: 'fe3',
+  eqResultId: 'fe3res'
+};
+
 const ELEC_TABS = [
   { id: 'e1', code: '9.1', labelEn: 'Current', labelZh: '电流与漂移', brandPath: GLYPH },
-  {
-    id: 'e2', code: '9.2', labelEn: 'Power & p.d.', labelZh: '电势差与功率',
-    brandPath: GLYPH,
-    summaryEn: 'Energy transfer per unit charge through a component and electrical power dissipation across series and parallel loads.',
-    summaryZh: '从单位电荷能量转换角度对比电势差 V = W/Q，交互观察串并联支路的电功率分配差异。',
-    outcomesEn: [
-      'Define potential difference (p.d.) as energy transferred per unit charge (V = W / Q)',
-      'Recall and use P = VI, P = I²R, and P = V² / R'
-    ],
-    outcomesZh: [
-      '理解电势差（p.d.）为单位电荷通过元件时转化的电能（V = W / Q）',
-      '掌握并选用功率公式 P = VI = I²R = V²/R 分析负载热耗散'
-    ],
-    viewsEn: ['Energy Transfer View', 'Series vs Parallel Power'],
-    viewsZh: ['电能转换视图', '串联 / 并联功率对比'],
-    equations: ['V = W / Q', 'P = VI = I²R = V² / R']
-  },
-  {
-    id: 'e3', code: '9.3', labelEn: 'I–V & ρL/A', labelZh: 'I–V 与电阻率',
-    brandPath: GLYPH,
-    summaryEn: 'Real-time I–V characteristic tracer for metallic conductors, filament lamps, and semiconductor diodes alongside resistivity R = ρL/A and LDR/NTC sensors.',
-    summaryZh: '交互测绘恒温金属、白炽灯丝（温度升高晶格振动加剧）与二极管 I–V 曲线，配合电阻率 R = ρL/A 及 LDR/NTC 特性实验。',
-    outcomesEn: [
-      "Sketch and explain I–V curves: ohmic metal, filament lamp (hot lattice ions), semiconductor diode",
-      'State Ohm’s law and define resistance R = V / I',
-      'Use R = ρL / A and describe LDR (light ↑ ⇒ R ↓) and NTC thermistor (temp ↑ ⇒ R ↓)'
-    ],
-    outcomesZh: [
-      '绘制并解释恒温金属导体、白炽灯丝（升温导致离子振动阻碍电子）与二极管的 I–V 曲线',
-      '陈述欧姆定律并理解电阻定义 R = V / I（注意并非仅指图像斜率）',
-      '应用电阻率公式 R = ρL/A，并掌握光敏电阻（LDR）与 NTC 热敏电阻阻值变化规律'
-    ],
-    viewsEn: ['I–V Characteristic Curve', 'Resistivity Wire R = ρL/A', 'LDR & NTC Sensors'],
-    viewsZh: ['I–V 特性曲线仪', '电阻率几何台 (R = ρL/A)', 'LDR 与 NTC 敏感元件'],
-    equations: ['V = IR', 'R = ρL / A']
-  },
+  { id: 'e2', code: '9.2', labelEn: 'Power & p.d.', labelZh: '电势差与功率', brandPath: GLYPH },
+  { id: 'e3', code: '9.3', labelEn: 'I–V & ρL/A', labelZh: 'I–V 与电阻率', brandPath: GLYPH },
   {
     id: 'e4', code: '10.1', labelEn: 'e.m.f. & r', labelZh: '电动势与内阻',
     brandPath: GLYPH, sepBefore: true,
@@ -221,8 +292,8 @@ export const electricityUnit = registerUnit({
   brandZh: '电学与电路实验室',
   codeLabelEn: 'CIE 9702 · T9–10',
   codeLabelZh: 'CIE 9702 · T9–10',
-  subEn: 'Topic 9 & 10 · 9.1 Live · 5 Planned',
-  subZh: 'Topic 9–10 · 9.1 已上线 · 5 规划中',
+  subEn: 'Topic 9 & 10 · 9.1–9.3 Live · 3 Planned',
+  subZh: 'Topic 9–10 · 9.1–9.3 已上线 · 3 规划中',
   accentRGB: [234, 88, 12],
   glyphPath: GLYPH,
   tabs: ELEC_TABS,
@@ -230,17 +301,21 @@ export const electricityUnit = registerUnit({
     const host = document.createElement('div');
     host.className = 'unit-host';
     host.dataset.unitHost = 'electricity';
-    host.innerHTML = buildLabSection(E1_LAB_DEF) + ELEC_TABS.slice(1).map(t => renderBlueprintSectionHtml(t, false)).join('');
+    host.innerHTML = buildLabSection(E1_LAB_DEF) + buildLabSection(E2_LAB_DEF) + buildLabSection(E3_LAB_DEF) + ELEC_TABS.slice(3).map(t => renderBlueprintSectionHtml(t, false)).join('');
     bindBlueprintReturns(host);
     return host;
   },
   init(host) {
     canvases.e1 = $('ce1');
+    canvases.e2 = $('ce2');
+    canvases.e3 = $('ce3');
     hydrateDeclaredHost(host);
-    const lblA = host.querySelector('label[for="se1a"], .e1-geom .ctrl-name');
+    const lblA = host.querySelector('.e1-geom .ctrl-name');
     if (lblA) lblA.id = 'le1aText';
     bindElecControls();
     syncE1Controls();
+    syncE2Controls();
+    syncE3Controls();
   },
   upd: updElec,
   renderEquations: renderElecEquations,
