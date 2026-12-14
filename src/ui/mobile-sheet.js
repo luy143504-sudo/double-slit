@@ -70,6 +70,7 @@ function getSheetOffsets(ins) {
 export function syncMobileSheetPosition(instant = false) {
   const inspectors = document.querySelectorAll('.inspector:not(.bp-inspector)');
   if (window.innerWidth > 640) {
+    document.documentElement.style.removeProperty('--mob-sheet-pad');
     inspectors.forEach(ins => {
       ins.classList.remove('sheet-dragging', 'sheet-nudge', 'is-peek');
       ins.style.removeProperty('--sheet-y');
@@ -104,6 +105,9 @@ export function syncMobileSheetPosition(instant = false) {
     ins.style.setProperty('--sheet-y', `${y}px`);
     if (APP.mobileSheetState === 'peek') ins.scrollTop = 0;
   });
+  const sheetH = Math.ceil(activeIns.offsetHeight || maxH);
+  const padPx = APP.mobileSheetState === 'peek' ? 70 : sheetH + 18;
+  document.documentElement.style.setProperty('--mob-sheet-pad', `${padPx}px`);
   if (instant) {
     void activeIns.offsetHeight;
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -113,7 +117,8 @@ export function syncMobileSheetPosition(instant = false) {
 }
 
 export function setMobileSheetDetent(state) {
-  mobScrollLockUntil = performance.now() + 240;
+  mobScrollLockUntil = performance.now() + 420;
+  lastMobScrollY = window.scrollY || document.documentElement.scrollTop || 0;
   APP.mobileSheetState = state === 'peek' ? 'peek' : 'open';
   syncMobileSheetPosition(false);
   syncMobileSheetLabels();
@@ -202,8 +207,20 @@ export function initMobileSheets() {
     if (ins.querySelector('.sheet-handle')) return;
     const handle = document.createElement('div');
     handle.className = 'sheet-handle';
-    handle.innerHTML = `<div class="sheet-grab" aria-hidden="true"></div><div class="sheet-bar"><span class="sheet-hint"></span><button type="button" class="sheet-toggle"><span class="sheet-btn-txt"></span><svg class="sheet-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 4.2 6 7.8 9.5 4.2"/></svg></button></div>`;
+    handle.innerHTML = '<span class="sheet-pill" aria-hidden="true"></span><span class="sheet-hint"></span><button type="button" class="sheet-detent-btn"><span class="sheet-btn-txt"></span><svg class="sheet-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>';
     ins.insertBefore(handle, ins.firstChild);
+
+    const detBtn = handle.querySelector('.sheet-detent-btn');
+    if (detBtn) {
+      detBtn.addEventListener('pointerdown', e => e.stopPropagation());
+      detBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        markMobileSheetHintSeen();
+        SFX.tick(880);
+        mobScrolledDown = false;
+        setMobileSheetDetent(APP.mobileSheetState === 'peek' ? 'open' : 'peek');
+      });
+    }
 
     let dragY0 = 0;
     let baseOffset = 0;
@@ -214,7 +231,7 @@ export function initMobileSheets() {
     let dragging = false;
 
     handle.addEventListener('pointerdown', e => {
-      if (window.innerWidth > 640 || e.button !== 0) return;
+      if (window.innerWidth > 640 || e.button !== 0 || e.target.closest('.sheet-detent-btn')) return;
       e.preventDefault();
       markMobileSheetHintSeen();
       dragging = true;

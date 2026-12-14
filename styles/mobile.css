@@ -42,7 +42,7 @@
   .tab .code{font-size:.63rem;}
   .tab.active::after{bottom:1.5px; width:10px; margin-left:-5px;}
   .tab-pill{top:3px; bottom:auto; border-radius:10px;}
-  .wrap{padding:4px 8px calc(86px + env(safe-area-inset-bottom, 0px));}
+  .wrap{padding:4px 8px calc(var(--mob-sheet-pad, 70px) + env(safe-area-inset-bottom, 0px));}
   .studio-grid{gap:10px;}
   .stage-chamber{border-radius:18px;}
   .canvas-wrap{height:232px;}

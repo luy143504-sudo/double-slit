@@ -114,3 +114,31 @@ export function drawCaliper(c, x1, y1, x2, y2, text, col, alpha = 1) {
   }
   c.restore();
 }
+
+export function strokeGlow(c, lw, col, glowAlpha = 0.20, glowScale = 2.6, glowCol = col) {
+  c.save();
+  c.globalAlpha *= glowAlpha;
+  c.strokeStyle = glowCol;
+  c.lineWidth = lw * glowScale;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.stroke();
+  c.restore();
+  c.strokeStyle = col;
+  c.lineWidth = lw;
+  c.stroke();
+}
+
+export function fillGlowDot(c, x, y, r, col, glowAlpha = 0.22, glowCol = col, glowScale = 2.0) {
+  c.save();
+  c.globalAlpha *= glowAlpha;
+  c.fillStyle = glowCol;
+  c.beginPath();
+  c.arc(x, y, r * glowScale, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+  c.fillStyle = col;
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+  c.fill();
+}

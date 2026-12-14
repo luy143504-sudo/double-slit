@@ -3,7 +3,7 @@ import { SFX } from "../../core/audio.js";
 import { APP, M, S, SP, V, canvases, hooks } from "../../core/state.js";
 import { I18N, T } from "../../core/i18n.js";
 import { pal } from "../../render/palette.js";
-import { drawGrid, drawHRuler, drawCaliper } from "../../render/instruments.js";
+import { drawGrid, drawHRuler, drawCaliper, strokeGlow } from "../../render/instruments.js";
 import { ensureCanvas } from "../../ui/stage-shell.js";
 import { paintSlider } from "../../ui/sliders.js";
 import { setDynPill, refreshDynDefault } from "../../ui/dyn-pill.js";
@@ -71,14 +71,13 @@ export function d4(){
 
       // Resultant vector sum
       const cosP=Math.cos(TAU*tm.ph);
-      c.save();
-      if(!p.light){c.shadowColor=p.indigo; c.shadowBlur=10;}
-      c.strokeStyle=p.light?p.indigo:'#60a5fa'; c.lineWidth=2.6; c.beginPath();
+      c.beginPath();
       for(let px=0;px<=uw;px+=2){
         const u=px/uw, y=Arow*spatial(u,nSmooth)*cosP;
         px===0?c.moveTo(padL+px,ry-y):c.lineTo(padL+px,ry-y);
       }
-      c.stroke(); c.restore();
+      if(!p.light) strokeGlow(c, 2.6, '#60a5fa', 0.20, 2.4, p.indigo);
+      else { c.strokeStyle=p.indigo; c.lineWidth=2.6; c.stroke(); }
 
       nodes.forEach(u=>{
         c.fillStyle=p.rose; c.beginPath(); c.arc(padL+u*uw,ry,3.2,0,TAU); c.fill();
@@ -264,14 +263,13 @@ export function d4(){
   c.setLineDash([]);
 
   const cosT=Math.cos(TAU*t);
-  c.save();
-  if(!p.light){c.shadowColor=p.waveGlow; c.shadowBlur=15;}
-  c.strokeStyle=p.wave; c.lineWidth=3; c.beginPath();
+  c.beginPath();
   for(let px=0;px<=usableW;px+=2){
     const u=px/usableW, y=A*spatial(u,nSmooth)*cosT;
     px?c.lineTo(pad+px,mid-y):c.moveTo(pad+px,mid-y);
   }
-  c.stroke(); c.restore();
+  if(!p.light) strokeGlow(c, 3, p.wave, 0.22, 2.6, p.waveGlow);
+  else { c.strokeStyle=p.wave; c.lineWidth=3; c.stroke(); }
 
   const settleAlpha=Math.max(0, 1 - Math.abs(nSmooth-nTarget)*2.2);
   if(settleAlpha>0.02){

@@ -4,7 +4,7 @@ import { APP, M, S, V, canvases, hooks } from "../../core/state.js";
 import { T } from "../../core/i18n.js";
 import { nmRGB } from "../../core/theme.js";
 import { pal } from "../../render/palette.js";
-import { drawGrid, drawHRuler, drawVRuler, drawCaliper } from "../../render/instruments.js";
+import { drawGrid, drawHRuler, drawVRuler, drawCaliper, strokeGlow, fillGlowDot } from "../../render/instruments.js";
 import { ensureCanvas } from "../../ui/stage-shell.js";
 import { paintSlider } from "../../ui/sliders.js";
 import { setDynPill, refreshDynDefault } from "../../ui/dyn-pill.js";
@@ -49,18 +49,29 @@ export function d6(){
     const tShift=M.m6.t*0.7;
     // Individual waves y₁ & y₂
     const drawY=(midY, fn, strokeCol, lw, dash=false, glow=false)=>{
-      c.save(); if(glow){c.shadowColor=strokeCol; c.shadowBlur=12;}
-      c.strokeStyle=strokeCol; c.lineWidth=lw; if(dash)c.setLineDash([5,4]);
+      c.save();
+      if(dash)c.setLineDash([5,4]);
       c.beginPath();
       for(let px=0;px<=uw;px+=2){
         const tau=(px/uw)*3;
         const y=fn(tau);
         px===0?c.moveTo(padL+px,midY-y):c.lineTo(padL+px,midY-y);
       }
-      c.stroke(); c.setLineDash([]); c.restore();
+      if(glow) strokeGlow(c, lw, strokeCol, 0.22, 2.5);
+      else { c.strokeStyle=strokeCol; c.lineWidth=lw; c.stroke(); }
+      c.setLineDash([]); c.restore();
     };
     drawY(mid1, tau=>A1*Math.sin(TAU*(tau-tShift)), '#38bdf8', 2.1, false, false);
     drawY(mid1, tau=>A2*Math.sin(TAU*(tau-tShift)-dPhi), '#fbbf24', 2.1, true, false);
+    if(S.ghost.m6){
+      const g6=S.ghost.m6;
+      const gGap=16+(g6.a6/3.0)*60, gLamPx=(g6.l6/550)*18;
+      const gEx=Math.round(minEx+((g6.D6-0.5)/4.5)*Math.max(20,fieldRightMax-minEx));
+      const gProbeY=topY+g6.probeY6*fieldH;
+      const gDr=Math.abs(Math.hypot(gEx-sx,gProbeY-(sy+gGap/2))-Math.hypot(gEx-sx,gProbeY-(sy-gGap/2)))/gLamPx;
+      const gPhi=TAU*gDr+phaseDrift;
+      drawY(mid2, tau=>A1*Math.sin(TAU*(tau-tShift)) + (A1*g6.ar6)*Math.sin(TAU*(tau-tShift)-gPhi), 'rgba(242,230,208,.48)', 1.9, true, false);
+    }
     // Vector sum resultant y₁ + y₂
     drawY(mid2, tau=>A1*Math.sin(TAU*(tau-tShift)) + A2*Math.sin(TAU*(tau-tShift)-dPhi), col, 3.0, false, true);
 
@@ -115,10 +126,8 @@ export function d6(){
 
     // Sources S₁ & S₂
     [s1y,s2y].forEach((yy,i)=>{
-      c.save(); c.shadowColor=col; c.shadowBlur=14;
-      c.fillStyle=col; c.beginPath(); c.arc(sX,yy,6,0,TAU); c.fill();
+      fillGlowDot(c, sX, yy, 6, col, 0.24, col, 2.1);
       c.fillStyle='#fff'; c.beginPath(); c.arc(sX,yy,2.4,0,TAU); c.fill();
-      c.restore();
       c.fillStyle='#f8fafc'; c.font=`700 10.5px ${MONO}`; c.textAlign='right';
       c.fillText(i?'S₂':'S₁', sX-12, yy+3.5);
     });
@@ -176,10 +185,8 @@ export function d6(){
   c.fillRect(sx-4,topY,8,Math.max(0,sy-gap/2-slitHalf-topY));
   if(gap>slitHalf*2)c.fillRect(sx-4,sy-gap/2+slitHalf,8,gap-slitHalf*2);
   c.fillRect(sx-4,sy+gap/2+slitHalf,8,Math.max(0,botY-(sy+gap/2+slitHalf)));
-  c.save(); c.shadowColor=col; c.shadowBlur=12; c.fillStyle=col;
-  c.beginPath(); c.arc(sx,sy-gap/2,drag6Mode==='a'?5.5:4,0,TAU); c.fill();
-  c.beginPath(); c.arc(sx,sy+gap/2,drag6Mode==='a'?5.5:4,0,TAU); c.fill();
-  c.restore();
+  fillGlowDot(c, sx, sy-gap/2, drag6Mode==='a'?5.5:4, col, 0.24, col, 2.1);
+  fillGlowDot(c, sx, sy+gap/2, drag6Mode==='a'?5.5:4, col, 0.24, col, 2.1);
 
   c.fillStyle='#0c1322'; c.fillRect(ex-2,topY,14,fieldH);
   for(let py=topY;py<botY;py++){
@@ -210,15 +217,28 @@ export function d6(){
     }
     c.lineTo(ix0,botY); c.closePath(); c.fill();
 
-    c.save(); c.shadowColor=col; c.shadowBlur=11;
-    c.strokeStyle=col; c.lineWidth=2.3; c.beginPath();
+    if(S.ghost.m6){
+      const g6=S.ghost.m6;
+      const gGap=16+(g6.a6/3.0)*60, gLamPx=(g6.l6/550)*18;
+      const gEx=Math.round(minEx+((g6.D6-0.5)/4.5)*Math.max(20,fieldRightMax-minEx));
+      c.save(); c.strokeStyle='rgba(242,230,208,.50)'; c.lineWidth=1.8; c.setLineDash([4,4]); c.beginPath();
+      for(let py=topY;py<=botY;py+=2){
+        const r1=Math.hypot(gEx-sx,py-(sy-gGap/2)), r2=Math.hypot(gEx-sx,py-(sy+gGap/2));
+        const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/gLamPx),2);
+        const px=ix0+inten*iw;
+        py===topY?c.moveTo(px,py):c.lineTo(px,py);
+      }
+      c.stroke(); c.setLineDash([]); c.restore();
+    }
+
+    c.beginPath();
     for(let py=topY;py<=botY;py+=2){
       const r1=Math.hypot(ex-sx,py-(sy-gap/2)), r2=Math.hypot(ex-sx,py-(sy+gap/2));
       const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
       const px=ix0+inten*iw;
       py===topY?c.moveTo(px,py):c.lineTo(px,py);
     }
-    c.stroke(); c.restore();
+    strokeGlow(c, 2.3, col, 0.22, 2.5);
     c.fillStyle='rgba(148,163,184,.58)'; c.font=`600 10px ${MONO}`; c.textAlign='center';
     c.fillText(T('m6CvInt'),ix0+iw/2,topY-10);
   }
@@ -229,9 +249,7 @@ export function d6(){
   c.moveTo(sx,sy-gap/2); c.lineTo(ex,probePy);
   c.moveTo(sx,sy+gap/2); c.lineTo(ex,probePy);
   c.stroke(); c.setLineDash([]);
-  c.save(); c.shadowColor='#fbbf24'; c.shadowBlur=12;
-  c.fillStyle='#fff'; c.beginPath(); c.arc(ex+5,probePy,4.6,0,TAU); c.fill();
-  c.restore();
+  fillGlowDot(c, ex+5, probePy, 4.6, '#fff', 0.26, '#fbbf24', 2.1);
 
   const drLam=Math.abs(Math.hypot(ex-sx,probePy-(sy+gap/2))-Math.hypot(ex-sx,probePy-(sy-gap/2)))/lamPx;
   const pillTxt=`P · Δr=${drLam.toFixed(2)}λ`;

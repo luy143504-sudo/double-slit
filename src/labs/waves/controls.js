@@ -2,7 +2,7 @@
    Waves Unit Controls, Telemetry Readouts, Equations & Spring Step
    ========================================================================== */
 
-import { $ } from '../../core/dom.js';
+import { $, ICO } from '../../core/dom.js';
 import { SFX } from '../../core/audio.js';
 import { APP, M, S, stepSpring, hooks, drawActive } from '../../core/state.js';
 import { T } from '../../core/i18n.js';
@@ -336,10 +336,23 @@ export function stepWavesSprings(dt) {
   stepSpring('N7', S.N7, dt, 13); stepSpring('l7', S.l7, dt, 15); stepSpring('D7', S.D7, dt, 15);
 }
 
+export function syncGhostBtn(btnId, modKey) {
+  const el = $(btnId);
+  if (!el) return;
+  const active = !!S.ghost[modKey];
+  if (!el.firstElementChild) el.innerHTML = ICO.ghost;
+  const tip = T(active ? 'ghostClear' : 'ghostPin');
+  el.title = tip;
+  el.setAttribute('aria-label', tip);
+  el.setAttribute('aria-pressed', active ? 'true' : 'false');
+  el.classList.toggle('is-ghost-on', active);
+}
+
 export function syncWavesLang() {
   if (!$('b1p')) return;
   [['b1p', 'm1'], ['b2p', 'm2'], ['b3p', 'm3'], ['b4p', 'm4'], ['b5p', 'm5']].forEach(([id, mod]) => setBtnPlay(id, M[mod].run));
   ['b1r', 'b2r', 'b3r', 'b4r', 'b5r', 'b6r'].forEach(setBtnReset);
+  [['b1g', 'm1'], ['b3g', 'm3'], ['b6g', 'm6']].forEach(([id, mod]) => syncGhostBtn(id, mod));
   if ($('l3aText')) $('l3aText').textContent = S.m3Mode === 'two' ? T('m3LblA2') : T('m3LblA3');
   if ($('r3w')) $('r3w').textContent = T('m3WaveType');
   if ($('r5v')) $('r5v').textContent = T('m5Unchanged');
@@ -475,6 +488,22 @@ export function bindWavesControls() {
   };
   resetMod('b1r', 'm1'); resetMod('b2r', 'm2'); resetMod('b3r', 'm3'); resetMod('b4r', 'm4'); resetMod('b5r', 'm5');
   if ($('b6r')) $('b6r').onclick = () => { S.probeY6 = 0.5; SFX.tick(720); upd('m6'); refreshWavesDynDefault('m6'); drawActive(0); };
+
+  const bindGhost = (btnId, modKey, captureFn) => {
+    const el = $(btnId);
+    if (!el) return;
+    syncGhostBtn(btnId, modKey);
+    el.onclick = () => {
+      S.ghost[modKey] = S.ghost[modKey] ? null : captureFn();
+      syncGhostBtn(btnId, modKey);
+      SFX.tick(S.ghost[modKey] ? 1020 : 680);
+      setDynPill(modKey, T(S.ghost[modKey] ? 'ghostPinnedMsg' : 'ghostClearedMsg'), true);
+      drawActive(0);
+    };
+  };
+  bindGhost('b1g', 'm1', () => ({ a1: S.a1, l1: S.l1, f1: S.f1, v01: S.v01, tb1: S.tb1, yg1: S.yg1, m1Mode: S.m1Mode, view1: S.view1, ph: M.m1.phase || 0, t: M.m1.t || 0 }));
+  bindGhost('b3g', 'm3', () => ({ a3: S.a3, m3Mode: S.m3Mode }));
+  bindGhost('b6g', 'm6', () => ({ l6: S.l6, a6: S.a6, D6: S.D6, ar6: S.ar6, probeY6: S.probeY6 }));
 
   if ($('s3a')) $('s3a').value = String(S.a3);
   paintAllSliders();

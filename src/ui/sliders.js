@@ -16,13 +16,19 @@ let hudLinkTimer = null;
 export function highlightLinkedHud(sliderId, autoClearMs = 0) {
   clearTimeout(hudLinkTimer);
   document.querySelectorAll('.hud-item.is-linked').forEach(el => el.classList.remove('is-linked'));
-  let ids = SLIDER_HUD_LINKS[sliderId];
-  if (!ids) return;
-  if (sliderId === 's1f' && S.m1Mode === 'cro') ids = ['r1v', 'r1t', 'r1i'];
-  ids.forEach(rid => {
-    const item = $(rid)?.closest('.hud-item');
-    if (item) item.classList.add('is-linked');
-  });
+  document.querySelectorAll('.eq-var.is-slider-linked').forEach(el => el.classList.remove('is-slider-linked'));
+  if (sliderId) {
+    document.querySelectorAll(`.eq-var[data-scrub="${sliderId}"]`).forEach(el => el.classList.add('is-slider-linked'));
+  }
+  const ids = sliderId === 's1f' && S.m1Mode === 'cro'
+    ? ['r1v', 'r1t', 'r1i']
+    : SLIDER_HUD_LINKS[sliderId];
+  if (ids) {
+    ids.forEach(rid => {
+      const item = $(rid)?.closest('.hud-item');
+      if (item) item.classList.add('is-linked');
+    });
+  }
   if (autoClearMs > 0) {
     hudLinkTimer = setTimeout(clearLinkedHud, autoClearMs);
   }
@@ -31,6 +37,7 @@ export function highlightLinkedHud(sliderId, autoClearMs = 0) {
 export function clearLinkedHud() {
   clearTimeout(hudLinkTimer);
   document.querySelectorAll('.hud-item.is-linked').forEach(el => el.classList.remove('is-linked'));
+  document.querySelectorAll('.eq-var.is-slider-linked').forEach(el => el.classList.remove('is-slider-linked'));
 }
 
 export function releaseLinkedHud() {
@@ -70,6 +77,12 @@ export function hydrateSliderCtrl(ctrl) {
     let stretchTimer = null;
     let tickFadeTimer = null;
 
+    inp.addEventListener('pointerenter', () => {
+      if (!ctrl.classList.contains('dragging')) highlightLinkedHud(inp.id);
+    });
+    inp.addEventListener('pointerleave', () => {
+      if (!ctrl.classList.contains('dragging')) clearLinkedHud();
+    });
     inp.addEventListener('pointerdown', e => {
       clearTimeout(tickFadeTimer);
       ctrl.classList.add('dragging', 'reveal-ticks');

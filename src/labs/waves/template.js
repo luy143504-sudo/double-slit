@@ -11,6 +11,7 @@ export const WAVES_HTML = `
         <div class="stage-chapter" data-ch="m1"><div class="ch-num"><em class="ch-maj">7</em><span class="ch-dot">.</span><span class="ch-min">1</span></div><div class="ch-meta"><span class="ch-title">Progressive Waves</span><span class="ch-sub">Waves, Intensity &amp; CRO</span></div></div>
         <div class="dyn-slot"><div class="dyn-pill" id="dp1"><span class="dyn-dot"></span><span class="dyn-txt">Drag wave or probe Q</span></div></div>
         <div class="float-actions">
+          <button class="act" id="b1g" aria-label="Pin reference trace"></button>
           <button class="act primary" id="b1p" aria-label="Play or Pause"></button>
           <button class="act" id="b1r" aria-label="Reset"></button>
         </div>
@@ -179,6 +180,7 @@ export const WAVES_HTML = `
         <div class="stage-chapter" data-ch="m3"><div class="ch-num"><em class="ch-maj">7</em><span class="ch-dot">.</span><span class="ch-min">5</span></div><div class="ch-meta"><span class="ch-title">EM &amp; Polarisation</span><span class="ch-sub">Spectrum &amp; Malus's Law</span></div></div>
         <div class="dyn-slot"><div class="dyn-pill" id="dp3"><span class="dyn-dot"></span><span class="dyn-txt">Rotate analyser disc directly</span></div></div>
         <div class="float-actions">
+          <button class="act" id="b3g" aria-label="Pin reference trace"></button>
           <button class="act primary" id="b3p" aria-label="Play or Pause"></button>
           <button class="act" id="b3r" aria-label="Reset"></button>
         </div>
@@ -357,6 +359,7 @@ export const WAVES_HTML = `
         <div class="stage-chapter" data-ch="m6"><div class="ch-num"><em class="ch-maj">8</em><span class="ch-dot">.</span><span class="ch-min">3</span></div><div class="ch-meta"><span class="ch-title">Young's Double-Slit</span><span class="ch-sub">Two-Source Interference</span></div></div>
         <div class="dyn-slot"><div class="dyn-pill" id="dp6"><span class="dyn-dot"></span><span class="dyn-txt">Drag slits a, screen D, or inspect P</span></div></div>
         <div class="float-actions">
+          <button class="act" id="b6g" aria-label="Pin reference trace"></button>
           <button class="act" id="b6r" aria-label="Reset probe"></button>
         </div>
       </div>

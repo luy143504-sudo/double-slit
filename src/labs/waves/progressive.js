@@ -3,7 +3,7 @@ import { SFX } from "../../core/audio.js";
 import { APP, M, S, V, canvases, hooks } from "../../core/state.js";
 import { T } from "../../core/i18n.js";
 import { pal } from "../../render/palette.js";
-import { drawGrid, drawHRuler, drawVRuler, drawCaliper } from "../../render/instruments.js";
+import { drawGrid, drawHRuler, drawVRuler, drawCaliper, strokeGlow, fillGlowDot } from "../../render/instruments.js";
 import { ensureCanvas } from "../../ui/stage-shell.js";
 import { applyMagneticSnap, paintSlider } from "../../ui/sliders.js";
 import { setDynPill, refreshDynDefault } from "../../ui/dyn-pill.js";
@@ -48,19 +48,26 @@ export function d1(dt = 0){
     const fHz=fSmooth*100, Tms=1000/fHz, divsPerT=Tms/tb, ampDivs=v0/yg;
     const tShift=S.view1Cro==='cal'?0:t*0.42;
     c.save(); c.beginPath(); c.roundRect(padX,padY,gw,gh,10); c.clip();
-    const drawTrace=(lw,col,blur)=>{
-      c.strokeStyle=col; c.lineWidth=lw; c.shadowColor='#34d399'; c.shadowBlur=blur;
-      c.beginPath();
+    const gCro=S.ghost.m1;
+    if(gCro && gCro.m1Mode==='cro'){
+      const gTms=1000/(Math.max(0.05,gCro.f1)*100);
+      c.save(); c.strokeStyle='rgba(242,230,208,.45)'; c.lineWidth=1.8; c.setLineDash([5,4]); c.beginPath();
       for(let px=0;px<=gw;px+=2){
-        const timeMs=(px/dxG)*tb;
-        const volts=v0*Math.sin(TAU*(timeMs/Tms - tShift));
-        const py=midY-(volts/yg)*dyG;
+        const timeMs=(px/dxG)*gCro.tb1;
+        const volts=gCro.v01*Math.sin(TAU*(timeMs/gTms - tShift));
+        const py=midY-(volts/gCro.yg1)*dyG;
         px?c.lineTo(padX+px,py):c.moveTo(padX+px,py);
       }
-      c.stroke();
-    };
-    drawTrace(6,'rgba(52,211,153,.22)',16);
-    drawTrace(2.4,'#34d399',10);
+      c.stroke(); c.setLineDash([]); c.restore();
+    }
+    c.beginPath();
+    for(let px=0;px<=gw;px+=2){
+      const timeMs=(px/dxG)*tb;
+      const volts=v0*Math.sin(TAU*(timeMs/Tms - tShift));
+      const py=midY-(volts/yg)*dyG;
+      px?c.lineTo(padX+px,py):c.moveTo(padX+px,py);
+    }
+    strokeGlow(c, 2.4, '#34d399', 0.24, 2.6);
     c.restore();
 
     const showCal=S.view1Cro==='cal';
@@ -117,9 +124,9 @@ export function d1(dt = 0){
     const drawShell=(radM, col, lw, isCur)=>{
       const rx=radM*rPxPerM;
       c.save();
-      if(isCur && !p.light){c.shadowColor=col; c.shadowBlur=14;}
-      c.strokeStyle=col; c.lineWidth=lw;
-      c.beginPath(); c.arc(srcX,cy,rx,-coneAng,coneAng); c.stroke();
+      c.beginPath(); c.arc(srcX,cy,rx,-coneAng,coneAng);
+      if(isCur && !p.light) strokeGlow(c, lw, col, 0.22, 2.6);
+      else { c.strokeStyle=col; c.lineWidth=lw; c.stroke(); }
       // Patch area shading
       c.fillStyle=col; c.globalAlpha=isCur?0.18:0.08;
       c.beginPath(); c.arc(srcX,cy,rx,-coneAng,coneAng);
@@ -127,6 +134,11 @@ export function d1(dt = 0){
       c.restore();
     };
     drawShell(1.0, p.green, 1.8, false);
+    if(S.ghost.m1 && S.ghost.m1.r1){
+      const rxG=S.ghost.m1.r1*rPxPerM;
+      c.save(); c.strokeStyle='rgba(242,230,208,.48)'; c.lineWidth=1.8; c.setLineDash([4,4]);
+      c.beginPath(); c.arc(srcX,cy,rxG,-coneAng,coneAng); c.stroke(); c.setLineDash([]); c.restore();
+    }
     drawShell(rVal, p.wave, 3.2, true);
 
     // Draggable handle on shell r
@@ -135,11 +147,9 @@ export function d1(dt = 0){
     c.fillStyle='#fff'; c.beginPath(); c.arc(hx,hy,2.6,0,TAU); c.fill();
 
     // Point source glow
-    c.save();
-    if(!p.light){c.shadowColor=p.amber; c.shadowBlur=18;}
-    c.fillStyle=p.amber; c.beginPath(); c.arc(srcX,cy,9,0,TAU); c.fill();
+    if(!p.light) fillGlowDot(c, srcX, cy, 9, p.amber, 0.26, p.amber, 2.1);
+    else { c.fillStyle=p.amber; c.beginPath(); c.arc(srcX,cy,9,0,TAU); c.fill(); }
     c.fillStyle='#fff'; c.beginPath(); c.arc(srcX,cy,3.5,0,TAU); c.fill();
-    c.restore();
     c.fillStyle=p.ink; c.font=`600 10.5px ${MONO}`; c.textAlign='center';
     c.fillText(`P=${Math.round(Pval)}W`,srcX,cy-18);
 
@@ -207,27 +217,39 @@ export function d1(dt = 0){
     drawVRuler(c, padL, mid-4*scY, mid+4*scY, -4, 4, 2, 2, p, true);
     drawHRuler(c, padL, w-padR, botEnd, 0, tSpan, 0.5, 5, p, 's', false);
 
+    // Ghost reference P trace in y-t
+    if(S.ghost.m1){
+      const g1=S.ghost.m1;
+      c.save(); c.strokeStyle='rgba(242,230,208,.48)'; c.lineWidth=1.9; c.setLineDash([5,4]); c.beginPath();
+      for(let px=0;px<=usableW;px+=2){
+        const tau=(px/usableW)*tSpan;
+        const y=g1.a1*Math.sin(TAU*(xP/g1.l1 - tau*Math.max(0.05,g1.f1)));
+        px===0?c.moveTo(padL+px,mid-y*scY):c.lineTo(padL+px,mid-y*scY);
+      }
+      c.stroke(); c.setLineDash([]); c.restore();
+    }
+
     // Particle P curve (emerald)
-    c.save();
-    if(!p.light){c.shadowColor=p.green; c.shadowBlur=10;}
-    c.strokeStyle=p.green; c.lineWidth=2.6; c.beginPath();
+    c.beginPath();
     for(let px=0;px<=usableW;px+=2){
       const tau=(px/usableW)*tSpan;
       const y=amp*Math.sin(TAU*(xP/lam - tau*fSmooth));
       px===0?c.moveTo(padL+px,mid-y*scY):c.lineTo(padL+px,mid-y*scY);
     }
-    c.stroke(); c.restore();
+    if(!p.light) strokeGlow(c, 2.6, p.green, 0.22, 2.5);
+    else { c.strokeStyle=p.green; c.lineWidth=2.6; c.stroke(); }
 
     // Particle Q curve (amber)
     c.save();
-    if(!p.light){c.shadowColor=p.amber; c.shadowBlur=10;}
-    c.strokeStyle=p.amber; c.lineWidth=2.2; c.setLineDash([6,4]); c.beginPath();
+    c.setLineDash([6,4]); c.beginPath();
     for(let px=0;px<=usableW;px+=2){
       const tau=(px/usableW)*tSpan;
       const y=amp*Math.sin(TAU*(xQ/lam - tau*fSmooth));
       px===0?c.moveTo(padL+px,mid-y*scY):c.lineTo(padL+px,mid-y*scY);
     }
-    c.stroke(); c.setLineDash([]); c.restore();
+    if(!p.light) strokeGlow(c, 2.2, p.amber, 0.20, 2.4);
+    else { c.strokeStyle=p.amber; c.lineWidth=2.2; c.stroke(); }
+    c.setLineDash([]); c.restore();
 
     // Live time cursor & moving dots on P and Q
     const tMod=t%tSpan, curX=padL+(tMod/tSpan)*usableW;
@@ -285,15 +307,26 @@ export function d1(dt = 0){
     }
     c.lineTo(padL+usableW,mid); c.closePath(); c.fill();
 
-    c.save();
-    if(!p.light){c.shadowColor=p.waveGlow; c.shadowBlur=13;}
-    c.strokeStyle=p.wave; c.lineWidth=2.8; c.beginPath();
+    if(S.ghost.m1){
+      const g1=S.ghost.m1;
+      const gPh=M.m1.run ? (g1.ph + (t - g1.t)*Math.max(0.05,g1.f1)) : g1.ph;
+      c.save(); c.strokeStyle='rgba(242,230,208,.48)'; c.lineWidth=1.9; c.setLineDash([5,4]); c.beginPath();
+      for(let px=0;px<=usableW;px+=2){
+        const x=px/sc, y=g1.a1*Math.sin(TAU*(x/g1.l1 - gPh));
+        const py=mid-y*scY;
+        px?c.lineTo(padL+px,py):c.moveTo(padL+px,py);
+      }
+      c.stroke(); c.setLineDash([]); c.restore();
+    }
+
+    c.beginPath();
     for(let px=0;px<=usableW;px+=2){
       const x=px/sc, y=amp*Math.sin(TAU*(x/lam - ph));
       const py=mid-y*scY;
       px?c.lineTo(padL+px,py):c.moveTo(padL+px,py);
     }
-    c.stroke(); c.restore();
+    if(!p.light) strokeGlow(c, 2.8, p.wave, 0.22, 2.6, p.waveGlow);
+    else { c.strokeStyle=p.wave; c.lineWidth=2.8; c.stroke(); }
 
     c.fillStyle=p.light?'rgba(0,113,227,.38)':'rgba(165,180,252,.65)';
     for(let px=0;px<=usableW;px+=sc){
@@ -309,8 +342,8 @@ export function d1(dt = 0){
         c.save(); c.globalAlpha=0.16; c.fillStyle=col;
         c.beginPath(); c.arc(xPx,yPx,12,0,TAU); c.fill(); c.restore();
       }
-      if(!p.light){c.shadowColor=col; c.shadowBlur=12;}
-      c.fillStyle=col; c.beginPath(); c.arc(xPx,yPx,6.2,0,TAU); c.fill();
+      if(!p.light) fillGlowDot(c, xPx, yPx, 6.2, col, 0.24, col, 2.0);
+      else { c.fillStyle=col; c.beginPath(); c.arc(xPx,yPx,6.2,0,TAU); c.fill(); }
       c.fillStyle='#fff'; c.beginPath(); c.arc(xPx,yPx,2.4,0,TAU); c.fill();
       c.restore();
       c.font=`700 10.5px ${MONO}`; c.textAlign='center';
@@ -403,14 +436,23 @@ export function d1(dt = 0){
     drawVRuler(c, padL, graphMid-4*scY, graphMid+4*scY, -4, 4, 4, 2, p, true);
     drawHRuler(c, padL, w-padR, botEnd, 0, 20, 5, 5, p, 'cm', false);
 
-    c.save();
-    if(!p.light){c.shadowColor=p.waveGlow; c.shadowBlur=10;}
-    c.strokeStyle=p.wave; c.lineWidth=2.5; c.beginPath();
+    if(S.ghost.m1){
+      const g1=S.ghost.m1;
+      const gPh=M.m1.run ? (g1.ph + (t - g1.t)*Math.max(0.05,g1.f1)) : g1.ph;
+      c.save(); c.strokeStyle='rgba(242,230,208,.48)'; c.lineWidth=1.8; c.setLineDash([5,4]); c.beginPath();
+      for(let px=0;px<=usableW;px+=2){
+        const x=px/sc, y=g1.a1*Math.sin(TAU*(x/g1.l1 - gPh));
+        px===0?c.moveTo(padL+px,graphMid-y*scY):c.lineTo(padL+px,graphMid-y*scY);
+      }
+      c.stroke(); c.setLineDash([]); c.restore();
+    }
+    c.beginPath();
     for(let px=0;px<=usableW;px+=2){
       const x=px/sc, y=amp*Math.sin(TAU*(x/lam - ph));
       px===0?c.moveTo(padL+px,graphMid-y*scY):c.lineTo(padL+px,graphMid-y*scY);
     }
-    c.stroke(); c.restore();
+    if(!p.light) strokeGlow(c, 2.5, p.wave, 0.22, 2.5, p.waveGlow);
+    else { c.strokeStyle=p.wave; c.lineWidth=2.5; c.stroke(); }
 
     // Mark C (slope < 0) & R (slope > 0) right on the zero-crossings!
     c.font=`700 10.5px ${MONO}`; c.textAlign='center';

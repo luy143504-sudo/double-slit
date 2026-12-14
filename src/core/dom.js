@@ -9,7 +9,8 @@ export const ICO = {
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></svg>',
   soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="10.5 5.5 6 9.2 2.5 9.2 2.5 14.8 6 14.8 10.5 18.5 10.5 5.5"/><path d="M14.8 8.8a4.6 4.6 0 0 1 0 6.4"/><path d="M18.2 5.6a9.2 9.2 0 0 1 0 12.8"/></svg>',
-  soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="10.5 5.5 6 9.2 2.5 9.2 2.5 14.8 6 14.8 10.5 18.5 10.5 5.5"/><line x1="21" y1="9.2" x2="15.4" y2="14.8"/><line x1="15.4" y1="9.2" x2="21" y2="14.8"/></svg>'
+  soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="10.5 5.5 6 9.2 2.5 9.2 2.5 14.8 6 14.8 10.5 18.5 10.5 5.5"/><line x1="21" y1="9.2" x2="15.4" y2="14.8"/><line x1="15.4" y1="9.2" x2="21" y2="14.8"/></svg>',
+  ghost: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2.5-6 5.5-6 8 0s5.5 6 10-1" opacity=".46" stroke-dasharray="2.4 2.4"/><path d="M3 11c3-6.5 6-6.5 9 0s6 6.5 9 0"/></svg>'
 };
 
 export const $ = id => document.getElementById(id);

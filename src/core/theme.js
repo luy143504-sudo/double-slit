@@ -186,6 +186,7 @@ export function setBtnPlay(id, run) {
   if (!b) return;
   setIconHTML(b, run ? ICO.pause : ICO.play);
   b.title = run ? T('pause') : T('play');
+  b.setAttribute('aria-label', b.title);
 }
 
 export function setBtnReset(id) {

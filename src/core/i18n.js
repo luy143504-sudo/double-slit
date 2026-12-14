@@ -29,7 +29,12 @@ export const I18N = {
     eqHintTouch: 'Drag equation symbols',
     presetTag: 'Quick Presets',
     sheetExpand: 'Expand',
-    sheetCollapse: 'Collapse'
+    sheetCollapse: 'Collapse',
+    ghostPin: 'Pin reference trace',
+    ghostClear: 'Clear reference trace',
+    ghostPinnedMsg: 'Reference trace pinned — adjust controls to compare',
+    ghostClearedMsg: 'Reference trace cleared',
+    ghostLegend: 'Ref'
   },
   zh: {
     docTitle: 'CIE AS Physics (9702) · 互动物理实验室',
@@ -55,7 +60,12 @@ export const I18N = {
     eqHintTouch: '左右拖动符号可调参',
     presetTag: '快速预设',
     sheetExpand: '展开参数',
-    sheetCollapse: '收起参数'
+    sheetCollapse: '收起参数',
+    ghostPin: '锁定参考对比曲线',
+    ghostClear: '清除参考对比曲线',
+    ghostPinnedMsg: '已锁定参考曲线 — 调节参数即可虚线对比',
+    ghostClearedMsg: '已清除参考曲线',
+    ghostLegend: '参考'
   }
 };
 

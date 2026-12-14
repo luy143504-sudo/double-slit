@@ -4,7 +4,7 @@ import { APP, M, S, V, canvases, hooks } from "../../core/state.js";
 import { T } from "../../core/i18n.js";
 import { syncPhysicsAccent } from "../../core/theme.js";
 import { pal } from "../../render/palette.js";
-import { drawGrid, drawHRuler, drawVRuler } from "../../render/instruments.js";
+import { drawGrid, drawHRuler, drawVRuler, strokeGlow, fillGlowDot } from "../../render/instruments.js";
 import { ensureCanvas } from "../../ui/stage-shell.js";
 import { attachLiquidDrop } from "../../ui/liquid-optics.js";
 import { paintSlider } from "../../ui/sliders.js";
@@ -66,8 +66,8 @@ export function d3(){
     c.setLineDash([]);
 
     // Amplitude curve A/A₀ (dashed warm-white)
-    c.save(); c.shadowColor='rgba(242,230,208,.45)'; c.shadowBlur=6;
-    c.strokeStyle=p.sec; c.lineWidth=2.0; c.setLineDash([6,4]); c.beginPath();
+    c.save();
+    c.setLineDash([6,4]); c.beginPath();
     for(let deg=0;deg<=180;deg+=2){
       const rad=deg*Math.PI/180;
       const aTwo=Math.abs(Math.cos(rad)), aThree=Math.abs(Math.cos(rad)*Math.sin(rad));
@@ -75,7 +75,27 @@ export function d3(){
       const px=gx+(deg/180)*gw, py=gy+gh-val*gh;
       deg===0?c.moveTo(px,py):c.lineTo(px,py);
     }
-    c.stroke(); c.setLineDash([]); c.restore();
+    strokeGlow(c, 2.0, p.sec, 0.16, 2.2, 'rgba(242,230,208,.45)');
+    c.setLineDash([]); c.restore();
+
+    // Ghost reference I/I₀ curve if pinned
+    if(S.ghost.m3){
+      const g3=S.ghost.m3;
+      const gMix=g3.m3Mode==='three'?1:0;
+      c.save(); c.strokeStyle='rgba(242,230,208,.45)'; c.lineWidth=1.8; c.setLineDash([4,4]); c.beginPath();
+      for(let deg=0;deg<=180;deg+=2){
+        const rad=deg*Math.PI/180;
+        const vTwo=Math.pow(Math.cos(rad),2), vThree=Math.pow(Math.cos(rad)*Math.sin(rad),2);
+        const val=vTwo*(1-gMix)+vThree*gMix;
+        const px=gx+(deg/180)*gw, py=gy+gh-val*gh;
+        deg===0?c.moveTo(px,py):c.lineTo(px,py);
+      }
+      c.stroke(); c.setLineDash([]);
+      const gxP=gx+(g3.a3/180)*gw, gRad=g3.a3*Math.PI/180;
+      const gVal=Math.pow(Math.cos(gRad),2)*(1-gMix)+Math.pow(Math.cos(gRad)*Math.sin(gRad),2)*gMix;
+      c.fillStyle='rgba(242,230,208,.75)'; c.beginPath(); c.arc(gxP, gy+gh-gVal*gh, 4, 0, TAU); c.fill();
+      c.restore();
+    }
 
     // Intensity curve I/I₀ (filled + glowing spectral accent)
     const ig=c.createLinearGradient(0,gy,0,gy+gh);
@@ -89,8 +109,7 @@ export function d3(){
     }
     c.lineTo(gx+gw,gy+gh); c.closePath(); c.fill();
 
-    c.save(); c.shadowColor=p.waveGlow; c.shadowBlur=12;
-    c.strokeStyle=p.wave; c.lineWidth=2.6; c.beginPath();
+    c.beginPath();
     for(let deg=0;deg<=180;deg+=2){
       const rad=deg*Math.PI/180;
       const vTwo=Math.pow(Math.cos(rad),2), vThree=Math.pow(Math.cos(rad)*Math.sin(rad),2);
@@ -98,7 +117,7 @@ export function d3(){
       const px=gx+(deg/180)*gw, py=gy+gh-val*gh;
       deg===0?c.moveTo(px,py):c.lineTo(px,py);
     }
-    c.stroke(); c.restore();
+    strokeGlow(c, 2.6, p.wave, 0.22, 2.5, p.waveGlow);
 
     // Interactive vertical angle cursor
     const cx=gx+(thDeg/180)*gw;
@@ -190,10 +209,8 @@ export function d3(){
     }
 
     const axA=proj(zPos,-dx*(R-6),-dy*(R-6)), axB=proj(zPos,dx*(R-6),dy*(R-6));
-    c.save(); c.shadowColor=rimCol; c.shadowBlur=highlight?18:10;
-    c.strokeStyle=rimCol; c.lineWidth=highlight?2.9:2.3;
-    c.beginPath(); c.moveTo(axA.X,axA.Y); c.lineTo(axB.X,axB.Y); c.stroke();
-    c.restore();
+    c.beginPath(); c.moveTo(axA.X,axA.Y); c.lineTo(axB.X,axB.Y);
+    strokeGlow(c, highlight?2.9:2.3, rimCol, highlight?0.28:0.18, 2.5);
 
     makeRing();
     c.strokeStyle='rgba(255,255,255,.35)'; c.lineWidth=3.6; c.stroke();
@@ -212,10 +229,8 @@ export function d3(){
       c.beginPath(); c.moveTo(o.X,o.Y); c.lineTo(vPar.X,vPar.Y); c.stroke();
 
       const knob=proj(zPos, dx*(R+2), dy*(R+2));
-      c.save(); c.shadowColor=rimCol; c.shadowBlur=12;
-      c.fillStyle='#fff'; c.beginPath(); c.arc(knob.X,knob.Y,5.5,0,TAU); c.fill();
-      c.strokeStyle=rimCol; c.lineWidth=2; c.stroke();
-      c.restore();
+      fillGlowDot(c, knob.X, knob.Y, 5.5, '#fff', 0.24, rimCol, 2.0);
+      c.strokeStyle=rimCol; c.lineWidth=2; c.beginPath(); c.arc(knob.X,knob.Y,5.5,0,TAU); c.stroke();
     }
 
     const lblPt=proj(zPos,0,-R-(s3<1?16:24));
@@ -247,10 +262,6 @@ export function d3(){
       c.beginPath(); c.moveTo(base.X,base.Y); c.lineTo(tip.X,tip.Y); c.stroke();
     }
 
-    c.save();
-    c.shadowColor=`rgba(${rgbStr},0.92)`; c.shadowBlur=13*alphaScale;
-    c.strokeStyle=`rgba(${rgbStr},${Math.max(0.14,alphaScale).toFixed(3)})`;
-    c.lineWidth=2.8;
     c.beginPath();
     for(let i=0;i<=steps;i++){
       const z=zA+(i/steps)*(zB-zA);
@@ -258,7 +269,7 @@ export function d3(){
       const p=proj(z, dx*val, dy*val);
       i===0?c.moveTo(p.X,p.Y):c.lineTo(p.X,p.Y);
     }
-    c.stroke(); c.restore();
+    strokeGlow(c, 2.8, `rgba(${rgbStr},${Math.max(0.14,alphaScale).toFixed(3)})`, 0.22*alphaScale, 2.4, `rgba(${rgbStr},0.92)`);
   }
 
   const A0=Math.round(56*s3), zP1=0.22, zA1=0.58 - mix3*0.08, zA2=0.80;

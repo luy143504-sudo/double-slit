@@ -1,0 +1,450 @@
+#!/usr/bin/env node
+/* ==========================================================================
+   CIE AS Physics (9702) Interactive Studio — Zero-Dependency Full QA Gate
+   Run: node scripts/qa.mjs
+   ========================================================================== */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import os from 'node:os';
+import { execFileSync, spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CHROME_BIN = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.ico': 'image/x-icon'
+};
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+function walkFiles(dir, exts) {
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name.startsWith('.')) continue;
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) out.push(...walkFiles(full, exts));
+    else if (exts.some(e => ent.name.endsWith(e))) out.push(full);
+  }
+  return out;
+}
+
+function runStaticChecks() {
+  const infoPlist = path.join(ROOT, 'Open_Physics_Studio.app/Contents/Info.plist');
+  assert(fs.existsSync(infoPlist), `Missing ${path.relative(ROOT, infoPlist)}`);
+  execFileSync('plutil', ['-lint', infoPlist], { stdio: 'pipe' });
+
+  const bashTargets = [
+    path.join(ROOT, 'Open_Physics_Studio.app/Contents/MacOS/Open_Physics_Studio'),
+    path.join(ROOT, 'Open_Physics_Studio.command')
+  ];
+  for (const f of bashTargets) {
+    assert(fs.existsSync(f), `Missing ${path.relative(ROOT, f)}`);
+    execFileSync('bash', ['-n', f], { stdio: 'pipe' });
+  }
+
+  const jsFiles = [
+    ...walkFiles(path.join(ROOT, 'src'), ['.js']),
+    path.join(ROOT, 'scripts/qa.mjs')
+  ];
+  for (const f of jsFiles) {
+    execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
+  }
+
+  // Ensure zero per-frame shadowBlur in waves renderers
+  for (const f of walkFiles(path.join(ROOT, 'src/labs/waves'), ['.js'])) {
+    const txt = fs.readFileSync(f, 'utf8');
+    assert(!/\bshadowBlur\b/.test(txt), `Found prohibited shadowBlur in ${path.relative(ROOT, f)}`);
+  }
+
+  // Static ES module import/export audit
+  const exportMap = new Map();
+  for (const f of walkFiles(path.join(ROOT, 'src'), ['.js'])) {
+    const code = fs.readFileSync(f, 'utf8');
+    const exports = new Set();
+    for (const m of code.matchAll(/export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z_$][\w$]*)/g)) {
+      exports.add(m[1]);
+    }
+    for (const m of code.matchAll(/export\s*\{([^}]+)\}/g)) {
+      m[1].split(',').forEach(part => {
+        const clean = part.trim().split(/\s+as\s+/).pop().trim();
+        if (clean) exports.add(clean);
+      });
+    }
+    exportMap.set(f, exports);
+  }
+
+  let importCount = 0;
+  for (const f of walkFiles(path.join(ROOT, 'src'), ['.js'])) {
+    const code = fs.readFileSync(f, 'utf8');
+    for (const m of code.matchAll(/import\s+([\s\S]*?)\s+from\s+['"](\.[^'"]+)['"]\s*;/g)) {
+      importCount++;
+      const target = path.resolve(path.dirname(f), m[2]);
+      assert(fs.existsSync(target), `Missing module ${m[2]} imported by ${path.relative(ROOT, f)}`);
+      const named = m[1].match(/\{([\s\S]*?)\}/);
+      if (named) {
+        const avail = exportMap.get(target) || new Set();
+        named[1].split(',').forEach(raw => {
+          const name = raw.trim().split(/\s+as\s+/)[0].trim();
+          if (name) {
+            assert(avail.has(name), `Missing export '${name}' in ${path.relative(ROOT, target)} (imported by ${path.relative(ROOT, f)})`);
+          }
+        });
+      }
+    }
+  }
+  return { jsFiles: jsFiles.length, importCount };
+}
+
+function startStaticServer() {
+  return new Promise(resolve => {
+    const server = http.createServer((req, res) => {
+      const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      let filePath = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, ''));
+      if (!filePath.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) filePath = path.join(filePath, 'index.html');
+      if (!fs.existsSync(filePath)) { res.writeHead(404); res.end('Not Found'); return; }
+      const ext = path.extname(filePath);
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      fs.createReadStream(filePath).pipe(res);
+    });
+    server.listen(0, '127.0.0.1', () => {
+      resolve({ server, port: server.address().port });
+    });
+  });
+}
+
+async function waitForJSON(url, timeoutMs = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return await r.json();
+    } catch {}
+    await new Promise(r => setTimeout(r, 120));
+  }
+  throw new Error(`Timed out waiting for CDP endpoint ${url}`);
+}
+
+function connectCDP(wsUrl) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(wsUrl);
+    let seq = 0;
+    const pending = new Map();
+    const handlers = new Map();
+
+    ws.addEventListener('open', () => {
+      resolve({
+        send(method, params = {}) {
+          const id = ++seq;
+          ws.send(JSON.stringify({ id, method, params }));
+          return new Promise((res, rej) => pending.set(id, { res, rej, method }));
+        },
+        on(method, fn) {
+          if (!handlers.has(method)) handlers.set(method, []);
+          handlers.get(method).push(fn);
+        },
+        close() {
+          try { ws.close(); } catch {}
+        }
+      });
+    });
+
+    ws.addEventListener('message', ev => {
+      const msg = JSON.parse(String(ev.data));
+      if (msg.id && pending.has(msg.id)) {
+        const p = pending.get(msg.id);
+        pending.delete(msg.id);
+        if (msg.error) p.rej(new Error(`${p.method}: ${msg.error.message}`));
+        else p.res(msg.result);
+      } else if (msg.method && handlers.has(msg.method)) {
+        for (const fn of handlers.get(msg.method)) fn(msg.params);
+      }
+    });
+
+    ws.addEventListener('error', reject);
+  });
+}
+
+async function runBrowserQA(port) {
+  assert(fs.existsSync(CHROME_BIN), `Chrome not found at ${CHROME_BIN}`);
+  const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cie9702-qa-'));
+  const chrome = spawn(CHROME_BIN, [
+    '--headless=new',
+    '--disable-gpu',
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--remote-debugging-port=0',
+    '--window-size=1366,880',
+    `--user-data-dir=${profileDir}`,
+    'about:blank'
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+
+  let cdpPort = null;
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Chrome DevTools startup timeout')), 10000);
+    chrome.stderr.on('data', chunk => {
+      const m = String(chunk).match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//);
+      if (m) {
+        cdpPort = Number(m[1]);
+        clearTimeout(timer);
+        resolve();
+      }
+    });
+    chrome.on('exit', code => reject(new Error(`Chrome exited prematurely (${code})`)));
+  });
+
+  const targets = await waitForJSON(`http://127.0.0.1:${cdpPort}/json/list`);
+  const pageTarget = targets.find(t => t.type === 'page') || targets[0];
+  const cdp = await connectCDP(pageTarget.webSocketDebuggerUrl);
+
+  const errors = [];
+  const failedHttp = [];
+  cdp.on('Runtime.exceptionThrown', p => errors.push(p.exceptionDetails?.text || 'Runtime exception'));
+  cdp.on('Console.messageAdded', p => {
+    if (p.message?.level === 'error') errors.push(p.message.text);
+  });
+  cdp.on('Network.responseReceived', p => {
+    if (p.response?.status >= 400 && !p.response.url.includes('favicon.ico')) {
+      failedHttp.push(`${p.response.status} ${p.response.url}`);
+    }
+  });
+
+  const evalJS = async expr => {
+    const r = await cdp.send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) {
+      throw new Error(`Eval error: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`);
+    }
+    return r.result?.value;
+  };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  try {
+    await cdp.send('Page.enable');
+    await cdp.send('Runtime.enable');
+    await cdp.send('Console.enable');
+    await cdp.send('Network.enable');
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 1366, height: 880, deviceScaleFactor: 2, mobile: false
+    });
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html` });
+    await sleep(650);
+
+    // 1. Desktop initial gate
+    const desk0 = await evalJS(`(() => ({
+      docH: document.documentElement.scrollHeight,
+      winH: window.innerHeight,
+      kpCount: document.querySelectorAll('.kp-box').length,
+      dynBf: getComputedStyle(document.querySelector('#dp1')).backdropFilter || 'none',
+      activeMod: document.querySelector('.module.active')?.id,
+      tabCount: document.querySelectorAll('#tabBar .tab').length,
+      presetCount: document.querySelectorAll('.preset-btn').length
+    }))()`);
+    assert(desk0.docH === 880 && desk0.winH === 880, `Desktop height mismatch: ${JSON.stringify(desk0)}`);
+    assert(desk0.kpCount === 0, `Unexpected .kp-box count: ${desk0.kpCount}`);
+    assert(desk0.dynBf === 'none', `dyn-pill backdropFilter must be none, got ${desk0.dynBf}`);
+    assert(desk0.tabCount === 7 && desk0.presetCount === 28, `Unexpected tabs/presets: ${JSON.stringify(desk0)}`);
+
+    // 2. Opt 1 (4-way Slider <-> Equation link), Opt 2 (Ghost), Opt 3 (Space/R)
+    const linkTest = await evalJS(`(() => {
+      const inp = document.getElementById('s1a');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!document.querySelector('.eq-var[data-scrub="s1a"].is-slider-linked');
+      const hudLit = !!document.getElementById('r1i')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const eqOff = !document.querySelector('.eq-var.is-slider-linked');
+      return { eqLit, hudLit, eqOff };
+    })()`);
+    assert(linkTest.eqLit && linkTest.hudLit && linkTest.eqOff, `Slider link check failed: ${JSON.stringify(linkTest)}`);
+
+    const ghostAndKeys = await evalJS(`(() => {
+      const g1 = document.getElementById('b1g');
+      g1.click();
+      const on1 = g1.classList.contains('is-ghost-on') && g1.getAttribute('aria-pressed') === 'true';
+      g1.click();
+      const off1 = !g1.classList.contains('is-ghost-on');
+      const g3 = document.getElementById('b3g');
+      g3.click();
+      const on3 = g3.classList.contains('is-ghost-on');
+      g3.click();
+      const g6 = document.getElementById('b6g');
+      g6.click();
+      const on6 = g6.classList.contains('is-ghost-on');
+      g6.click();
+
+      const beforePause = document.getElementById('b1p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterPause = document.getElementById('b1p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      return { on1, off1, on3, on6, toggledSpace: beforePause !== afterPause };
+    })()`);
+    assert(ghostAndKeys.on1 && ghostAndKeys.off1 && ghostAndKeys.on3 && ghostAndKeys.on6 && ghostAndKeys.toggledSpace, `Ghost/Shortcut check failed: ${JSON.stringify(ghostAndKeys)}`);
+
+    // 3. Walk all 7 Waves tabs, sub-views, modes, and 28 presets
+    const wavesWalk = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      let visitedMods = 0, clickedModes = 0, clickedViews = 0, clickedPresets = 0;
+      const maxDocH = [];
+      const tabs = Array.from(document.querySelectorAll('#tabBar .tab'));
+      for (const tab of tabs) {
+        tab.click();
+        await wait(60);
+        const mod = document.getElementById(tab.dataset.m);
+        if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'tab did not activate ' + tab.dataset.m };
+        visitedMods++;
+        maxDocH.push(document.documentElement.scrollHeight);
+        for (const mbtn of mod.querySelectorAll('.seg button')) { mbtn.click(); clickedModes++; await wait(20); }
+        for (const vbtn of mod.querySelectorAll('.view-seg button')) { vbtn.click(); clickedViews++; await wait(20); }
+        for (const pbtn of mod.querySelectorAll('.preset-btn')) { pbtn.click(); clickedPresets++; await wait(18); }
+      }
+      return { ok: true, visitedMods, clickedModes, clickedViews, clickedPresets, worstH: Math.max(...maxDocH) };
+    })()`);
+    assert(wavesWalk.ok && wavesWalk.visitedMods === 7 && wavesWalk.clickedPresets === 28 && wavesWalk.worstH === 880,
+      `Waves sweep failed: ${JSON.stringify(wavesWalk)}`);
+
+    // 4. Switch language ZH <-> EN, Theme Dark <-> Light, Units Popover & Deep Links
+    const unitCheck = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      document.getElementById('langZh').click(); await wait(40);
+      const zhTitle = document.title;
+      document.getElementById('langEn').click(); await wait(40);
+      document.getElementById('themeBtn').click(); await wait(40);
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      document.getElementById('themeBtn').click(); await wait(40);
+
+      document.getElementById('brandTrigger').click(); await wait(50);
+      const unitCount = document.querySelectorAll('#unitPopover .unit-item').length;
+      document.querySelector('#unitPopover .unit-item[data-unit="electricity"]')?.click(); await wait(80);
+      const elecHash = window.location.hash;
+      const elecMods = document.querySelectorAll('#tabBar .tab').length;
+      document.getElementById('brandTrigger').click(); await wait(40);
+      document.querySelector('#unitPopover .unit-item[data-unit="particles"]')?.click(); await wait(80);
+      const partHash = window.location.hash;
+      return { zhTitle, isDark, unitCount, elecHash, elecMods, partHash };
+    })()`);
+    assert(unitCheck.unitCount === 4 && unitCheck.isDark && unitCheck.elecMods >= 4 && unitCheck.elecHash.startsWith('#electricity/') && unitCheck.partHash.startsWith('#particles/'),
+      `Unit / Theme / Lang check failed: ${JSON.stringify(unitCheck)}`);
+
+    // Deep-link verification: #electricity/10.3 -> #waves/8.3
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.3` });
+    await sleep(450);
+    const elecDeep = await evalJS(`({
+      hash: window.location.hash,
+      unitHost: document.querySelector('.unit-host')?.dataset?.unitHost,
+      activeTabCode: document.querySelector('#tabBar .tab.active .code')?.textContent?.trim(),
+      activeMod: document.querySelector('.module.active')?.id
+    })`);
+    assert(elecDeep.hash === '#electricity/10.3' && elecDeep.activeTabCode === '10.3',
+      `Deep link #electricity/10.3 failed: ${JSON.stringify(elecDeep)}`);
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#waves/8.3` });
+    await sleep(500);
+    const deepHash = await evalJS(`({ hash: window.location.hash, activeMod: document.querySelector('.module.active')?.id, g6: !!document.getElementById('b6g') })`);
+    assert(deepHash.activeMod === 'm6' && deepHash.g6, `Deep link #waves/8.3 failed: ${JSON.stringify(deepHash)}`);
+
+    // 5. Mobile 390x844 verification & Sheet Detent Button CSS check
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 390, height: 844, deviceScaleFactor: 3, mobile: true, hasTouch: true
+    });
+    await sleep(250);
+    const mob = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#m6 .sheet-detent-btn');
+      const cs = btn ? getComputedStyle(btn) : null;
+      const pill = document.querySelector('#m6 .sheet-pill');
+      const legacyToggle = document.querySelectorAll('.sheet-toggle').length;
+      const hintTxt = document.querySelector('#m6 .sheet-hint')?.textContent || '';
+      const beforePeek = document.querySelector('#m6 .inspector')?.classList.contains('is-peek');
+      btn?.click();
+      await wait(320);
+      const afterPeek = document.querySelector('#m6 .inspector')?.classList.contains('is-peek');
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const belowEl = document.querySelector('#m6 .mobile-below-stage');
+      const insEl = document.querySelector('#m6 .inspector');
+      const peekCleared = belowEl && insEl
+        ? belowEl.getBoundingClientRect().bottom <= insEl.getBoundingClientRect().top + 2
+        : false;
+
+      btn?.click();
+      await wait(60);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(320);
+      const stillOpen = !insEl?.classList.contains('is-peek');
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      const openCleared = belowEl && insEl
+        ? belowEl.getBoundingClientRect().bottom <= insEl.getBoundingClientRect().top + 2
+        : false;
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      await wait(60);
+      return {
+        overflow,
+        hasBtn: !!btn,
+        hasPill: !!pill,
+        legacyToggle,
+        radiusPx: cs ? parseFloat(cs.borderRadius) : 0,
+        hintNonEmpty: hintTxt.trim().length > 0,
+        toggledPeek: beforePeek === false && afterPeek === true,
+        peekPad,
+        peekCleared,
+        stillOpen,
+        openPad,
+        insH: insEl?.offsetHeight || 0,
+        openCleared
+      };
+    })()`);
+    assert(
+      mob.overflow === 0 && mob.hasBtn && mob.hasPill && mob.legacyToggle === 0 &&
+      mob.radiusPx >= 16 && mob.hintNonEmpty && mob.toggledPeek &&
+      mob.peekPad === 70 && mob.peekCleared &&
+      mob.stillOpen && mob.openPad >= mob.insH && mob.openCleared,
+      `Mobile drawer check failed: ${JSON.stringify(mob)}`
+    );
+
+    assert(errors.length === 0, `Browser errors detected: ${errors.join(' | ')}`);
+    assert(failedHttp.length === 0, `HTTP >=400 errors: ${failedHttp.join(' | ')}`);
+
+    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, deepHash, mob };
+  } finally {
+    cdp.close();
+    const exited = new Promise(r => chrome.once('exit', r));
+    chrome.kill('SIGKILL');
+    await Promise.race([exited, sleep(1500)]);
+    try { fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 80 }); } catch {}
+  }
+}
+
+async function main() {
+  const staticRes = runStaticChecks();
+  const { server, port } = await startStaticServer();
+  try {
+    const browserRes = await runBrowserQA(port);
+    console.log(JSON.stringify({ ok: true, staticRes, browserRes }, null, 2));
+  } finally {
+    server.close();
+  }
+}
+
+main().catch(err => {
+  console.error('QA FAILED:', err);
+  process.exit(1);
+});

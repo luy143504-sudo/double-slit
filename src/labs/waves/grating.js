@@ -4,7 +4,7 @@ import { APP, S, V, canvases, hooks } from "../../core/state.js";
 import { T } from "../../core/i18n.js";
 import { nmColor } from "../../core/theme.js";
 import { pal } from "../../render/palette.js";
-import { drawGrid, drawCaliper } from "../../render/instruments.js";
+import { drawGrid, drawCaliper, strokeGlow, fillGlowDot } from "../../render/instruments.js";
 import { ensureCanvas } from "../../ui/stage-shell.js";
 import { setDynPill, refreshDynDefault } from "../../ui/dyn-pill.js";
 
@@ -38,9 +38,8 @@ export function d7(){
     c.strokeStyle='rgba(203,213,225,.10)'; c.lineWidth=1;
     c.beginPath(); c.moveTo(16,cy+0.5); c.lineTo(scrX,cy+0.5); c.stroke();
     const incCol=S.m7Mode==='white'?'#ffffff':nmColor(lVal);
-    c.save(); c.shadowColor=incCol; c.shadowBlur=14;
-    c.strokeStyle=incCol; c.lineWidth=3.4;
-    c.beginPath(); c.moveTo(16,cy); c.lineTo(gx-5,cy); c.stroke(); c.restore();
+    c.beginPath(); c.moveTo(16,cy); c.lineTo(gx-5,cy);
+    strokeGlow(c, 3.4, incCol, 0.22, 2.4);
 
     // Grating
     const grH=compact7?42:60;
@@ -66,10 +65,9 @@ export function d7(){
       if(py<topY+4 || py>botY-4)continue;
       const isSel=Math.abs(n)===S.selOrd7 && n!==0;
       spots7.push({n, th, yM, x:scrX+3, y:py});
-      c.shadowColor=col; c.shadowBlur=isSel?18:10;
-      c.strokeStyle=col; c.lineWidth=isSel?2.4:(n===0?2.6:1.6);
       c.globalAlpha=isSel?0.95:(n===0?0.9:0.55);
-      c.beginPath(); c.moveTo(gx,cy); c.lineTo(scrX+3,py); c.stroke();
+      c.beginPath(); c.moveTo(gx,cy); c.lineTo(scrX+3,py);
+      strokeGlow(c, isSel?2.4:(n===0?2.6:1.6), col, isSel?0.26:0.18, 2.4);
       c.fillStyle=col; c.beginPath(); c.arc(scrX+3,py,isSel?6:4.5,0,TAU); c.fill();
       c.fillStyle='#fff'; c.beginPath(); c.arc(scrX+3,py,2,0,TAU); c.fill();
     }
@@ -144,10 +142,8 @@ export function d7(){
   c.beginPath(); c.moveTo(20,cy+0.5); c.lineTo(gx+Rarc,cy+0.5); c.stroke();
 
   const incCol=S.m7Mode==='white'?'#ffffff':nmColor(lVal);
-  c.save(); c.shadowColor=incCol; c.shadowBlur=hv==='lam'?24:15;
-  c.strokeStyle=incCol; c.lineWidth=hv==='lam'?5:3.6;
-  c.beginPath(); c.moveTo(22,cy); c.lineTo(gx-5,cy); c.stroke();
-  c.restore();
+  c.beginPath(); c.moveTo(22,cy); c.lineTo(gx-5,cy);
+  strokeGlow(c, hv==='lam'?5:3.6, incCol, hv==='lam'?0.28:0.20, 2.3);
   c.fillStyle='rgba(148,163,184,.68)'; c.font=`600 10px ${MONO}`; c.textAlign='left';
   c.fillText(S.m7Mode==='white'?T('m7CvWhite'):T('m7CvMono'),24,cy-14);
 
@@ -172,10 +168,9 @@ export function d7(){
       const dim=(S.hoverOrder7!==null && !isHov)?0.35:1;
       rays7.push({n, th, gx, cy, ex, ey});
       c.globalAlpha=edgeAlpha*dim;
-      c.shadowColor=col; c.shadowBlur=(isHov?24:14)*edgeAlpha;
-      c.strokeStyle=col; c.lineWidth=isHov?3.6:(n===0?2.8:2);
-      c.beginPath(); c.moveTo(gx,cy); c.lineTo(ex,ey); c.stroke();
-      c.fillStyle=col; c.beginPath(); c.arc(ex,ey,isHov?7.5:(n===0?6:4.8),0,TAU); c.fill();
+      c.beginPath(); c.moveTo(gx,cy); c.lineTo(ex,ey);
+      strokeGlow(c, isHov?3.6:(n===0?2.8:2), col, isHov?0.28:0.18, 2.4);
+      fillGlowDot(c, ex, ey, isHov?7.5:(n===0?6:4.8), col, 0.20, col, 1.8);
       c.fillStyle='#fff'; c.beginPath(); c.arc(ex,ey,isHov?2.8:2,0,TAU); c.fill();
     }
     c.restore();
@@ -205,9 +200,8 @@ export function d7(){
     }
   } else {
     c.save(); c.globalCompositeOperation='lighter';
-    c.shadowColor='#ffffff'; c.shadowBlur=14;
-    c.strokeStyle='#ffffff'; c.lineWidth=3.2;
-    c.beginPath(); c.moveTo(gx,cy); c.lineTo(gx+Rarc,cy); c.stroke();
+    c.beginPath(); c.moveTo(gx,cy); c.lineTo(gx+Rarc,cy);
+    strokeGlow(c, 3.2, '#ffffff', 0.22, 2.4);
     c.fillStyle='#ffffff'; c.beginPath(); c.arc(gx+Rarc,cy,6,0,TAU); c.fill();
 
     const maxPossible=Math.min(4,Math.floor(d_m/400e-9));
@@ -220,7 +214,7 @@ export function d7(){
           const th=sgn*Math.asin(sinTh);
           const ex=gx+Rarc*Math.cos(th), ey=cy-Rarc*Math.sin(th);
           const col=nmColor(wl);
-          c.shadowBlur=0; c.strokeStyle=col; c.lineWidth=1.8; c.globalAlpha=0.45*edgeAlpha;
+          c.strokeStyle=col; c.lineWidth=1.8; c.globalAlpha=0.45*edgeAlpha;
           c.beginPath(); c.moveTo(gx,cy); c.lineTo(ex,ey); c.stroke();
           c.globalAlpha=0.95*edgeAlpha; c.fillStyle=col; c.beginPath(); c.arc(ex,ey,3.2,0,TAU); c.fill();
         }

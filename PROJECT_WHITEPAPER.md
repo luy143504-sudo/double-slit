@@ -250,13 +250,14 @@ double-slit/
 │   ├── main.js                   # ES Modules 入口：单元注册、双语同步与 60fps 主循环
 │   ├── core/                     # 无循环依赖核心层：dom / audio / registry / state / i18n / theme
 │   ├── ui/                       # 通用交互引擎：liquid-optics / liquid-pills / sliders / equations /
-│   │                             #   presets / odometer / dyn-pill / stage-shell / mobile-sheet / nav-switcher
-│   ├── render/                   # Canvas 绘图原语：palette / instruments / circuit-kit（CIE 符号基建）
+│   │                             #   presets / odometer / dyn-pill / stage-shell / mobile-sheet / nav-switcher / panel-builder
+│   ├── render/                   # Canvas 绘图原语：palette / instruments / circuit-kit / graph-kit（绘图与发光基建）
 │   └── labs/                     # 按 CIE 9702 AS 单元拆分的实验模块
 │       ├── waves/                # Topic 7 & 8（7 大实验、20 子视图、28 预设完整无损迁移）
 │       ├── electricity/          # Topic 9 & 10（9.1–10.3 共 6 组实验蓝图已注册）
 │       ├── mechanics/            # Topic 1–6（2.1–6.1 共 6 组实验蓝图已注册）
 │       └── particles/            # Topic 11（11.1–11.2 共 2 组实验蓝图已注册）
+├── scripts/                      # 零依赖自动化验收：qa.mjs（静态检查 + Headless Chrome 1366/390px 全回归）
 └── legacy/                       # 归档 Streamlit 早期双缝原型 (app.py / requirements.txt)
 ```
 
@@ -275,4 +276,10 @@ double-slit/
   - 高亮提亮 `#unitPopover`（浅/深色 `brightness(1.12/1.14)`、`94%/92%` 乳白/深灰高透玻璃、桌面宽 `338 px`），并补充打开时的方向键 `↑ / ↓` + `Enter` 选择与后台快捷键隔离；
   - 恢复 [src/ui/sliders.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/sliders.js) `--pct-f` / `.dragging` / `.t-detent-pip.hit` 原生水滴滑块轨道同步，并在 7.1 引入连续相位积分 `M.m1.phase`、`f1` 弹簧、纵波 218 微粒单次批处理与全模块局部 `upd(mod)`（消除切预设跳帧与双倍绘制）；
   - 修复 `8.1`/`8.4` 预设 `extra(S)` 状态传递、`#unit/code` 深度链接清理残留 `.module.active`、`#brandTrigger` `inset` 描边恢复 `docH === winH === 880 px` 零溢出、手机端 `Particles` 单行呈现与 `body.is-blueprint-unit` 底部留白精简，并对齐实心 `.dyn-pill.engaged/.pulse` 微动效；
-- **真实 Chrome 全量压测（`1366×880` 桌面 + `390×844` 移动端）**：冷启动直达 `#electricity/10.3` 与 `#waves/8.3`、全 7 波动模块 × 全模式/子视图 × 全 28 组预设、4 单元键盘/点击切换、`EN/中文`、亮/暗主题与 390px 移动端全流程通过，全程控制台 **0 报错 / 0 404**。
+- **v6.2 交互与工程底座升级**：
+  - 修复 [src/ui/mobile-sheet.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/mobile-sheet.js) 底部抽屉把手 DOM 类名（`.sheet-pill` + `.sheet-hint` + `.sheet-detent-btn`），消除移动端原始系统按钮样式；
+  - 落地移动端动态底部安全留白（方案 2A：`syncMobileSheetPosition` 按展开/收起态实时写入 `--mob-sheet-pad`，展开为 `sheetH + 18px`、收起为 `70px`，配合 [styles/mobile.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/mobile.css#L45) `.wrap` `padding-bottom` 并防误触收起 `420ms` 惯性锁，确保滑到底部时公式与快速预设 100% 不被抽屉遮挡）；
+  - 打通**四向教学联动**（悬停/拖动滑块同步点亮 `.eq-var.is-slider-linked` 官方公式变量与 `.hud-item.is-linked` 遥测格），并新增 **Space** 播放/暂停与 **R** 重置快捷键；
+  - 在 7.1（`#b1g`）、7.5（`#b3g`）、8.3（`#b6g`）上线 **Ghost 参考对比曲线**（锁定当前曲线为暖白虚线参考，调参即实时同屏对比）；
+  - 新建 [src/ui/panel-builder.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/panel-builder.js) 与 [src/render/graph-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/graph-kit.js) 供后续 9.1+ 电学/力学复用，并将 Waves Canvas 全部热路径 `shadowBlur` 替换为双层描边 `strokeGlow` / `fillGlowDot`（`src/labs/waves/` 零 `shadowBlur`）；
+- **零依赖自动验收（[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs)）**：`37` 个 JS/MJS 语法与 `187` 条 ES Module 导入导出静态校验、`plutil -lint` 与启动脚本 `bash -n` 全过；Headless Chrome 桌面端 `1366×880`（7 模块 × 14 模式 × 20 子视图 × 28 预设、`docH === winH === 880`、四向联动/Ghost 曲线/快捷键、`EN/中文`、明暗主题、4 单元及 `#electricity/10.3` / `#waves/8.3` 路由）与移动端 `390×844`（`overflow = 0`、`.sheet-detent-btn` 圆角胶囊及展开 `202px`/收起 `70px` 滚到底部零遮挡）全量通过，控制台 **0 报错 / 0 404**。

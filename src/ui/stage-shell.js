@@ -180,6 +180,20 @@ export function initKeyboardNav() {
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       switchTab(modOrder[(idx - 1 + modOrder.length) % modOrder.length]);
+    } else if (e.key === ' ' || e.code === 'Space') {
+      const modEl = $(APP.activeMod);
+      const playBtn = modEl?.querySelector('.float-actions button.act.primary');
+      if (playBtn) {
+        e.preventDefault();
+        playBtn.click();
+      }
+    } else if (e.key === 'r' || e.key === 'R') {
+      const modEl = $(APP.activeMod);
+      const resetBtn = modEl?.querySelector('.float-actions button.act[id$="r"]');
+      if (resetBtn) {
+        e.preventDefault();
+        resetBtn.click();
+      }
     } else if (e.key >= '1' && e.key <= '9') {
       const targetIdx = parseInt(e.key, 10) - 1;
       if (targetIdx < modOrder.length) switchTab(modOrder[targetIdx]);

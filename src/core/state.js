@@ -26,7 +26,8 @@ export const APP = {
 
 export const S = {
   hlVar: null,
-  hoverOrder7: null
+  hoverOrder7: null,
+  ghost: {}
 };
 
 export const SP = {};

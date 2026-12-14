@@ -2,7 +2,7 @@ import { MONO, TAU } from "../../core/dom.js";
 import { APP, M, S, V } from "../../core/state.js";
 import { T } from "../../core/i18n.js";
 import { pal } from "../../render/palette.js";
-import { drawGrid, drawHRuler, drawVRuler, drawCaliper } from "../../render/instruments.js";
+import { drawGrid, drawHRuler, drawVRuler, drawCaliper, strokeGlow, fillGlowDot } from "../../render/instruments.js";
 import { ensureCanvas } from "../../ui/stage-shell.js";
 import { setDynPill } from "../../ui/dyn-pill.js";
 
@@ -84,13 +84,12 @@ export function d2(dt){
     c.beginPath(); c.moveTo(g2.x,yFs2); c.lineTo(g2.x+g2.w,yFs2); c.stroke(); c.setLineDash([]);
 
     // Approaching curve (non-linear steep rise in glowing Coral)
-    c.save(); c.shadowColor=p.waveGlow; c.shadowBlur=10;
-    c.strokeStyle=p.wave; c.lineWidth=2.5; c.beginPath();
+    c.beginPath();
     for(let s=0;s<=200;s+=4){
       const px=g2.x+(s/200)*g2.w, py=mapF(g2, fs*vSnd/(vSnd-s));
       s===0?c.moveTo(px,py):c.lineTo(px,py);
     }
-    c.stroke(); c.restore();
+    strokeGlow(c, 2.5, p.wave, 0.22, 2.5, p.waveGlow);
     // Receding curve (gentler non-linear drop in warm-white)
     c.strokeStyle=p.sec; c.lineWidth=2.1; c.setLineDash([6,4]); c.beginPath();
     for(let s=0;s<=200;s+=4){
@@ -140,11 +139,9 @@ export function d2(dt){
   trailG.addColorStop(0,'rgba(225,29,72,0)'); trailG.addColorStop(1,'rgba(225,29,72,.52)');
   c.strokeStyle=trailG; c.lineWidth=4.2; c.beginPath(); c.moveTo(srcX2-dir*62,cy); c.lineTo(srcX2,cy); c.stroke();
 
-  c.save();
-  if(!p.light){c.shadowColor=p.rose; c.shadowBlur=16;}
-  c.fillStyle=p.rose; c.beginPath(); c.arc(srcX2,cy,9,0,TAU); c.fill();
+  if(!p.light) fillGlowDot(c, srcX2, cy, 9, p.rose, 0.24, p.rose, 2.0);
+  else { c.fillStyle=p.rose; c.beginPath(); c.arc(srcX2,cy,9,0,TAU); c.fill(); }
   c.fillStyle='#fff'; c.beginPath(); c.arc(srcX2,cy,3.2,0,TAU); c.fill();
-  c.restore();
   c.fillStyle=p.ink; c.font=`600 10.5px ${MONO}`; c.textAlign='center';
   c.fillText(dir>0?T('m2CvSrcR'):T('m2CvSrcL'),srcX2,cy-16);
 
@@ -158,11 +155,9 @@ export function d2(dt){
     drawCaliper(c, srcX2, cy+26, srcX2+dir*Math.max(32, vsVis*0.9), cy+26, `vₛ = ${Math.round(vs)} m/s`, p.rose, hl);
   }
 
-  c.save();
-  if(!p.light){c.shadowColor=p.green; c.shadowBlur=12;}
-  c.fillStyle=p.green; c.beginPath(); c.arc(obsX,cy,8,0,TAU); c.fill();
+  if(!p.light) fillGlowDot(c, obsX, cy, 8, p.green, 0.24, p.green, 2.0);
+  else { c.fillStyle=p.green; c.beginPath(); c.arc(obsX,cy,8,0,TAU); c.fill(); }
   c.fillStyle='#fff'; c.beginPath(); c.arc(obsX,cy,2.8,0,TAU); c.fill();
-  c.restore();
   c.fillStyle=p.green; c.fillText(T('m2CvObs'),obsX,cy+24);
   c.restore();
 }
