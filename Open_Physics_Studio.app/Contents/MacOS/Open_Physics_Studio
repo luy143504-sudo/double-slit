@@ -1,0 +1,81 @@
+#!/bin/bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/../../.." && pwd)"
+PID_FILE="/tmp/cie9702_studio.pid"
+PORT_FILE="/tmp/cie9702_studio.port"
+ROOT_FILE="/tmp/cie9702_studio.root"
+LOG_FILE="/tmp/cie9702_studio.log"
+
+find_python() {
+  for cand in /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3; do
+    if [ -x "$cand" ]; then
+      echo "$cand"
+      return 0
+    fi
+  done
+  command -v python3 2>/dev/null || return 1
+}
+
+PYTHON_BIN="$(find_python)" || {
+  /usr/bin/osascript -e 'display alert "Python 3 not found" message "Please install Python 3 or Xcode Command Line Tools to launch Physics Studio." as critical' >/dev/null 2>&1 || true
+  exit 1
+}
+
+open_url() {
+  local url="$1"
+  if [ "${NO_OPEN:-0}" != "1" ]; then
+    /usr/bin/open "$url"
+  fi
+}
+
+# Reuse running server if it belongs to this same workspace and is still listening
+if [ -f "$PID_FILE" ] && [ -f "$PORT_FILE" ] && [ -f "$ROOT_FILE" ]; then
+  OLD_PID="$(cat "$PID_FILE" 2>/dev/null || true)"
+  OLD_PORT="$(cat "$PORT_FILE" 2>/dev/null || true)"
+  OLD_ROOT="$(cat "$ROOT_FILE" 2>/dev/null || true)"
+  if [ "$OLD_ROOT" = "$ROOT_DIR" ] && [ -n "$OLD_PID" ] && kill -0 "$OLD_PID" 2>/dev/null; then
+    if "$PYTHON_BIN" -c "import socket,sys; s=socket.socket(); s.settimeout(0.3); sys.exit(0 if s.connect_ex(('127.0.0.1', int('$OLD_PORT'))) == 0 else 1)" 2>/dev/null; then
+      open_url "http://127.0.0.1:${OLD_PORT}/index.html"
+      exit 0
+    fi
+  fi
+fi
+
+PORT="$("$PYTHON_BIN" - <<'PY'
+import socket
+for port in range(8097, 8197):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        if s.connect_ex(("127.0.0.1", port)) != 0:
+            print(port)
+            break
+PY
+)"
+
+if [ -z "${PORT:-}" ]; then
+  /usr/bin/osascript -e 'display alert "Port unavailable" message "No free port found in range 8097–8196." as critical' >/dev/null 2>&1 || true
+  exit 1
+fi
+
+cd "$ROOT_DIR"
+nohup "$PYTHON_BIN" -c 'import http.server, sys
+class H(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        self.send_header("Pragma", "no-cache")
+        super().end_headers()
+http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()' "$PORT" >"$LOG_FILE" 2>&1 </dev/null &
+SERVER_PID=$!
+
+printf '%s\n' "$SERVER_PID" >"$PID_FILE"
+printf '%s\n' "$PORT" >"$PORT_FILE"
+printf '%s\n' "$ROOT_DIR" >"$ROOT_FILE"
+
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  if "$PYTHON_BIN" -c "import socket,sys; s=socket.socket(); s.settimeout(0.2); sys.exit(0 if s.connect_ex(('127.0.0.1', int('$PORT'))) == 0 else 1)" 2>/dev/null; then
+    break
+  fi
+  sleep 0.1
+done
+
+open_url "http://127.0.0.1:${PORT}/index.html"

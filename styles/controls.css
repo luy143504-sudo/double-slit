@@ -1,0 +1,221 @@
+/* Spring-Gliding Liquid Glass Segmented Control */
+.seg{
+  position:relative; display:flex; flex-wrap:nowrap; gap:2px;
+  padding:3.5px; border-radius:15px;
+  background:var(--seg-well);
+  box-shadow:inset 0 1px 2.5px rgba(0,0,0,.06), 0 0 0 0.5px var(--hairline);
+  touch-action:pan-y;
+}
+.seg.wrap-4{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:3px;}
+.seg .seg-thumb{
+  position:absolute; top:3.5px; left:0; border-radius:11.5px;
+  pointer-events:none; z-index:1;
+  will-change:transform, width, height;
+}
+.seg button{
+  position:relative; z-index:2; flex:1 1 0;
+  padding:7px 8px; border-radius:11.5px; border:none;
+  background:transparent; color:var(--muted); cursor:pointer;
+  font-size:.76rem; font-weight:550; letter-spacing:-.01em;
+  transition:color .22s ease;
+  text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.seg button:hover{color:var(--ink);}
+.seg button.active{color:var(--ink); font-weight:620;}
+
+/* Apple iOS 26 Liquid Glass Switch */
+.switch-row{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  font-size:.8rem; font-weight:500; color:var(--ink-soft); cursor:pointer;
+  padding:3px 4px; border-radius:12px;
+  transition:background .2s ease;
+}
+.switch-row:hover{color:var(--ink);}
+.ios-switch{
+  position:relative; width:42px; height:24px; flex-shrink:0;
+  border-radius:999px;
+}
+.ios-switch input{opacity:0; width:0; height:0; position:absolute;}
+.ios-track{
+  position:absolute; inset:0; border-radius:999px;
+  background:var(--track-well);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.10), 0 0 0 0.5px var(--hairline);
+  transition:background .32s cubic-bezier(.22,1,.36,1), box-shadow .32s ease;
+}
+.ios-knob{
+  position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:999px;
+  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(242,245,252,.88));
+  backdrop-filter:blur(6px) saturate(200%);
+  -webkit-backdrop-filter:blur(6px) saturate(200%);
+  box-shadow:
+    0 3px 9px rgba(0,0,0,.20),
+    0 2px 6px rgba(var(--phys-rgb), .16),
+    inset 0 1.5px 0 #fff,
+    0 0 0 0.5px rgba(255,255,255,.9);
+  transition:transform .38s cubic-bezier(.34,1.42,.64,1), width .24s cubic-bezier(.22,1,.36,1), background .24s ease, box-shadow .24s ease;
+}
+.switch-row:active .ios-knob{
+  width:26px;
+  background:linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.38));
+  box-shadow:0 4px 14px rgba(var(--phys-rgb), .38), inset 0 1.5px 0 #fff, 0 0 0 1px rgba(255,255,255,.95);
+}
+.switch-row:active .ios-switch input:checked ~ .ios-knob{
+  transform:translateX(12px);
+}
+.ios-switch input:checked ~ .ios-track{
+  background:rgb(var(--phys-rgb));
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.12), 0 4px 14px -2px rgba(var(--phys-rgb), .42);
+}
+.ios-switch input:checked ~ .ios-knob{transform:translateX(18px);}
+
+/* ---------- Hairline Precision Sliders + Odometer Digits (Zero Grey Value Box!) ---------- */
+.controls{display:flex; flex-direction:column; gap:13px;}
+.ctrl.hidden{display:none;}
+.ctrl-head{
+  display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+  margin-bottom:5px;
+}
+.ctrl-name{
+  font-size:.80rem; font-weight:500; color:var(--ink-soft); letter-spacing:-.01em;
+  transition:color .18s ease;
+}
+.ctrl:hover .ctrl-name,
+.ctrl.dragging .ctrl-name{color:var(--ink);}
+.ctrl-val{
+  font-family:var(--font-mono);
+  font-size:1.12rem; font-weight:500; color:var(--ink);
+  background:transparent; padding:0; border-radius:0;
+  font-variant-numeric:tabular-nums; letter-spacing:-.025em; line-height:1;
+  white-space:nowrap; display:inline-flex; align-items:baseline; gap:3px;
+  transition:color .18s ease;
+}
+.ctrl.dragging .ctrl-val{color:var(--phys-text);}
+.val-unit{
+  font-family:var(--font-sans); font-size:11px; font-weight:450;
+  color:var(--muted); letter-spacing:0;
+}
+.hud-item b .val-unit{
+  font-family:var(--font-sans); font-size:11.5px; font-weight:430;
+  color:rgba(242,241,238,.44); margin-left:3px;
+}
+
+/* Pure-GPU Single-Digit Odometer Roll */
+.odo-wrap{display:inline-flex; align-items:baseline; line-height:1.1;}
+.od-col{
+  display:inline-block; height:1.1em; overflow:hidden; vertical-align:bottom;
+  line-height:1.1em;
+}
+.od-strip{
+  display:flex; flex-direction:column;
+  transition:transform var(--dur-settle) var(--ease-settle);
+  will-change:transform;
+}
+.od-strip span{display:block; height:1.1em; line-height:1.1em; text-align:center;}
+.od-lit{display:inline-block; line-height:1.1em;}
+@media(prefers-reduced-motion:reduce){.od-strip{transition:none !important;}}
+
+.t-track{
+  position:relative; height:22px; border-radius:999px;
+  background:transparent; box-shadow:none;
+  display:flex; align-items:center;
+}
+.t-track::before{
+  content:""; position:absolute; left:0; right:0; top:50%;
+  height:3px; margin-top:-1.5px; border-radius:99px;
+  background:var(--track-well);
+  transition:background .2s ease;
+}
+.ctrl:hover .t-track::before{background:var(--hairline-strong);}
+.t-ticks{
+  position:absolute; left:9px; right:9px; top:14px; height:6px; pointer-events:none;
+  display:flex; align-items:flex-start; justify-content:space-between;
+  opacity:0; transition:opacity var(--dur-swift) var(--ease-swift);
+}
+.ctrl:hover .t-ticks{opacity:.72;}
+.ctrl.dragging .t-ticks,
+.ctrl.reveal-ticks .t-ticks{opacity:1;}
+.t-ticks i{
+  width:1px; height:4px; border-radius:1px; background:var(--track-tick); display:block;
+}
+.t-ticks i.maj{height:6px; opacity:1.35;}
+.t-detents{
+  position:absolute; left:9px; right:9px; top:50%; height:1px; pointer-events:none;
+  opacity:0; transition:opacity var(--dur-swift) var(--ease-swift);
+}
+.ctrl:hover .t-detents{opacity:.82;}
+.ctrl.dragging .t-detents,
+.ctrl.reveal-ticks .t-detents{opacity:1;}
+.t-detent-pip{
+  position:absolute; top:0; width:5px; height:5px; border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:var(--sheet);
+  box-shadow:0 0 0 1.5px rgba(var(--phys-rgb), .55);
+  transition:transform .2s var(--ease-swift), background .2s ease, box-shadow .2s ease;
+}
+.t-detent-pip.hit{
+  transform:translate(-50%,-50%) scale(1.45);
+  background:rgb(var(--phys-rgb));
+  box-shadow:0 0 0 2px rgba(var(--phys-rgb), .26);
+}
+
+.t-fill{
+  position:absolute; top:50%; left:0; height:3px; margin-top:-1.5px;
+  border-radius:99px; pointer-events:none;
+  background:rgb(var(--phys-rgb));
+  width:calc(100% * var(--pct-f, 0.5));
+  transition:background .22s ease;
+}
+/* Spectral rainbow hairline exclusively for Wavelength λ sliders! */
+.ctrl.is-spectrum .t-track::before{
+  background:linear-gradient(90deg,
+    #7f3cff 0%, #2f6bff 22%, #00b3c7 38%, #2ec36b 54%, #e8d43a 70%, #ff8a2a 84%, #ff3b30 100%);
+  opacity:.9;
+}
+.ctrl.is-spectrum .t-fill{opacity:0;}
+
+.t-thumb{
+  position:absolute; top:50%;
+  left:calc(9px + (100% - 18px) * var(--pct-f, 0.5));
+  width:18px; height:18px; border-radius:999px;
+  transform:translate(-50%, -50%) scale(var(--thumb-sx, 1), var(--thumb-sy, 1));
+  pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.99), rgba(244,243,240,.92));
+  border:1px solid rgba(255,255,255,.98);
+  box-shadow:
+    0 3px 9px rgba(21,23,28,.22),
+    0 0 0 0.5px rgba(21,23,28,.08),
+    inset 0 1.5px 0 #fff;
+  transition:transform .22s cubic-bezier(.34,1.45,.64,1), width .2s var(--ease-swift), height .2s var(--ease-swift), background .2s ease, box-shadow .2s ease;
+}
+[data-theme="dark"] .t-thumb{
+  box-shadow:0 3px 10px rgba(0,0,0,.55), 0 0 0 0.5px rgba(255,255,255,.22), inset 0 1px 0 #fff;
+}
+.ctrl:hover .t-thumb{
+  transform:translate(-50%, -50%) scale(1.14);
+  box-shadow:0 5px 14px rgba(var(--phys-rgb), .32), 0 2px 6px rgba(0,0,0,.18), inset 0 1.5px 0 #fff;
+}
+/* iOS 26 Clear Liquid Glass Droplet Lens when dragging slider! */
+.ctrl.dragging .t-thumb{
+  width:26px; height:20px;
+  transform:translate(-50%, -50%) scale(var(--thumb-sx, 1.08), var(--thumb-sy, 1.04));
+  background:linear-gradient(180deg, rgba(255,255,255,.56) 0%, rgba(255,255,255,.22) 52%, rgba(var(--phys-rgb), .18) 100%);
+  backdrop-filter:blur(3px) saturate(230%) brightness(1.12);
+  -webkit-backdrop-filter:blur(3px) saturate(230%) brightness(1.12);
+  border-color:rgba(255,255,255,.95);
+  box-shadow:
+    0 8px 20px -2px rgba(var(--phys-rgb), .44),
+    0 2px 8px rgba(0,0,0,.18),
+    inset 0 2px 1px rgba(255,255,255,.95),
+    inset 0 -1.5px 3px rgba(var(--phys-rgb), .32);
+}
+.ctrl.snapped .t-thumb{animation:detentGlow .36s var(--ease-swift);}
+@keyframes detentGlow{
+  0%{box-shadow:0 0 0 0 rgba(var(--phys-rgb), .55);}
+  60%{box-shadow:0 0 0 9px rgba(var(--phys-rgb), 0);}
+  100%{box-shadow:0 4px 14px rgba(var(--phys-rgb), .35);}
+}
+.t-track input[type=range]{
+  position:absolute; inset:-6px 0; width:100%; height:34px; margin:0;
+  opacity:0; cursor:ew-resize; z-index:4;
+}
+
