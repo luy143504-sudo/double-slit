@@ -16,7 +16,7 @@
   .inspector{height:auto; overflow:visible;}
 }
 @media(max-width:640px){
-  html, body{overflow-x:clip; padding-bottom:0;}
+  html, body{overflow-x:hidden; overflow-x:clip; padding-bottom:0;}
   .module{contain:none;}
   .topbar{padding:6px 8px 2px;}
   .topbar-dock{padding:5px 8px; gap:5px; border-radius:18px;}
@@ -68,8 +68,8 @@
   .em-ribbon{padding:4px 6px; border-radius:14px;}
   .em-bar{
     display:flex; overflow-x:auto; scrollbar-width:none; gap:5px; padding-right:16px;
-    mask-image:linear-gradient(to right, #000 0, #000 calc(100% - 20px), transparent 100%);
     -webkit-mask-image:linear-gradient(to right, #000 0, #000 calc(100% - 20px), transparent 100%);
+    mask-image:linear-gradient(to right, #000 0, #000 calc(100% - 20px), transparent 100%);
   }
   .em-bar::-webkit-scrollbar{display:none;}
   .em-band{flex:0 0 auto; min-width:68px; padding:4px 6px 5px;}
@@ -92,7 +92,7 @@
   /* Collapsible Controls-Only Bottom Drawer (Zero Stage Cover; Reveal Equation/Presets on Collapse!) */
   .inspector{
     position:fixed; left:0; right:0; bottom:0; z-index:75;
-    height:auto; max-height:var(--sheet-max-h, 46dvh);
+    height:auto; max-height:var(--sheet-max-h, 46vh); max-height:var(--sheet-max-h, 46dvh);
     border-radius:20px 20px 0 0;
     padding:0 14px calc(12px + env(safe-area-inset-bottom, 0px));
     gap:8px;

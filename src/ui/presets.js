@@ -64,7 +64,7 @@ export function stepPresetChoreo(now) {
   }
 }
 
-const getPresetBox = mod => $(mod)?.querySelector('.preset-box') || $('pre_' + mod) || $('pre' + mod.slice(1));
+const getPresetBox = mod => $(mod)?.querySelector('.preset-box') || null;
 
 export function clearPresetActive(mod) {
   cancelPresetChoreo();

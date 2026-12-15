@@ -265,12 +265,13 @@ async function runBrowserQA(port) {
       dynBf: getComputedStyle(document.querySelector('#dp1')).backdropFilter || 'none',
       activeMod: document.querySelector('.module.active')?.id,
       tabCount: document.querySelectorAll('#tabBar .tab').length,
-      presetCount: document.querySelectorAll('.preset-btn').length
+      presetCount: document.querySelectorAll('.preset-btn').length,
+      m1FirstPreset: document.querySelector('#m1 .preset-btn .p-title')?.textContent?.trim()
     }))()`);
     assert(desk0.docH === 880 && desk0.winH === 880, `Desktop height mismatch: ${JSON.stringify(desk0)}`);
     assert(desk0.kpCount === 0, `Unexpected .kp-box count: ${desk0.kpCount}`);
     assert(desk0.dynBf === 'none', `dyn-pill backdropFilter must be none, got ${desk0.dynBf}`);
-    assert(desk0.tabCount === 7 && desk0.presetCount === 28, `Unexpected tabs/presets: ${JSON.stringify(desk0)}`);
+    assert(desk0.tabCount === 7 && desk0.presetCount === 28 && desk0.m1FirstPreset === 'Antiphase 180°', `Unexpected tabs/presets: ${JSON.stringify(desk0)}`);
 
     // 2. Opt 1 (4-way Slider <-> Equation link), Opt 2 (Ghost), Opt 3 (Space/R)
     const linkTest = await evalJS(`(() => {
@@ -592,6 +593,9 @@ async function runBrowserQA(port) {
       await wait(60);
       const m3ViewBtn = document.querySelector('#m3 .view-seg button');
       const m3Counter = m3ViewBtn ? getComputedStyle(m3ViewBtn, '::after').content : '';
+      const m3Thumb = document.querySelector('#m3 .view-seg .seg-thumb');
+      const m3ThumbBf = m3Thumb ? (getComputedStyle(m3Thumb).backdropFilter || 'none') : '';
+      const m3ThumbAfterDisp = m3Thumb ? getComputedStyle(m3Thumb, '::after').display : '';
       wBtn?.click();
       await wait(80);
       const toElecHash = window.location.hash;
@@ -606,13 +610,14 @@ async function runBrowserQA(port) {
       await wait(80);
       const backWavesHash = window.location.hash;
       const wDocH = document.documentElement.scrollHeight;
-      return { noTabOverflow, wavesHasElecBtn, toElecHash, elecHasWavesBtn, eDocH, backWavesHash, wDocH, m3Counter, e6Counter };
+      return { noTabOverflow, wavesHasElecBtn, toElecHash, elecHasWavesBtn, eDocH, backWavesHash, wDocH, m3Counter, m3ThumbBf, m3ThumbAfterDisp, e6Counter };
     })()`);
     assert(
       jumpAndViewUi.noTabOverflow && jumpAndViewUi.wavesHasElecBtn &&
       jumpAndViewUi.toElecHash.startsWith('#electricity/') && jumpAndViewUi.elecHasWavesBtn &&
       jumpAndViewUi.eDocH === 880 && jumpAndViewUi.backWavesHash.startsWith('#waves/') &&
       jumpAndViewUi.wDocH === 880 && jumpAndViewUi.m3Counter && jumpAndViewUi.m3Counter !== 'none' &&
+      jumpAndViewUi.m3ThumbBf === 'none' && jumpAndViewUi.m3ThumbAfterDisp === 'none' &&
       jumpAndViewUi.e6Counter && jumpAndViewUi.e6Counter !== 'none',
       `Jump pill / View dock UI check failed: ${JSON.stringify(jumpAndViewUi)}`
     );

@@ -30,6 +30,7 @@
   --dur-settle: 260ms;
 
   /* Viewport-Locked Desktop Workspace Height */
+  --studio-h: clamp(580px, calc(100vh - 102px), 860px);
   --studio-h: clamp(580px, calc(100dvh - 102px), 860px);
 
   /* Liquid Glass Light Material (Strictly Touchable Controls) */

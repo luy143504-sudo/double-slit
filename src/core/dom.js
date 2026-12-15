@@ -18,3 +18,21 @@ export const TAU = Math.PI * 2;
 export const MONO = '"SF Mono","JetBrains Mono",ui-monospace,Menlo,Consolas,monospace';
 export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 export const isTouchOrNarrow = () => window.matchMedia('(max-width: 640px), (hover: none)').matches;
+
+// Fallback for CanvasRenderingContext2D.roundRect on Safari < 15.4 & Firefox < 112
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function roundRect(x, y, w, h, radii = 0) {
+    const arr = Array.isArray(radii) ? radii : [radii, radii, radii, radii];
+    const [tl = 0, tr = tl, br = tl, bl = tr] = arr.map(v => Math.max(0, Math.min(Number(v) || 0, Math.abs(w) / 2, Math.abs(h) / 2)));
+    this.moveTo(x + tl, y);
+    this.lineTo(x + w - tr, y);
+    this.quadraticCurveTo(x + w, y, x + w, y + tr);
+    this.lineTo(x + w, y + h - br);
+    this.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+    this.lineTo(x + bl, y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - bl);
+    this.lineTo(x, y + tl);
+    this.quadraticCurveTo(x, y, x + tl, y);
+    this.closePath();
+  };
+}

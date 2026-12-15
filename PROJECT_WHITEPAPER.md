@@ -340,3 +340,13 @@ double-slit/
   - 平衡通透感与可发现性：外槽采用烟熏通透玻璃（`rgba(255,255,255,.12) → .05` + `blur(24px) saturate(190%)` + 顶部弧面镜光边 `rgba(255,255,255,.42)`）；`.seg-thumb` 改回柔亮霜透晶块（顶部白光 `30%` + 底部微染主题色光晕 `26%` + 细亮折射边）；
   - 去掉硬框数字，改用 `.view-seg button::after`（`order: -1`，完整保留 `::before` 光泽雾层）在每个视图标签前呈现 `4.5 px` visionOS 状态微光点（当前激活项点亮为学科主题色微光，未选文字保持 `80%` 清透浅白）；切入带子视图的模块时，玻璃外框与激活晶块同步掠过一次柔和的 `850ms` 镜面扫光（`viewSegCue` + `viewThumbGlint`）；
 - **全量回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`45` 个 JS/MJS 语法与 `287` 条 ES Module 导入导出校验通过；桌面端 `1366×880` 实测 `Waves` 顶栏单行零裁切（`noTabOverflow: true`）、双向 `#unitJumpBtn` 互跳往返及全站 13 个实操模块全部保持 `docH = maxH = 880`、`#m3`/`#e6` 均渲染状态微光点；移动端 `390×844` 下 `mob`（`insH = 184`, `openPad = 202`, `hasJumpBtn = true`, `overflow = 0`）及 `mobE1–mobE6` 全量通过，控制台 0 报错 / 0 404。
+
+### 8.12 Safari 实机排障与跨浏览器兼容性加固
+- **Safari 嵌套 `backdrop-filter` 穿孔白块修复（[styles/liquid-glass.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/liquid-glass.css#L308-L410)）**：
+  - 修复 Safari/WebKit 中 `.view-seg`（同时带有 `backdrop-filter` 与 `overflow-x: auto`）内部嵌套 `.seg-thumb` 二次 `backdrop-filter` 触发背景根错采样穿透黑舞台变白的问题：对 `.view-seg .seg-thumb`（含 `.is-sliding`）显式设置 `backdrop-filter: none !important`，禁用其 `::after` 遮罩层，并以深烟熏晶膜渐变替代过亮白光洗底，确保纯白选中文字在 Safari/Chrome/Firefox 均保持高对比度清晰可读；
+  - 将全部 3 处仅写 `-webkit-mask` 却配标准 `mask-composite: exclude` 的棱边高光环补齐标准 `mask:` 前置配对，消除 Firefox 与新版 WebKit 边框遮罩失效隐患；
+- **隐藏高危 Bug 修复：跨单元 Quick Presets ID 串台覆盖（[src/ui/presets.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/presets.js#L67)）**：
+  - 修复 `getPresetBox(mod)` 在 `Electricity` 尚未挂载时因兜底逻辑 `$('pre' + 'e1'.slice(1))` 命中 `Waves` 的 `#pre1–#pre6`，导致首屏 7.1–8.3 预设卡片被覆盖为 `Copper Wire / Doped Silicon` 的串台问题；现严格限定在所属模块 DOM `$(mod)?.querySelector('.preset-box')` 内查找，桌面端与移动端抽屉均零串台；
+- **旧版 Safari / Firefox 特性兜底（[src/core/dom.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/core/dom.js#L22-L35)、[styles/tokens.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/tokens.css#L33)、[styles/mobile.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/mobile.css#L19-L96)）**：
+  - 补充支持数值与四角数组圆角的 `CanvasRenderingContext2D.prototype.roundRect` Polyfill（防 Safari < 15.4 / Firefox < 112 报错）；补齐 `100vh / 46vh` 与 `overflow-x: hidden` 回退及 `-webkit-mask-image` 顺序规范；
+- **全回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`45` 个 JS/MJS、`287` 条导入导出校验全过，新增 `m1FirstPreset === 'Antiphase 180°'` 与 `m3ThumbBf === 'none'` / `m3ThumbAfterDisp === 'none'` 防线全过，桌面 `1366×880` 与手机 `390×844` 零报错零溢出。
