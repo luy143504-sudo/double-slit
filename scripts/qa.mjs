@@ -63,8 +63,8 @@ function runStaticChecks() {
     execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
   }
 
-  // Ensure zero per-frame shadowBlur in live Canvas renderers (waves + electricity)
-  for (const dir of ['src/labs/waves', 'src/labs/electricity']) {
+  // Ensure zero per-frame shadowBlur in live Canvas renderers (waves + electricity + particles)
+  for (const dir of ['src/labs/waves', 'src/labs/electricity', 'src/labs/particles']) {
     for (const f of walkFiles(path.join(ROOT, dir), ['.js'])) {
       const txt = fs.readFileSync(f, 'utf8');
       assert(!/\bshadowBlur\b/.test(txt), `Found prohibited shadowBlur in ${path.relative(ROOT, f)}`);
@@ -567,6 +567,78 @@ async function runBrowserQA(port) {
       `Electricity 10.3 QA failed: ${JSON.stringify(elec103)}`
     );
 
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#particles/11.1` });
+    await waitForApp();
+    const part111 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('p1');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'p1 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_p1')).backdropFilter || 'none';
+      const inp = document.getElementById('sp1e');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="sp1e"].is-slider-linked');
+      const hudLit = !!document.getElementById('rp1ang')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('bp1g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('bp1p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('bp1p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#p1Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vP1Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_p1 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      part111.ok && part111.docH === 880 && part111.maxH === 880 && part111.kpCount === 0 &&
+      part111.dynBf === 'none' && part111.eqLit && part111.hudLit && part111.ghostOn &&
+      part111.spaceToggled && part111.modes === 3 && part111.views === 3 && part111.presets === 4,
+      `Particles 11.1 QA failed: ${JSON.stringify(part111)}`
+    );
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#particles/11.2` });
+    await waitForApp();
+    const part112 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('p2');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'p2 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_p2')).backdropFilter || 'none';
+      const inp = document.getElementById('sp2q1');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="sp2q1"].is-slider-linked');
+      const hudLit = !!document.getElementById('rp2q')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('bp2g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('bp2p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('bp2p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#p2Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vP2Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_p2 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      part112.ok && part112.docH === 880 && part112.maxH === 880 && part112.kpCount === 0 &&
+      part112.dynBf === 'none' && part112.eqLit && part112.hudLit && part112.ghostOn &&
+      part112.spaceToggled && part112.modes === 2 && part112.views === 3 && part112.presets === 4,
+      `Particles 11.2 QA failed: ${JSON.stringify(part112)}`
+    );
+
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/2.1` });
     await waitForApp();
     const elecDeep = await evalJS(`({
@@ -600,23 +672,41 @@ async function runBrowserQA(port) {
       await wait(80);
       const toElecHash = window.location.hash;
       const eBtn = document.getElementById('unitJumpBtn');
+      const eNextBtn = document.getElementById('unitJumpNext');
       const elecHasWavesBtn = !!eBtn && eBtn.classList.contains('is-waves');
+      const elecHasPartBtn = !!eNextBtn && eNextBtn.classList.contains('is-part');
+      const noElecTabOverflow = tabBar ? tabBar.scrollWidth <= tabBar.clientWidth + 1 : false;
       const eDocH = document.documentElement.scrollHeight;
       document.querySelector('#tabBar .tab[data-m="e6"]')?.click();
       await wait(60);
       const e6ViewBtn = document.querySelector('#e6 .view-seg button');
       const e6Counter = e6ViewBtn ? getComputedStyle(e6ViewBtn, '::after').content : '';
-      eBtn?.click();
+      eNextBtn?.click();
+      await wait(80);
+      const toPartHash = window.location.hash;
+      const pBackBtn = document.getElementById('unitJumpBtn');
+      const partHasElecBtn = !!pBackBtn && pBackBtn.classList.contains('is-elec');
+      const pDocH = document.documentElement.scrollHeight;
+      pBackBtn?.click();
+      await wait(80);
+      document.getElementById('unitJumpBtn')?.click();
       await wait(80);
       const backWavesHash = window.location.hash;
       const wDocH = document.documentElement.scrollHeight;
-      return { noTabOverflow, wavesHasElecBtn, toElecHash, elecHasWavesBtn, eDocH, backWavesHash, wDocH, m3Counter, m3ThumbBf, m3ThumbAfterDisp, e6Counter };
+      return {
+        noTabOverflow, wavesHasElecBtn, toElecHash, elecHasWavesBtn, elecHasPartBtn,
+        noElecTabOverflow, eDocH, toPartHash, partHasElecBtn, pDocH, backWavesHash, wDocH,
+        m3Counter, m3ThumbBf, m3ThumbAfterDisp, e6Counter
+      };
     })()`);
     assert(
       jumpAndViewUi.noTabOverflow && jumpAndViewUi.wavesHasElecBtn &&
       jumpAndViewUi.toElecHash.startsWith('#electricity/') && jumpAndViewUi.elecHasWavesBtn &&
-      jumpAndViewUi.eDocH === 880 && jumpAndViewUi.backWavesHash.startsWith('#waves/') &&
-      jumpAndViewUi.wDocH === 880 && jumpAndViewUi.m3Counter && jumpAndViewUi.m3Counter !== 'none' &&
+      jumpAndViewUi.elecHasPartBtn && jumpAndViewUi.noElecTabOverflow &&
+      jumpAndViewUi.eDocH === 880 && jumpAndViewUi.toPartHash.startsWith('#particles/') &&
+      jumpAndViewUi.partHasElecBtn && jumpAndViewUi.pDocH === 880 &&
+      jumpAndViewUi.backWavesHash.startsWith('#waves/') && jumpAndViewUi.wDocH === 880 &&
+      jumpAndViewUi.m3Counter && jumpAndViewUi.m3Counter !== 'none' &&
       jumpAndViewUi.m3ThumbBf === 'none' && jumpAndViewUi.m3ThumbAfterDisp === 'none' &&
       jumpAndViewUi.e6Counter && jumpAndViewUi.e6Counter !== 'none',
       `Jump pill / View dock UI check failed: ${JSON.stringify(jumpAndViewUi)}`
@@ -861,10 +951,70 @@ async function runBrowserQA(port) {
     assert(mobE6.overflow === 0 && mobE6.hasBtn && mobE6.openPad >= mobE6.insH && mobE6.openCleared && mobE6.peekPad === 70 && mobE6.peekCleared,
       `Mobile #electricity/10.3 check failed: ${JSON.stringify(mobE6)}`);
 
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#particles/11.1` });
+    await waitForApp();
+    const mobP1 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#p1 .sheet-detent-btn');
+      const ins = document.querySelector('#p1 .inspector');
+      const below = document.querySelector('#p1 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobP1.overflow === 0 && mobP1.hasBtn && mobP1.openPad >= mobP1.insH && mobP1.openCleared && mobP1.peekPad === 70 && mobP1.peekCleared,
+      `Mobile #particles/11.1 check failed: ${JSON.stringify(mobP1)}`);
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#particles/11.2` });
+    await waitForApp();
+    const mobP2 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#p2 .sheet-detent-btn');
+      const ins = document.querySelector('#p2 .inspector');
+      const below = document.querySelector('#p2 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobP2.overflow === 0 && mobP2.hasBtn && mobP2.openPad >= mobP2.insH && mobP2.openCleared && mobP2.peekPad === 70 && mobP2.peekCleared,
+      `Mobile #particles/11.2 check failed: ${JSON.stringify(mobP2)}`);
+
     assert(errors.length === 0, `Browser errors detected: ${errors.join(' | ')}`);
     assert(failedHttp.length === 0, `HTTP >=400 errors: ${failedHttp.join(' | ')}`);
 
-    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, elecDeep, deepHash, jumpAndViewUi, mob, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6 };
+    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, part111, part112, elecDeep, deepHash, jumpAndViewUi, mob, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6, mobP1, mobP2 };
   } finally {
     cdp.close();
     const exited = new Promise(r => chrome.once('exit', r));

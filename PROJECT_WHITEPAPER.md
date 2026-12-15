@@ -257,7 +257,8 @@ double-slit/
 │       ├── electricity/          # Topic 9 & 10（9.1–10.3 全 6 节已上线 · 完结）
 │       │   ├── config.js / controls.js / current.js / power.js / resistance.js / emf.js / kirchhoff.js / divider.js / index.js
 │       ├── mechanics/            # Topic 1–6（2.1–6.1 共 6 组实验蓝图已注册）
-│       └── particles/            # Topic 11（11.1–11.2 共 2 组实验蓝图已注册）
+│       └── particles/            # Topic 11（11.1–11.2 全 2 节已上线 · 完结）
+│           ├── config.js / controls.js / nuclei.js / quarks.js / index.js
 ├── scripts/                      # 零依赖自动化验收：qa.mjs（静态检查 + Headless Chrome 1366/390px 全回归）
 └── legacy/                       # 归档 Streamlit 早期双缝原型 (app.py / requirements.txt)
 ```
@@ -350,3 +351,16 @@ double-slit/
 - **旧版 Safari / Firefox 特性兜底（[src/core/dom.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/core/dom.js#L22-L35)、[styles/tokens.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/tokens.css#L33)、[styles/mobile.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/mobile.css#L19-L96)）**：
   - 补充支持数值与四角数组圆角的 `CanvasRenderingContext2D.prototype.roundRect` Polyfill（防 Safari < 15.4 / Firefox < 112 报错）；补齐 `100vh / 46vh` 与 `overflow-x: hidden` 回退及 `-webkit-mask-image` 顺序规范；
 - **全回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`45` 个 JS/MJS、`287` 条导入导出校验全过，新增 `m1FirstPreset === 'Antiphase 180°'` 与 `m3ThumbBf === 'none'` / `m3ThumbAfterDisp === 'none'` 防线全过，桌面 `1366×880` 与手机 `390×844` 零报错零溢出。
+
+### 8.13 Topic 11 粒子与核物理（`#particles/11.1` – `11.2`）上线与三单元直达链路
+- **严格对标 CIE 9702 AS Topic 11 考纲红线**：全程严禁引入任何 A2 / 拓展内容（无 $N=N_0 e^{-\lambda t}$、半衰期、质能方程 $E=\Delta m c^2$、奇异数、轻子数/重子数表或 $W^\pm$ 费曼图，严格遵守“夸克仅考核电荷属性”要求）；
+- **11.1 原子核与放射衰变（[src/labs/particles/nuclei.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/particles/nuclei.js)）**：
+  - **α 粒子金箔散射仪（`scatter`）**：精确解算库仑斥力双曲线轨道 $r(\phi)$ 与最近接近距离 $r_{\min}$，支持「平行 α 束散射」「单粒子偏转角（带 $b$ 卡尺）」「对比汤姆孙枣糕模型（虚线 $<1^\circ$ vs 真实 $>90^\circ$ 弹回）」，可直接上下拖动画布调节瞄准距 $b$；
+  - **核素与衰变配平台（`decay`）**：切换 $\alpha / \beta^- / \beta^+$ 衰变实时展示母核/子核核子团簇、释放粒子动画与核子数 $A$ / 电荷数 $Z$ 守恒校验（明确标注 $\gamma$ 辐射不改变 $A$ 与 $Z$）；
+  - **α 离散能谱 vs β 连续能谱（`spectrum`）**：固定 `0–10 MeV` 坐标轴，同屏对比 α 单一能峰与 β 连续能谱分布，可左右拖动蓝点观察 $E_\beta + E_\nu = E_{\max}$ 互补能量分摊（直接证明电子(反)中微子存在），支持 `#bp1g` Ghost 叠对比与 4 组一键预设；
+- **11.2 基本粒子与夸克模型（[src/labs/particles/quarks.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/particles/quarks.js)）**：
+  - **强子夸克拼装器（`builder`）**：切换重子（$qqq$）与介子（$q\bar{q}$），点击画布内任意夸克球循环切换 $u / d / s$（及反夸克），自动识别质子（$uud \Rightarrow +1e$）、中子（$udd \Rightarrow 0$）、$\pi$ 与 $K$ 介子并实时展示分数电荷叠加校验与 `#bp2g` Ghost 对比；
+  - **$\beta^- / \beta^+$ 夸克味变视图（`beta`）**：动态演化 $d \to u + \beta^- + \bar{\nu}_e$ 与 $u \to d + \beta^+ + \nu_e$ 转化过程与电荷守恒条；
+  - **基本粒子考纲图鉴（`table`）**：6 张可点击卡片总览六味夸克（含反夸克相反电荷）及轻子（$e^-, e^+, \nu_e, \bar{\nu}_e$，基本粒子）与强子分类，配齐 4 组预设与四向联动；
+- **三单元顶栏直达链路串联（[src/ui/nav-switcher.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/nav-switcher.js#L266-L331) & [styles/layout.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/layout.css#L146-L163)）**：顶栏胶囊现支持 **`Waves ↔ Electricity ↔ Particles`** 三大已上线单元双向直达（含翡翠绿 `.unit-jump-pill.is-part`）；
+- **全回归验收（`node scripts/qa.mjs` 退出码 `0`）**：`49` 个 JS/MJS 语法与 `330` 条 ES Module 导入导出校验通过，三大实操模块零 `shadowBlur`；Chrome 桌面端 `1366×880` 完整走查 `Waves (7.1–8.4)`、`Electricity (9.1–10.3)`、`Particles (11.1–11.2)`（`part111`/`part112`：`docH = maxH = 880`、四向联动、Ghost、`Space`/`R`）与三单元直达互跳（`noElecTabOverflow: true`），移动端 `390×844` 下 `mobP1`（`openPad = 192 ≥ 174`、`peekPad = 70`）与 `mobP2`（`openPad = 148 ≥ 130`、`peekPad = 70`）全部 `overflow = 0`、零报错。

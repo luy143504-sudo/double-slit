@@ -143,6 +143,25 @@
   background:linear-gradient(180deg, rgba(99,102,241,.28), rgba(59,130,246,.15));
   border-color:rgba(129,140,248,.56); color:#e0e7ff;
 }
+.unit-jump-pill.is-part{
+  background:linear-gradient(180deg, rgba(16,185,129,.12), rgba(52,211,153,.05));
+  border-color:rgba(16,185,129,.28); color:#047857;
+  box-shadow:0 4px 12px -4px rgba(16,185,129,.20), inset 0 1px 0 rgba(255,255,255,.72);
+}
+.unit-jump-pill.is-part:hover{
+  background:linear-gradient(180deg, rgba(16,185,129,.18), rgba(52,211,153,.10));
+  border-color:rgba(16,185,129,.46);
+  box-shadow:0 8px 18px -4px rgba(16,185,129,.30), inset 0 1px 0 rgba(255,255,255,.85);
+}
+[data-theme="dark"] .unit-jump-pill.is-part{
+  background:linear-gradient(180deg, rgba(52,211,153,.18), rgba(16,185,129,.09));
+  border-color:rgba(52,211,153,.36); color:#6ee7b7;
+  box-shadow:0 6px 16px -4px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.22);
+}
+[data-theme="dark"] .unit-jump-pill.is-part:hover{
+  background:linear-gradient(180deg, rgba(52,211,153,.26), rgba(16,185,129,.14));
+  border-color:rgba(52,211,153,.56); color:#d1fae5;
+}
 
 /* Right Header Controls — Sculpted Liquid Glass Droplet Buttons */
 .header-controls{display:flex; align-items:center; gap:7px; flex-shrink:0;}
