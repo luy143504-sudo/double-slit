@@ -8,7 +8,7 @@ import { APP, S, hooks, drawActive } from '../core/state.js';
 import { syncPhysicsAccent } from '../core/theme.js';
 import { attachLiquidDrop } from './liquid-optics.js';
 import { paintSlider } from './sliders.js';
-import { setDynPill } from './dyn-pill.js';
+import { setDynPill, refreshDynDefault } from './dyn-pill.js';
 
 export const PRESETS = {};
 
@@ -135,6 +135,7 @@ export function applyPreset(mod, idx) {
     hooks.renderLiveEquations?.();
     syncPhysicsAccent();
     hooks.upd?.(mod);
+    refreshDynDefault(mod);
     if (window.innerWidth <= 640) hooks.syncMobileSheetPosition?.(true);
   } else {
     entries.forEach(([sk, [sid, val]]) => {
@@ -149,6 +150,7 @@ export function applyPreset(mod, idx) {
     hooks.renderLiveEquations?.();
     syncPhysicsAccent();
     hooks.upd?.(mod);
+    refreshDynDefault(mod);
     setDynPill(mod, pillLabel, true, true, 1800);
     drawActive(0);
     if (window.innerWidth <= 640) hooks.syncMobileSheetPosition?.(true);

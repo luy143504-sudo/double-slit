@@ -198,12 +198,20 @@ export function setBtnReset(id) {
 
 export function applyTheme() {
   document.documentElement.setAttribute('data-theme', APP.theme);
+  const ico = APP.theme === 'light' ? ICO.moon : ICO.sun;
+  const title = APP.theme === 'light'
+    ? (APP.lang === 'zh' ? '切换深色模式' : 'Switch to Dark Studio')
+    : (APP.lang === 'zh' ? '切换浅色模式' : 'Switch to Light Ceramic');
   const btn = $('themeBtn');
   if (btn) {
-    setIconHTML(btn, APP.theme === 'light' ? ICO.moon : ICO.sun);
-    btn.title = APP.theme === 'light'
-      ? (APP.lang === 'zh' ? '切换深色模式' : 'Switch to Dark Studio')
-      : (APP.lang === 'zh' ? '切换浅色模式' : 'Switch to Light Ceramic');
+    setIconHTML(btn, ico);
+    btn.title = title;
+  }
+  const mobBtn = $('mobThemeBtn');
+  if (mobBtn) {
+    setIconHTML(mobBtn, ico);
+    mobBtn.title = title;
+    mobBtn.setAttribute('aria-label', title);
   }
   syncPhysicsAccent();
   hooks.drawActive?.(0);

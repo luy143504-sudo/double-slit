@@ -23,7 +23,7 @@
 - **Seamless 4-Unit Navigation** — Switch units instantaneously via the top-left **Brand Pill Popover (`⌘K` / `Ctrl+K`)** or symmetrical topbar portal pills (**`Mechanics ↔ Waves ↔ Electricity ↔ Particles`**) with deep-link hash routes (`#waves/8.3`, `#electricity/10.3`, `#particles/11.1`, `#mechanics/3.1`).
 - **4-Way Teaching Linkage & Ghost Reference Traces** — Hover or drag any 3px hairline slider (with GPU odometer digits) to highlight the linked symbol in the serif Hero equation, sweep-light the telemetry readout in the bottom tray, and illuminate calipers on the canvas; pin any curve/state as a dashed **Ghost reference trace** for live before/after comparison.
 - **Direct Physical Manipulation** — Drag waves, probes, 3D polariser discs, ripple-tank jaws, circuit wire lengths/loads, α-scattering impact parameters, clickable hadron quark builders, projectile launch vectors, and time cursors directly on the canvas.
-- **Prism × Apple iOS 26 Liquid Glass & Cross-Browser Hardening** — Unified instrument-black stage with per-module spectral accents, Snell's Law SVG refraction (`<feDisplacementMap>`), 1:1 phase-locked bouncy glass pills, visionOS smoked-crystal view dock (hardened against Safari nested `backdrop-filter` whiteout), zero `shadowBlur` pure-vector Canvas rendering, desktop `1366×880` viewport lock, and `390px` mobile two-row tabs + dynamic bottom drawer.
+- **Prism × Apple iOS 26 Liquid Glass & Native Mobile App-Shell** — Unified instrument-black stage with per-module spectral accents, Snell's Law SVG refraction (`<feDisplacementMap>`), 1:1 phase-locked bouncy glass pills, visionOS smoked-crystal view dock (hardened against Safari nested `backdrop-filter` whiteout), zero `shadowBlur` pure-vector Canvas rendering, desktop `1366×880` viewport lock, and a zero-page-scroll native mobile App-Shell (`320px–440px` portrait + landscape split, Lab Picker sheet, 3-tab `Controls | Formula | Presets` dock, live mini-equation linkage, and `⤢` Canvas Focus mode).
 - **Zero-Build ES Modules + Automated CDP QA** — Native browser ES Modules (`58` JS/MJS files) with a silent macOS Finder double-click launcher (`Open_Physics_Studio.app`), an archived Streamlit companion (`legacy/app.py`), and a zero-dependency Chrome CDP regression suite (`node scripts/qa.mjs`).
 
 ---
@@ -113,7 +113,7 @@ python3 -m http.server 8097
 ```bash
 node scripts/qa.mjs
 ```
-Validates syntax & ES Module exports/imports across all `58` JS/MJS files (`425` checks), zero `shadowBlur` in live renderers, desktop `1366×880` viewport lock (`docH = maxH = 880`), 4-unit topbar portal chain, and `390×844` mobile drawer clearance (`overflow = 0`).
+Validates syntax & ES Module exports/imports across all `58` JS/MJS files (`430` checks), zero `shadowBlur` in live renderers, desktop `1366×880` viewport lock (`docH = maxH = 880`), 4-unit topbar portal chain, and multi-device mobile App-Shell compliance (`320×568`, `360×640`, `390×844`, `430×932` with `overflow = 0`, `vOverflow = 0`, zero view-bar clipping, Lab Picker, 3-tab dock, and Canvas Focus mode).
 
 ### 4. Legacy Python/Streamlit Double-Slit Prototype
 ```bash

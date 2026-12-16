@@ -945,489 +945,153 @@ async function runBrowserQA(port) {
       `Jump pill / View dock UI check failed: ${JSON.stringify(jumpAndViewUi)}`
     );
 
-    // 5. Mobile 390x844 verification & Sheet Detent Button CSS check
+    // 5. Mobile App-Shell Multi-Device Verification (390x844, 320x568, 360x640, 430x932, 844x390)
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#waves/8.3` });
     await waitForApp();
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 390, height: 844, deviceScaleFactor: 3, mobile: true, hasTouch: true
     });
-    await sleep(250);
+    await sleep(220);
+
     const mob = await evalJS(`(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
       window.dispatchEvent(new Event('resize'));
-      await wait(120);
+      await wait(140);
       const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const hasJumpBtn = !!document.getElementById('unitJumpBtn');
-      const btn = document.querySelector('#m6 .sheet-detent-btn');
-      const cs = btn ? getComputedStyle(btn) : null;
-      const pill = document.querySelector('#m6 .sheet-pill');
-      const legacyToggle = document.querySelectorAll('.sheet-toggle').length;
-      const hintTxt = document.querySelector('#m6 .sheet-hint')?.textContent || '';
-      const beforePeek = document.querySelector('#m6 .inspector')?.classList.contains('is-peek');
-      btn?.click();
-      await wait(320);
-      const afterPeek = document.querySelector('#m6 .inspector')?.classList.contains('is-peek');
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const belowEl = document.querySelector('#m6 .mobile-below-stage');
-      const insEl = document.querySelector('#m6 .inspector');
-      const peekCleared = belowEl && insEl
-        ? belowEl.getBoundingClientRect().bottom <= insEl.getBoundingClientRect().top + 2
-        : false;
+      const vOverflow = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const barH = Math.round(document.getElementById('mobBar')?.getBoundingClientRect().height || 0);
+      const ins = document.querySelector('#m6 .inspector');
+      const dockTabs = ins?.querySelector('.mob-dock-tabs');
+      const dockThumb = dockTabs?.querySelector('.seg-thumb');
+      const dockThumbBf = dockThumb ? (getComputedStyle(dockThumb).backdropFilter || 'none') : '';
+      const dynBf = getComputedStyle(document.querySelector('#m6 .dyn-pill')).backdropFilter || 'none';
+      const viewSeg = document.querySelector('#m6 .view-seg');
+      const viewNoClip = viewSeg ? viewSeg.scrollWidth <= viewSeg.clientWidth + 1 : false;
+      const miniEqNonEmpty = (ins?.querySelector('.mob-mini-eq-math')?.textContent?.trim().length || 0) > 0;
+      const normalCanvasH = Math.round(document.querySelector('#m6 .canvas-wrap')?.getBoundingClientRect().height || 0);
 
-      btn?.click();
-      await wait(60);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(320);
-      const stillOpen = !insEl?.classList.contains('is-peek');
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      const openCleared = belowEl && insEl
-        ? belowEl.getBoundingClientRect().bottom <= insEl.getBoundingClientRect().top + 2
-        : false;
+      // Switch 3-tab dock: Controls -> Formula -> Presets -> Controls
+      dockTabs?.querySelector('button[data-mob-tab="eq"]')?.click();
+      await wait(80);
+      const eqVisible = getComputedStyle(ins.querySelector('.eq-section')).display !== 'none';
+      const ctrlHiddenOnEq = getComputedStyle(ins.querySelector('.controls')).display === 'none';
 
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      dockTabs?.querySelector('button[data-mob-tab="presets"]')?.click();
+      await wait(80);
+      const preVisible = getComputedStyle(ins.querySelector('.preset-box')).display !== 'none';
+      const eqHiddenOnPre = getComputedStyle(ins.querySelector('.eq-section')).display === 'none';
+
+      dockTabs?.querySelector('button[data-mob-tab="controls"]')?.click();
+      await wait(80);
+
+      // Canvas Focus Mode expand & auto-exit via dock tab
+      document.querySelector('#m6 .mob-focus-btn')?.click();
+      await wait(140);
+      const focusOn = document.body.classList.contains('is-mob-focus');
+      const focusCanvasH = Math.round(document.querySelector('#m6 .canvas-wrap')?.getBoundingClientRect().height || 0);
+      dockTabs?.querySelector('button[data-mob-tab="controls"]')?.click();
+      await wait(120);
+      const focusOff = !document.body.classList.contains('is-mob-focus');
+
+      // Lab Picker Sheet open -> switch to Mechanics 5.1
+      document.getElementById('mobLabTrigger')?.click();
+      await wait(120);
+      const pickerOpen = document.getElementById('mobLabPicker')?.classList.contains('is-open');
+      document.querySelector('#mobLabPicker .mob-pk-unit[data-pk-unit="mechanics"]')?.click();
       await wait(60);
+      document.querySelector('#mobLabPicker .mob-pk-lab[data-pk-mod="k5"]')?.click();
+      await wait(180);
+      const pickedHash = window.location.hash;
+      const pickerClosed = !document.getElementById('mobLabPicker')?.classList.contains('is-open');
+
       return {
-        overflow,
-        hasJumpBtn,
-        hasBtn: !!btn,
-        hasPill: !!pill,
-        legacyToggle,
-        radiusPx: cs ? parseFloat(cs.borderRadius) : 0,
-        hintNonEmpty: hintTxt.trim().length > 0,
-        toggledPeek: beforePeek === false && afterPeek === true,
-        peekPad,
-        peekCleared,
-        stillOpen,
-        openPad,
-        insH: insEl?.offsetHeight || 0,
-        openCleared
+        overflow, vOverflow, barH, dockThumbBf, dynBf, viewNoClip, miniEqNonEmpty,
+        normalCanvasH, eqVisible, ctrlHiddenOnEq, preVisible, eqHiddenOnPre,
+        focusOn, focusCanvasH, focusOff, pickerOpen, pickedHash, pickerClosed
       };
     })()`);
     assert(
-      mob.overflow === 0 && mob.hasJumpBtn && mob.hasBtn && mob.hasPill && mob.legacyToggle === 0 &&
-      mob.radiusPx >= 16 && mob.hintNonEmpty && mob.toggledPeek &&
-      mob.peekPad === 70 && mob.peekCleared &&
-      mob.stillOpen && mob.openPad >= mob.insH && mob.openCleared,
-      `Mobile drawer check failed: ${JSON.stringify(mob)}`
+      mob.overflow === 0 && mob.vOverflow <= 2 && mob.barH > 0 && mob.barH <= 46 &&
+      mob.dockThumbBf === 'none' && mob.dynBf === 'none' && mob.viewNoClip && mob.miniEqNonEmpty &&
+      mob.normalCanvasH >= 240 && mob.eqVisible && mob.ctrlHiddenOnEq && mob.preVisible && mob.eqHiddenOnPre &&
+      mob.focusOn && mob.focusCanvasH > mob.normalCanvasH + 60 && mob.focusOff &&
+      mob.pickerOpen && mob.pickedHash === '#mechanics/5.1' && mob.pickerClosed,
+      `Mobile App-Shell check failed: ${JSON.stringify(mob)}`
     );
 
-    // Also verify 390x844 mobile layout on #electricity/9.1
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/9.1` });
-    await waitForApp();
-    const mobE1 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const hasBtn = !!document.querySelector('#e1 .sheet-detent-btn');
-      const pad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      const ins = document.querySelector('#e1 .inspector');
-      const below = document.querySelector('#e1 .mobile-below-stage');
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(340);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn, pad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobE1.overflow === 0 && mobE1.hasBtn && mobE1.pad >= mobE1.insH && mobE1.peekCleared,
-      `Mobile #electricity/9.1 check failed: ${JSON.stringify(mobE1)}`);
+    const checkMobLab = async (hash, modId) => {
+      await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html${hash}` });
+      await waitForApp();
+      const res = await evalJS(`(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        window.dispatchEvent(new Event('resize'));
+        await wait(110);
+        const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        const vOverflow = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const mod = document.getElementById(${JSON.stringify(modId)});
+        const canvasH = Math.round(mod?.querySelector('.canvas-wrap')?.getBoundingClientRect().height || 0);
+        const stageRight = Math.round(mod?.querySelector('.stage-chamber')?.getBoundingClientRect().right || 0);
+        const insH = Math.round(mod?.querySelector('.inspector')?.getBoundingClientRect().height || 0);
+        const hasTabs = !!mod?.querySelector('.mob-dock-tabs');
+        const hasMiniEq = (mod?.querySelector('.mob-mini-eq-math')?.textContent?.trim().length || 0) > 0;
+        const viewSeg = mod?.querySelector('.view-bar:not(.hidden) .view-seg');
+        const viewNoClip = viewSeg ? viewSeg.scrollWidth <= viewSeg.clientWidth + 1 : true;
+        return { overflow, vOverflow, canvasH, stageRight, winW: window.innerWidth, insH, hasTabs, hasMiniEq, viewNoClip };
+      })()`);
+      assert(
+        res.overflow === 0 && res.vOverflow <= 2 && res.stageRight <= res.winW + 1 &&
+        res.canvasH >= 156 && res.insH >= 140 && res.hasTabs && res.hasMiniEq && res.viewNoClip,
+        `Mobile ${hash} check failed: ${JSON.stringify(res)}`
+      );
+      return res;
+    };
 
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/9.2` });
-    await waitForApp();
-    const mobE2 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#e2 .sheet-detent-btn');
-      const ins = document.querySelector('#e2 .inspector');
-      const below = document.querySelector('#e2 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobE2.overflow === 0 && mobE2.hasBtn && mobE2.openPad >= mobE2.insH && mobE2.openCleared && mobE2.peekPad === 70 && mobE2.peekCleared,
-      `Mobile #electricity/9.2 check failed: ${JSON.stringify(mobE2)}`);
+    const mobM3 = await checkMobLab('#waves/7.5', 'm3');
+    const mobE1 = await checkMobLab('#electricity/9.1', 'e1');
+    const mobE2 = await checkMobLab('#electricity/9.2', 'e2');
+    const mobE3 = await checkMobLab('#electricity/9.3', 'e3');
+    const mobE4 = await checkMobLab('#electricity/10.1', 'e4');
+    const mobE5 = await checkMobLab('#electricity/10.2', 'e5');
+    const mobE6 = await checkMobLab('#electricity/10.3', 'e6');
+    const mobP1 = await checkMobLab('#particles/11.1', 'p1');
+    const mobP2 = await checkMobLab('#particles/11.2', 'p2');
+    const mobK1 = await checkMobLab('#mechanics/2.1', 'k1');
+    const mobK2 = await checkMobLab('#mechanics/3.1', 'k2');
+    const mobK3 = await checkMobLab('#mechanics/4.1', 'k3');
+    const mobK4 = await checkMobLab('#mechanics/4.3', 'k4');
+    const mobK5 = await checkMobLab('#mechanics/5.1', 'k5');
+    const mobK6 = await checkMobLab('#mechanics/6.1', 'k6');
 
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/9.3` });
-    await waitForApp();
-    const mobE3 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#e3 .sheet-detent-btn');
-      const ins = document.querySelector('#e3 .inspector');
-      const below = document.querySelector('#e3 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobE3.overflow === 0 && mobE3.hasBtn && mobE3.openPad >= mobE3.insH && mobE3.openCleared && mobE3.peekPad === 70 && mobE3.peekCleared,
-      `Mobile #electricity/9.3 check failed: ${JSON.stringify(mobE3)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.1` });
-    await waitForApp();
-    const mobE4 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#e4 .sheet-detent-btn');
-      const ins = document.querySelector('#e4 .inspector');
-      const below = document.querySelector('#e4 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobE4.overflow === 0 && mobE4.hasBtn && mobE4.openPad >= mobE4.insH && mobE4.openCleared && mobE4.peekPad === 70 && mobE4.peekCleared,
-      `Mobile #electricity/10.1 check failed: ${JSON.stringify(mobE4)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.2` });
-    await waitForApp();
-    const mobE5 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#e5 .sheet-detent-btn');
-      const ins = document.querySelector('#e5 .inspector');
-      const below = document.querySelector('#e5 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobE5.overflow === 0 && mobE5.hasBtn && mobE5.openPad >= mobE5.insH && mobE5.openCleared && mobE5.peekPad === 70 && mobE5.peekCleared,
-      `Mobile #electricity/10.2 check failed: ${JSON.stringify(mobE5)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#electricity/10.3` });
-    await waitForApp();
-    const mobE6 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#e6 .sheet-detent-btn');
-      const ins = document.querySelector('#e6 .inspector');
-      const below = document.querySelector('#e6 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobE6.overflow === 0 && mobE6.hasBtn && mobE6.openPad >= mobE6.insH && mobE6.openCleared && mobE6.peekPad === 70 && mobE6.peekCleared,
-      `Mobile #electricity/10.3 check failed: ${JSON.stringify(mobE6)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#particles/11.1` });
-    await waitForApp();
-    const mobP1 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#p1 .sheet-detent-btn');
-      const ins = document.querySelector('#p1 .inspector');
-      const below = document.querySelector('#p1 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobP1.overflow === 0 && mobP1.hasBtn && mobP1.openPad >= mobP1.insH && mobP1.openCleared && mobP1.peekPad === 70 && mobP1.peekCleared,
-      `Mobile #particles/11.1 check failed: ${JSON.stringify(mobP1)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#particles/11.2` });
-    await waitForApp();
-    const mobP2 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#p2 .sheet-detent-btn');
-      const ins = document.querySelector('#p2 .inspector');
-      const below = document.querySelector('#p2 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobP2.overflow === 0 && mobP2.hasBtn && mobP2.openPad >= mobP2.insH && mobP2.openCleared && mobP2.peekPad === 70 && mobP2.peekCleared,
-      `Mobile #particles/11.2 check failed: ${JSON.stringify(mobP2)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/2.1` });
-    await waitForApp();
-    const mobK1 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#k1 .sheet-detent-btn');
-      const ins = document.querySelector('#k1 .inspector');
-      const below = document.querySelector('#k1 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobK1.overflow === 0 && mobK1.hasBtn && mobK1.openPad >= mobK1.insH && mobK1.openCleared && mobK1.peekPad === 70 && mobK1.peekCleared,
-      `Mobile #mechanics/2.1 check failed: ${JSON.stringify(mobK1)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/3.1` });
-    await waitForApp();
-    const mobK2 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#k2 .sheet-detent-btn');
-      const ins = document.querySelector('#k2 .inspector');
-      const below = document.querySelector('#k2 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobK2.overflow === 0 && mobK2.hasBtn && mobK2.openPad >= mobK2.insH && mobK2.openCleared && mobK2.peekPad === 70 && mobK2.peekCleared,
-      `Mobile #mechanics/3.1 check failed: ${JSON.stringify(mobK2)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/4.1` });
-    await waitForApp();
-    const mobK3 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#k3 .sheet-detent-btn');
-      const ins = document.querySelector('#k3 .inspector');
-      const below = document.querySelector('#k3 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobK3.overflow === 0 && mobK3.hasBtn && mobK3.openPad >= mobK3.insH && mobK3.openCleared && mobK3.peekPad === 70 && mobK3.peekCleared,
-      `Mobile #mechanics/4.1 check failed: ${JSON.stringify(mobK3)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/4.3` });
-    await waitForApp();
-    const mobK4 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#k4 .sheet-detent-btn');
-      const ins = document.querySelector('#k4 .inspector');
-      const below = document.querySelector('#k4 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobK4.overflow === 0 && mobK4.hasBtn && mobK4.openPad >= mobK4.insH && mobK4.openCleared && mobK4.peekPad === 70 && mobK4.peekCleared,
-      `Mobile #mechanics/4.3 check failed: ${JSON.stringify(mobK4)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/5.1` });
-    await waitForApp();
-    const mobK5 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#k5 .sheet-detent-btn');
-      const ins = document.querySelector('#k5 .inspector');
-      const below = document.querySelector('#k5 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobK5.overflow === 0 && mobK5.hasBtn && mobK5.openPad >= mobK5.insH && mobK5.openCleared && mobK5.peekPad === 70 && mobK5.peekCleared,
-      `Mobile #mechanics/5.1 check failed: ${JSON.stringify(mobK5)}`);
-
-    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/6.1` });
-    await waitForApp();
-    const mobK6 = await evalJS(`(async () => {
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-      window.dispatchEvent(new Event('resize'));
-      await wait(120);
-      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
-      const btn = document.querySelector('#k6 .sheet-detent-btn');
-      const ins = document.querySelector('#k6 .inspector');
-      const below = document.querySelector('#k6 .mobile-below-stage');
-      if (ins?.classList.contains('is-peek')) {
-        btn?.click();
-        await wait(320);
-      }
-      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(120);
-      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      btn?.click();
-      await wait(340);
-      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
-      window.scrollTo({ top: 99999, behavior: 'instant' });
-      await wait(60);
-      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
-    })()`);
-    assert(mobK6.overflow === 0 && mobK6.hasBtn && mobK6.openPad >= mobK6.insH && mobK6.openCleared && mobK6.peekPad === 70 && mobK6.peekCleared,
-      `Mobile #mechanics/6.1 check failed: ${JSON.stringify(mobK6)}`);
+    // Multi-size phone compatibility matrix: 320x568 (SE1), 360x640 (Compact Android), 430x932 (Pro Max)
+    const mobSizes = {};
+    for (const [label, vw, vh] of [['se320', 320, 568], ['and360', 360, 640], ['max430', 430, 932]]) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', {
+        width: vw, height: vh, deviceScaleFactor: 2, mobile: true, hasTouch: true
+      });
+      await sleep(160);
+      const sz = await evalJS(`(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms));
+        window.dispatchEvent(new Event('resize'));
+        await wait(120);
+        const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        const vOverflow = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const canvasH = Math.round(document.querySelector('#k6 .canvas-wrap')?.getBoundingClientRect().height || 0);
+        const insH = Math.round(document.querySelector('#k6 .inspector')?.getBoundingClientRect().height || 0);
+        const viewSeg = document.querySelector('#k6 .view-seg');
+        const viewNoClip = viewSeg ? viewSeg.scrollWidth <= viewSeg.clientWidth + 1 : true;
+        return { vw: window.innerWidth, vh: window.innerHeight, overflow, vOverflow, canvasH, insH, viewNoClip };
+      })()`);
+      assert(
+        sz.overflow === 0 && sz.vOverflow <= 2 && sz.canvasH >= 156 && sz.insH >= 120 && sz.viewNoClip,
+        `Mobile size ${label} (${vw}x${vh}) failed: ${JSON.stringify(sz)}`
+      );
+      mobSizes[label] = sz;
+    }
 
     assert(errors.length === 0, `Browser errors detected: ${errors.join(' | ')}`);
     assert(failedHttp.length === 0, `HTTP >=400 errors: ${failedHttp.join(' | ')}`);
 
-    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, part111, part112, mech21, mech31, mech41, mech43, mech51, mech61, elecDeep, deepHash, jumpAndViewUi, mob, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6, mobP1, mobP2, mobK1, mobK2, mobK3, mobK4, mobK5, mobK6 };
+    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, part111, part112, mech21, mech31, mech41, mech43, mech51, mech61, elecDeep, deepHash, jumpAndViewUi, mob, mobM3, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6, mobP1, mobP2, mobK1, mobK2, mobK3, mobK4, mobK5, mobK6, mobSizes };
   } finally {
     cdp.close();
     const exited = new Promise(r => chrome.once('exit', r));

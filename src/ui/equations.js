@@ -64,6 +64,7 @@ export function renderLiveEquations() {
     unit.renderEquations();
   }
   bindEqInteractions();
+  hooks.syncMobileMiniEq?.();
 }
 
 export function bindEqInteractions() {

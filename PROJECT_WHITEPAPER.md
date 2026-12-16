@@ -1,6 +1,6 @@
 # CIE AS Physics (9702) Interactive Studio 项目白皮书
 
-> **文档版本**：v6.11（**CIE AS 9702 Topics 1–11 全考纲完结版** · 线上已发布基线 `v6.8` / Commit `32b860f`，本地工作区已完成 `v6.11` Mechanics 全 6 节 `2.1–6.1` 收官 + 瑞士极简公式分栏 + 3.1 精密动画精修）  
+> **文档版本**：v6.12（**CIE AS 9702 Topics 1–11 全考纲完结 + 移动端 App-Shell 原生重构版** · 线上已发布基线 `v6.11` / Commit `2120944`，本地工作区已完成 `v6.12` 移动端零滚动单屏工作台、全考纲选课面板与全机型/跨浏览器适配）  
 > **适用考纲**：Cambridge International AS & A Level Physics (9702) 2025–2027 Syllabus — Topics 1–11（Waves & Superposition · Electricity & D.C. Circuits · Particle Physics · Mechanics & Materials）  
 > **在线体验（GitHub Pages）**：<https://ziangqwq.github.io/double-slit/>  
 > **上游仓库**：<https://github.com/luy143504-sudo/double-slit>  
@@ -67,7 +67,7 @@ double-slit/
 - **v6.3–v6.5（Electricity Topic 9–10 全 6 节完结）**：依次上线 `9.1` 电流与漂移速度、`9.2` 电势差与功率、`9.3` 电阻/I–V/电阻率/LDR/NTC、`10.1` 电动势与内阻、`10.2` 基尔霍夫双回路与串并联推导、`10.3` 分压电路与电位计零偏法，配套标准 IEC 电路绘图库 `circuit-kit.js` 与 `no-store` 本地服务。
 - **v6.6–v6.7（对称跨单元传送胶囊 + visionOS 烟熏玻璃视图条 + Safari 兼容性加固）**：顶栏增设跨单元传送胶囊，重构画布底部视图条为 visionOS 烟熏透明浮岛与微光状态点，根除 Safari 嵌套 `backdrop-filter` 穿孔白块与跨单元预设串台 Bug，补全 `roundRect` Polyfill 与标准 `mask` 配对。
 - **v6.8（Particle Physics Topic 11 全 2 节完结 · 线上基线 `32b860f`）**：上线 `11.1` α 金箔散射 / 核衰变配平 / α 离散与 β 连续能谱、`11.2` 强子夸克拼装器 / β 夸克味变 / 基本粒子考纲图鉴，并串联 `Waves ↔ Electricity ↔ Particles` 三单元直达链路。
-- **v6.9–v6.11（Mechanics 全 6 节 `2.1–6.1` 本地收官 · CIE AS Topics 1–11 全考纲完结）**：新建 `mechanics-kit.js` 纯矢量基建，依次上线 `2.1` 运动学与抛体、`3.1` 精密气垫导轨/立式风洞/双轨慢镜气囊、`4.1` 杠杆力矩/偏心力偶矩/三力闭合三角形、`4.3` 静水压强/压差浮力/浮沉视重、`5.1` 斜拉做功效率/曲面能量柱/恒功率牵引 `P = Fv`、`6.1` 胡克串并联/Searle 金属丝杨氏模量台/韧性-脆性-橡胶应力应变曲线与滞回环，同步完成全站瑞士无框公式分栏重构与 `Mechanics ↔ Waves ↔ Electricity ↔ Particles` 四单元互跳。
+- **v6.12（移动端 iOS 原生单屏工作台 App-Shell 重构与全机型/跨浏览器兼容）**：彻底废弃旧版「多层顶栏 + 悬浮抽屉截断公式卡」结构，重构为 `100dvh`（含 `--app-vh` 旧浏览器回退与安全区 `viewport-fit=cover`）零整页滚动单屏工作台——单行极简顶栏 + 四单元 21 实验底部选课面板（Lab Picker）、顶部零截断 62 视图短标签栏、高净空画布（`287px` / 专注模式 `651px`、`touch-action: none` 防误滚）、单行 4 格精密 HUD 与底部三段工作舱（`调参 [含四向联动迷你公式条] | 公式 [含完整提示] | 预设`），完整通过 `320×568`、`360×640`、`390×844`、`430×932` 及横屏多尺寸自动化回归。
 
 ---
 
@@ -451,3 +451,14 @@ flowchart TD
   - **Searle 长金属丝杨氏模量台（`young`）**：内置钢（`200 GPa`）/铜（`120 GPa`）/铝（`70 GPa`）三档金属丝，配备 `100×` 游标放大镜实时追踪毫米级微小伸长 $x$，下方固定 `0–0.40% / 0–400 MPa` $\sigma\text{–}\varepsilon$ 图像叠加金色斜率三角形 $E = \Delta\sigma/\Delta\varepsilon$；
   - **三类材料应力–应变图谱（`curves`）**：同屏切换韧性金属（标注比例极限 $P$、$UTS$ 与平行弹性卸载留下的**永久塑性应变**）、脆性玻璃（线性直达骤断 $\times$ 与试样断裂动画）与高分子橡胶（非线性加载与无缝闭合的**滞回热损耗环**），右侧实时呈现拉伸试样颈缩/断裂/分子链舒展与形变状态卡；
 - **全 AS 考纲收官与全回归验收（`node scripts/qa.mjs` 退出码 `0`）**：全站彻底清零待建蓝图，规模达 **`58` 个 JS/MJS 文件、`425` 条 ES Module 导入导出校验、21 个实操实验室、62 个考纲子视图、84 组双语预设**，全链路零 `shadowBlur`；桌面 `1366×880` 全部 21 节实验室（含 `mech51`/`mech61` 与 `#mechanics/6.1` 非蓝图深链）严格锁高 `docH === maxH === 880`，移动端 `390×844` 下 6 个力学 Tab 自动 `3 + 3` 双行均分、`mobK1–mobK6` 全部 `overflow === 0`、零报错。
+
+### 8.17 移动端原生单屏工作台（App-Shell）重构与全机型/跨浏览器兼容（`v6.12`）
+- **核心痛点根治（[index.html](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/index.html)、[src/ui/mobile-sheet.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/mobile-sheet.js)、[styles/mobile.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/mobile.css)）**：
+  - **极简单行 App 顶栏 + 全考纲选课面板（Lab Picker Sheet）**：`<=640px` 收拢原 4 层导航为单行 `40–46px` 顶栏（`‹ [◉ 5.1 功与能量 ⌄] ›` + `EN/中` + `⋯` 外观/音效/专注模式设置菜单），点击胶囊弹出四单元 21 实验大卡片选课面板，单手 2 步直达任意实验；
+  - **高净空沉浸画布 + 全 62 视图零截断短标签 + 专注模式（`⤢`）**：视图条上移至舞台顶缘并按双语映射精炼短签（`320px–440px` 全宽均分零截断）；标准机画布净高由 `232px` 提至 `287px`，开启 `⤢` 专注模式一键扩至 `651px`；`.dyn-pill` 保持纯实心无毛玻璃红线，在移动端仅于触发预设/Ghost 时以底缘轻提示浮现；下方 4 格 HUD 压缩为单行精密数字带；
+  - **底部三段标签工作舱（`调参 | 公式 | 预设`）**：彻底淘汰悬浮抽屉压卡片，将控制区重构为固定底舱内部独立滚动（外层零整页滚动 + 画布 `touch-action: none` 彻底杜绝拖拽误滚）；「调参」页顶部常驻一行四向联动迷你主公式条（滑块拖动同步点亮对应变量）+ `40px` 拇指热区滑块；「公式」页呈现完整瑞士极简公式与不截断交互提示；「预设」页支持原地连续点选对比 4 组考试场景；
+  - **桌面端零改动保障**：所有移动端容器在 `>640px` 下隐藏，`.mob-dock-body` 采用 `display: contents` 保持桌面 `.inspector` 原始 Flex 结构像素级 0 回归；
+- **全机型与跨浏览器加固**：
+  - 视口高度三层渐进回退（`100vh` → `visualViewport` 动态 `--app-vh` → `100dvh`）与 `viewport-fit=cover` + 四向 `env(safe-area-inset-*)` 安全区适配，全面兼容 iOS Safari 14+/18、Chrome、Firefox、Samsung Internet 与微信/WKWebView；
+  - 禁用 `:has()` 依赖，保持 `.view-seg .seg-thumb` 与 `.mob-dock-tabs .seg-thumb` 均 `backdrop-filter: none` 杜绝 Safari 穿孔白块；
+  - 针对超窄/小屏（`320×568`、`360×640`）、标准机（`390×844`）、大屏 Pro Max（`430×932`）及横屏手机（`max-height: 500px` 双栏分屏）专项调优，并在 [scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增多尺寸与 `stageRight <= winW + 1` 严格门禁（`58` 文件、`430` 导入校验、退出码 `0` 全绿）。

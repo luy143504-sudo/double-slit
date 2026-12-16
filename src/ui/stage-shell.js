@@ -17,7 +17,8 @@ export function fitCanvas(c) {
   const box = c.parentElement || c;
   const r = box.getBoundingClientRect();
   const w = Math.max(1, Math.round(box.clientWidth || r.width));
-  const h = Math.max(240, Math.round(box.clientHeight || r.height || parseInt(c.dataset.h || c.getAttribute('height'), 10) || 430));
+  const minH = window.innerWidth <= 640 ? 156 : 240;
+  const h = Math.max(minH, Math.round(box.clientHeight || r.height || parseInt(c.dataset.h || c.getAttribute('height'), 10) || 430));
   c.dataset.h = String(h);
   c.width = Math.round(w * d);
   c.height = Math.round(h * d);
@@ -154,6 +155,7 @@ export function switchTab(newMod, opts = {}) {
     drawActive(0);
   }
   newEl.querySelectorAll('.seg, .view-seg').forEach(b => syncSegThumb(b, true));
+  hooks.syncMobileHeader?.();
   if (window.innerWidth <= 640) hooks.syncMobileSheetPosition?.(true);
 
   if (!reducedMotion.matches) {

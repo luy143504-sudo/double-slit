@@ -80,6 +80,7 @@ function applyLang(fromUnitSwitch = false) {
   }
 
   if (!fromUnitSwitch) {
+    hooks.syncMobileViewLabels?.();
     syncTabTarget(false);
     requestAnimationFrame(() => {
       syncAllSegThumbs(false);
