@@ -2,16 +2,27 @@
    Global Application State, Critically-Damped Spring Engine & Shared Registries
    ========================================================================== */
 
+const VALID_SKINS = new Set(['light', 'dark', 'braun', 'phosphor', 'blueprint']);
 let initLang = 'en';
 let initTheme = 'light';
+let initSkin = 'light';
 try {
   initLang = localStorage.getItem('cie9702_lang') === 'zh' ? 'zh' : 'en';
-  initTheme = localStorage.getItem('cie9702_theme') === 'dark' ? 'dark' : 'light';
+  const savedTheme = localStorage.getItem('cie9702_theme');
+  const savedSkin = localStorage.getItem('cie9702_skin');
+  if (savedSkin && VALID_SKINS.has(savedSkin)) {
+    initSkin = savedSkin;
+    initTheme = (savedSkin === 'light' || savedSkin === 'braun') ? 'light' : 'dark';
+  } else {
+    initTheme = savedTheme === 'dark' ? 'dark' : 'light';
+    initSkin = initTheme;
+  }
 } catch {}
 
 export const APP = {
   lang: initLang,
   theme: initTheme,
+  skin: initSkin,
   activeUnitId: 'waves',
   activeMod: 'm1',
   transitionToken: 0,

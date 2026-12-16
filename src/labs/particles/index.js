@@ -72,7 +72,6 @@ const P1_LAB_DEF = {
   dynInit: 'Most α pass straight through; rare large deflections prove a small, dense + nucleus · Drag b',
   canvasId: 'cp1',
   actions: [
-    { id: 'bp1g', aria: 'Pin reference trace' },
     { id: 'bp1p', aria: 'Play or Pause', primary: true },
     { id: 'bp1r', aria: 'Reset' }
   ],
@@ -121,7 +120,6 @@ const P2_LAB_DEF = {
   dynInit: 'Click any quark orb on canvas or adjust sliders · Combine u, d, s & antiquarks',
   canvasId: 'cp2',
   actions: [
-    { id: 'bp2g', aria: 'Pin reference trace' },
     { id: 'bp2p', aria: 'Play or Pause', primary: true },
     { id: 'bp2r', aria: 'Reset' }
   ],

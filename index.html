@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CIE AS Physics (9702) · Interactive Studio</title>
 <link rel="stylesheet" href="./styles/tokens.css">
 <link rel="stylesheet" href="./styles/liquid-glass.css">
@@ -78,12 +78,45 @@
         <button class="lang-btn" id="langZh" data-lang="zh">中文</button>
       </div>
     </div>
+
+    <!-- Mobile Compact Single-Row App Header (<=640px only; hidden on desktop) -->
+    <div class="mob-bar" id="mobBar">
+      <div class="mob-nav-group">
+        <button type="button" class="mob-step-btn" id="mobPrevLab" aria-label="Previous lab">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7.5 2.2 3.8 6 7.5 9.8"/></svg>
+        </button>
+        <button type="button" class="mob-lab-trigger" id="mobLabTrigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobLabPicker">
+          <span class="mob-lab-glyph" id="mobLabGlyph" aria-hidden="true">
+            <svg width="15" height="11" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path id="mobWavePath" d="M1 7c2.2-6 4.4-6 6.6 0s4.4 6 6.6 0 3.3-4.5 4.8-3"/>
+            </svg>
+          </span>
+          <span class="mob-lab-code" id="mobLabCode">7.1</span>
+          <span class="mob-lab-name" id="mobLabName">Waves &amp; CRO</span>
+          <svg class="mob-lab-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.5 4.5 6 8 9.5 4.5"/></svg>
+        </button>
+        <button type="button" class="mob-step-btn" id="mobNextLab" aria-label="Next lab">
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4.5 2.2 8.2 6 4.5 9.8"/></svg>
+        </button>
+      </div>
+      <div class="mob-util-group">
+        <button type="button" class="mob-util-btn mob-theme-btn" id="mobThemeBtn" aria-label="Toggle Light/Dark theme"></button>
+        <button type="button" class="mob-util-btn mob-more-btn" id="mobMoreBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mobSettingsPop" aria-label="Language &amp; settings">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.2" cy="8" r="1.45"/><circle cx="8" cy="8" r="1.45"/><circle cx="12.8" cy="8" r="1.45"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
 </header>
 
 <!-- Standalone Liquid Glass Unit Switcher Popover (Outside .topbar-dock to avoid nested backdrop-filter) -->
 <div class="unit-popover lg-surface" id="unitPopover" role="menu" aria-hidden="true"></div>
 <div class="unit-coach" id="unitCoach" role="status" aria-hidden="true"></div>
+
+<!-- Mobile Standalone Lab Picker Sheet & Settings Popover (<=640px) -->
+<div class="mob-scrim" id="mobLabScrim" aria-hidden="true"></div>
+<div class="mob-picker" id="mobLabPicker" role="dialog" aria-modal="true" aria-hidden="true"></div>
+<div class="mob-settings-pop" id="mobSettingsPop" role="menu" aria-hidden="true"></div>
 
 <main class="wrap">
   <div class="stage-viewport" id="stageViewport"></div>

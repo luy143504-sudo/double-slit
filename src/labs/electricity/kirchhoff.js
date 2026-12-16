@@ -283,16 +283,20 @@ export function de5(dt = 0) {
     c.fillText(`I₃=${sol.I3.toFixed(2)}A`, midX - 10, topY + 34);
   }
 
-  // Bottom Kirchhoff Conservation Summary Strip
-  const lawTxt = `1st Law @ J: ${sol.I1.toFixed(2)} + (${sol.I2.toFixed(2)}) = ${sol.I3.toFixed(2)} A   ·   Loop 1: ${(sol.I1 * R1 + sol.I3 * R3).toFixed(2)} V = E₁`;
-  c.fillStyle = 'rgba(255,255,255,.04)';
-  c.strokeStyle = 'rgba(255,255,255,.11)';
+  // Bottom Kirchhoff Conservation Summary Strip (responsive anti-truncation on compact screens)
+  const lawTxt = compact
+    ? `J: ${sol.I1.toFixed(2)}+(${sol.I2.toFixed(2)})=${sol.I3.toFixed(2)}A · ΣIR=${(sol.I1 * R1 + sol.I3 * R3).toFixed(1)}V`
+    : `1st Law @ J: ${sol.I1.toFixed(2)} + (${sol.I2.toFixed(2)}) = ${sol.I3.toFixed(2)} A   ·   Loop 1: ${(sol.I1 * R1 + sol.I3 * R3).toFixed(2)} V = E₁`;
+  const stripX = compact ? Math.max(12, lx0 - 16) : lx0;
+  const stripW = compact ? Math.min(w - 24, (rx1 - lx0) + 32) : (rx1 - lx0);
+  c.fillStyle = 'rgba(255,255,255,.045)';
+  c.strokeStyle = 'rgba(255,255,255,.13)';
   c.lineWidth = 1;
-  c.beginPath(); c.roundRect(lx0, botY + 12, rx1 - lx0, 26, 8); c.fill(); c.stroke();
+  c.beginPath(); c.roundRect(stripX, botY + 12, stripW, 24, 8); c.fill(); c.stroke();
   c.fillStyle = p.ink;
-  c.font = `600 ${compact ? 8.5 : 9.5}px ${MONO}`;
+  c.font = `600 ${compact ? 8.2 : 9.5}px ${MONO}`;
   c.textAlign = 'center';
-  c.fillText(lawTxt, midX, botY + 28.5);
+  c.fillText(lawTxt, stripX + stripW / 2, botY + 27.5);
 }
 
 function drawDerivationCard(c, x, y, w, h, p, steps) {

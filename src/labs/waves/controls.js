@@ -11,7 +11,7 @@ import { syncSegThumb } from '../../ui/liquid-pills.js';
 import { setOdoVal, setPlainVal, eqKV } from '../../ui/odometer.js';
 import { applyMagneticSnap, highlightLinkedHud, paintAllSliders, paintSlider, renderDetentPips } from '../../ui/sliders.js';
 import { setDynPill } from '../../ui/dyn-pill.js';
-import { ev, frac } from '../../ui/equations.js';
+import { ev, frac, op, fn, eqBlock } from '../../ui/equations.js';
 import { bindDrag1 } from './progressive.js';
 import { resetDopplerState } from './doppler.js';
 import { bindDrag3, buildEMBar } from './polarisation.js';
@@ -231,56 +231,110 @@ export function upd(targetMod = null) {
 
 export function renderWavesEquations() {
   if (!$('f1math')) return;
-  const cl = h => `<span class="eq-clause">${h}</span>`;
-  const hero = h => `<div class="eq-hero">${h}</div>`;
-  const sub = h => `<div class="eq-sub-row">${h}</div>`;
-  const sep = `<span class="eq-sep-dot">·</span>`;
   const lang = APP.lang;
 
   if (S.m1Mode === 'cro') {
-    $('f1math').innerHTML =
-      hero(cl(`<span class="eq-sym">T</span> = <span class="eq-sym">N<sub>x</sub></span> · ${ev('TB', 'tb', 's1tb')}`)) +
-      sub(cl(`<span class="eq-sym">V<sub>0</sub></span> = <span class="eq-sym">N<sub>y</sub></span> · ${ev('YG', 'yg', 's1yg')}`));
+    $('f1math').innerHTML = eqBlock(
+      `<span class="eq-sym">T</span>${op('=')}<span class="eq-sym">N<sub>x</sub></span>${op('·')}${ev('TB', 'tb', 's1tb')}`,
+      [
+        `<span class="eq-sym">V<sub>0</sub></span>${op('=')}<span class="eq-sym">N<sub>y</sub></span>${op('·')}${ev('YG', 'yg', 's1yg')}`,
+        `<span class="eq-sym">f</span>${op('=')}${frac('1', '<span class="eq-sym">T</span>')}`
+      ]
+    );
   } else if (S.view1 === 'int') {
-    $('f1math').innerHTML =
-      hero(cl(`I = ${frac(ev('P', 'P', 's1P'), '4π' + ev('r', 'r', 's1r') + '<sup>2</sup>')}`)) +
-      sub(cl('I ∝ A<sup>2</sup>') + sep + cl(`A ∝ ${frac('1', ev('r', 'r', 's1r'))}`));
+    $('f1math').innerHTML = eqBlock(
+      `<span class="eq-sym">I</span>${op('=')}${frac(ev('P', 'P', 's1P'), '4π' + ev('r', 'r', 's1r') + '<sup>2</sup>')}`,
+      [
+        `<span class="eq-sym">I</span>${op('∝')}<span class="eq-sym">A</span><sup>2</sup>`,
+        `<span class="eq-sym">A</span>${op('∝')}${frac('1', ev('r', 'r', 's1r'))}`
+      ]
+    );
   } else if (S.view1 === 'yt') {
-    $('f1math').innerHTML =
-      hero(cl(`T = ${frac('1', ev('f', 'f', 's1f'))}`)) +
-      sub(cl(`Δφ = ${frac('2π Δt', 'T')}`) + sep + cl(`I ∝ ${ev('A', 'amp', 's1a')}<sup>2</sup>`));
+    $('f1math').innerHTML = eqBlock(
+      `<span class="eq-sym">T</span>${op('=')}${frac('1', ev('f', 'f', 's1f'))}`,
+      [
+        `<span class="eq-sym">Δφ</span>${op('=')}${frac('2πΔt', 'T')}`,
+        `<span class="eq-sym">I</span>${op('∝')}${ev('A', 'amp', 's1a')}<sup>2</sup>`
+      ]
+    );
   } else {
-    $('f1math').innerHTML =
-      hero(cl(`v = ${ev('f', 'f', 's1f')}${ev('λ', 'lam', 's1l')}`)) +
-      sub(cl(`I ∝ ${ev('A', 'amp', 's1a')}<sup>2</sup>`) + sep + cl(`Δφ = ${frac('2π ' + ev('Δx', 'dx', 's1dx'), ev('λ', 'lam', 's1l'))}`));
+    $('f1math').innerHTML = eqBlock(
+      `<span class="eq-sym">v</span>${op('=')}${ev('f', 'f', 's1f')}${ev('λ', 'lam', 's1l')}`,
+      [
+        `<span class="eq-sym">I</span>${op('∝')}${ev('A', 'amp', 's1a')}<sup>2</sup>`,
+        `<span class="eq-sym">Δφ</span>${op('=')}${frac('2π' + ev('Δx', 'dx', 's1dx'), ev('λ', 'lam', 's1l'))}`
+      ]
+    );
   }
 
-  $('f2math').innerHTML =
-    hero(cl(`<span class="eq-sym">f<sub>o</sub></span> = ${ev('f<sub>s</sub>', 'fs', 's2fs')} ${frac(ev('v', 'v', 's2v'), ev('v', 'v', 's2v') + ' ∓ ' + ev('v<sub>s</sub>', 'vs', 's2vs'))}`));
+  $('f2math').innerHTML = eqBlock(
+    `<span class="eq-sym">f<sub>o</sub></span>${op('=')}${ev('f<sub>s</sub>', 'fs', 's2fs')}${frac(ev('v', 'v', 's2v'), ev('v', 'v', 's2v') + op('∓') + ev('v<sub>s</sub>', 'vs', 's2vs'))}`,
+    [
+      { html: lang === 'zh' ? `靠近：v − v<sub>s</sub>` : `Towards: v − v<sub>s</sub>`, note: true },
+      { html: lang === 'zh' ? `远离：v + v<sub>s</sub>` : `Away: v + v<sub>s</sub>`, note: true }
+    ]
+  );
 
   $('f3math').innerHTML = S.m3Mode === 'two'
-    ? hero(cl(`I = <span class="eq-sym">I<sub>0</sub></span> cos<sup>2</sup>${ev('θ', 'theta', 's3a')}`)) +
-      sub(cl(`A = <span class="eq-sym">A<sub>0</sub></span> |cos${ev('θ', 'theta', 's3a')}|`))
-    : hero(cl(`I = <span class="eq-sym">I<sub>0</sub></span> cos<sup>2</sup>${ev('θ', 'theta', 's3a')} sin<sup>2</sup>${ev('θ', 'theta', 's3a')}`));
+    ? eqBlock(
+        `<span class="eq-sym">I</span>${op('=')}<span class="eq-sym">I<sub>0</sub></span>${fn('cos')}<sup>2</sup>${ev('θ', 'theta', 's3a')}`,
+        [`<span class="eq-sym">A</span>${op('=')}<span class="eq-sym">A<sub>0</sub></span>|${fn('cos')}${ev('θ', 'theta', 's3a')}|`]
+      )
+    : eqBlock(
+        `<span class="eq-sym">I</span>${op('=')}<span class="eq-sym">I<sub>0</sub></span>${fn('cos')}<sup>2</sup>${ev('θ', 'theta', 's3a')}${fn('sin')}<sup>2</sup>${ev('θ', 'theta', 's3a')}`,
+        [{ html: `0° → θ → 90°`, note: true }],
+        { compact: true }
+      );
 
   $('f4math').innerHTML = S.m4Mode === 'closed'
-    ? hero(cl(`${ev('L', 'L', 's4l')} = (2${ev('n', 'n', 's4n')} − 1) ${frac('λ', '4')}`))
-    : hero(cl(`${ev('L', 'L', 's4l')} = ${ev('n', 'n', 's4n')} ${frac('λ', '2')}`));
+    ? eqBlock(
+        `${ev('L', 'L', 's4l')}${op('=')}(2${ev('n', 'n', 's4n')}${op('−')}1)${frac('λ', '4')}`,
+        [
+          `N–N${op('=')}${frac('λ', '2')}`,
+          `N–A${op('=')}${frac('λ', '4')}`
+        ]
+      )
+    : eqBlock(
+        `${ev('L', 'L', 's4l')}${op('=')}${ev('n', 'n', 's4n')}${frac('λ', '2')}`,
+        [
+          `N–N${op('=')}${frac('λ', '2')}`,
+          `A–A${op('=')}${frac('λ', '2')}`
+        ]
+      );
 
-  $('f5math').innerHTML =
-    hero(cl(`${frac(ev('w', 'w', 's5w'), ev('λ', 'lam', 's5l'))} ≈ 1`)) +
-    sub(cl(lang === 'zh' ? 'v, f, λ 保持不变' : 'v, f, λ = const'));
+  $('f5math').innerHTML = eqBlock(
+    `${frac(ev('w', 'w', 's5w'), ev('λ', 'lam', 's5l'))}${op('≈')}1`,
+    [{ html: lang === 'zh' ? 'v, f, λ 保持不变' : 'v, f, λ unchanged', note: true }]
+  );
 
   $('f6math').innerHTML = S.view6 === 'super'
-    ? hero(cl('y = y<sub>1</sub> + y<sub>2</sub>')) + sub(cl(`Δφ = ${frac('2π Δr', ev('λ', 'lam', 's6l'))}`))
-    : hero(cl(`${ev('λ', 'lam', 's6l')} = ${frac(ev('a', 'a', 's6a') + ' ' + ev('x', 'x', ''), ev('D', 'D', 's6D'))}`)) +
-      sub(cl('Δr = nλ') + sep + cl('Δr = (n + ½)λ'));
+    ? eqBlock(
+        `<span class="eq-sym">y</span>${op('=')}<span class="eq-sym">y<sub>1</sub></span>${op('+')}<span class="eq-sym">y<sub>2</sub></span>`,
+        [`<span class="eq-sym">Δφ</span>${op('=')}${frac('2πΔr', ev('λ', 'lam', 's6l'))}`]
+      )
+    : eqBlock(
+        `${ev('λ', 'lam', 's6l')}${op('=')}${frac(ev('a', 'a', 's6a') + ev('x', 'x', ''), ev('D', 'D', 's6D'))}`,
+        [
+          `<span class="eq-sym">Δr</span>${op('=')}nλ`,
+          `<span class="eq-sym">Δr</span>${op('=')}(n + ½)λ`
+        ]
+      );
 
   $('f7math').innerHTML = S.view7 === 'screen'
-    ? hero(cl(`${ev('d', 'd', 's7N')} sin ${ev('θ', 'th', '')} = n ${ev('λ', 'lam', 's7l')}`)) +
-      sub(cl(`tan ${ev('θ', 'th', '')} = ${frac('y', ev('D', 'D7', 's7D'))}`))
-    : hero(cl(`${ev('d', 'd', 's7N')} sin ${ev('θ', 'th', '')} = n ${ev('λ', 'lam', 's7l')}`)) +
-      sub(cl(`d = ${frac('1', 'N × 10<sup>3</sup>')}`));
+    ? eqBlock(
+        `${ev('d', 'd', 's7N')}${fn('sin')}${ev('θ', 'th', '')}${op('=')}n${ev('λ', 'lam', 's7l')}`,
+        [
+          `${fn('tan')}${ev('θ', 'th', '')}${op('=')}${frac('y', ev('D', 'D7', 's7D'))}`,
+          `<span class="eq-sym">d</span>${op('=')}${frac('1', 'N × 10<sup>3</sup>')}`
+        ]
+      )
+    : eqBlock(
+        `${ev('d', 'd', 's7N')}${fn('sin')}${ev('θ', 'th', '')}${op('=')}n${ev('λ', 'lam', 's7l')}`,
+        [
+          `<span class="eq-sym">d</span>${op('=')}${frac('1', 'N × 10<sup>3</sup>')}`,
+          `<span class="eq-sym">n<sub>max</sub></span>${op('=')}⌊d / λ⌋`
+        ]
+      );
 }
 
 export function refreshWavesDynDefault(mod) {

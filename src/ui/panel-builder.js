@@ -56,7 +56,7 @@ export function buildLabSection(def) {
 
   const presetsHtml = (def.presets !== false)
     ? `<div class="preset-box" id="${escAttr(def.presetBoxId || `pre_${def.id}`)}">
-        <div class="preset-head"><span class="box-title" data-i18n="presetTag">Quick Presets</span>${def.presetRange ? `<span class="preset-range">${escAttr(def.presetRange)}</span>` : ''}</div>
+        <div class="preset-head"><span class="preset-kicker" data-i18n="presetTag">Quick Presets</span>${def.presetRange ? `<span class="preset-range">${escAttr(def.presetRange)}</span>` : ''}</div>
         <div class="preset-grid${def.presetCols === 3 ? ' cols-3' : ''}"${def.presetGridId ? ` id="${escAttr(def.presetGridId)}"` : ''}></div>
       </div>`
     : '';
@@ -77,8 +77,8 @@ export function buildLabSection(def) {
         ${modeSeg}
         <div class="controls">${controlsHtml}</div>
         <div class="eq-section">
-          <div class="eq-head"><span class="box-title" data-i18n="formulaTag">Official Equation</span><span class="eq-hint" data-i18n="eqHint">Hover or drag symbols</span></div>
-          <div class="eq-box" id="${escAttr(def.eqBoxId)}"></div>
+          <div class="eq-head"><span class="eq-kicker" data-i18n="formulaTag">Official Equation</span><span class="eq-hint" data-i18n="eqHint">Hover or drag symbols</span></div>
+          <div class="eq-math" id="${escAttr(def.eqBoxId)}"></div>
           <div class="eq-result" id="${escAttr(def.eqResultId)}"></div>
         </div>
         ${presetsHtml}

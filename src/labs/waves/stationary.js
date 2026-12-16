@@ -196,29 +196,58 @@ export function d4(){
 
   c.strokeStyle=p.wall; c.lineWidth=2.4;
   if(mode==='string'){
-    c.beginPath();
-    c.moveTo(pad,mid-98); c.lineTo(pad,mid+98);
-    c.moveTo(pad+usableW,mid-98); c.lineTo(pad+usableW,mid+98); c.stroke();
+    // Machined Vibration Bridge Posts & Brass Anchor Pins
+    [pad, pad+usableW].forEach((bx, idx) => {
+      const postG=c.createLinearGradient(bx-4,0,bx+4,0);
+      postG.addColorStop(0,'#475569'); postG.addColorStop(0.5,'#1e293b'); postG.addColorStop(1,'#334155');
+      c.fillStyle=postG;
+      c.beginPath(); c.roundRect(bx-3.5,mid-98,7,196,3); c.fill();
+      c.fillStyle='rgba(255,255,255,.16)';
+      c.fillRect(bx-2.5,mid-96,1.2,192);
+      // Base foot flange
+      c.fillStyle='#334155';
+      c.beginPath(); c.roundRect(bx-10,mid+96,20,6,2); c.fill();
+      // Left driver pin / right brass bridge saddle
+      c.fillStyle=idx===0 ? '#94a3b8' : '#fbbf24';
+      c.beginPath(); c.arc(bx,mid,4.2,0,TAU); c.fill();
+    });
   } else if(mode==='closed'||mode==='open'){
-    c.fillStyle=p.light?'rgba(29,29,31,.03)':'rgba(203,213,225,.03)';
+    const tubeG=c.createLinearGradient(0,mid-96,0,mid+96);
+    tubeG.addColorStop(0,'rgba(226,232,240,.08)');
+    tubeG.addColorStop(0.18,'rgba(226,232,240,.02)');
+    tubeG.addColorStop(0.85,'rgba(226,232,240,.02)');
+    tubeG.addColorStop(1,'rgba(226,232,240,.07)');
+    c.fillStyle=tubeG;
     c.fillRect(pad,mid-96,usableW,192);
+    c.strokeStyle='rgba(203,213,225,.42)'; c.lineWidth=2.6;
     c.beginPath();
     c.moveTo(pad,mid-96); c.lineTo(pad+usableW,mid-96);
     c.moveTo(pad,mid+96); c.lineTo(pad+usableW,mid+96);
-    if(mode==='closed'){c.moveTo(pad,mid-96); c.lineTo(pad,mid+96);}
     c.stroke();
+    if(mode==='closed'){
+      c.fillStyle='#334155';
+      c.fillRect(pad-6,mid-97,8,194);
+      c.fillStyle='rgba(255,255,255,.18)';
+      c.fillRect(pad-5,mid-95,1.5,190);
+    }
   } else {
-    c.fillStyle=p.light?'#e2e8f0':'rgba(30,41,59,.8)';
-    c.strokeStyle=p.indigo; c.lineWidth=1.4;
-    c.beginPath(); c.roundRect(pad-32,mid-24,32,48,6); c.fill(); c.stroke();
-    c.fillStyle=p.wallLight; c.fillRect(pad+usableW,mid-96,7,192);
-    c.font=`600 10.5px ${MONO}`; c.textAlign='center';
-    c.fillStyle=p.ink; c.fillText('Tx',pad-16,mid+4);
+    const txG=c.createLinearGradient(pad-34,mid-24,pad-34,mid+24);
+    txG.addColorStop(0,'#334155'); txG.addColorStop(1,'#0f172a');
+    c.fillStyle=txG;
+    c.strokeStyle=p.indigo; c.lineWidth=1.5;
+    c.beginPath(); c.roundRect(pad-34,mid-24,34,48,6); c.fill(); c.stroke();
+    c.fillStyle='#475569'; c.fillRect(pad+usableW,mid-96,8,192);
+    c.fillStyle='rgba(255,255,255,.22)'; c.fillRect(pad+usableW+1,mid-94,1.5,188);
+    c.font=`650 10.5px ${MONO}`; c.textAlign='center';
+    c.fillStyle=p.ink; c.fillText('Tx',pad-17,mid+4);
     c.fillStyle=p.label; c.fillText(T('m4CvPlate'),pad+usableW-12,mid-104);
   }
 
-  c.fillStyle=drag4Mode==='L'?p.indigo:p.wallLight;
-  c.beginPath(); c.roundRect(pad+usableW-3,mid-18,6,36,3); c.fill();
+  // Knurled Machined Draggable Boundary Handle (Drag L)
+  c.fillStyle=drag4Mode==='L'?p.indigo:'#64748b';
+  c.beginPath(); c.roundRect(pad+usableW-4,mid-20,8,40,4); c.fill();
+  c.fillStyle='rgba(255,255,255,.45)';
+  for(let gy=-8; gy<=8; gy+=5){ c.fillRect(pad+usableW-2,mid+gy,4,1.2); }
 
   c.fillStyle=p.light?'rgba(79,70,229,.06)':'rgba(129,140,248,.07)';
   c.beginPath();

@@ -107,6 +107,15 @@ export function syncSegThumb(box, snap = false) {
       st.tsx = st.hovered ? 1.07 : 1;
       st.tsy = st.hovered ? 1.07 : 1;
       spawnLiquidWave(st.thumb, nw * 0.5, nh * 0.5, 0.92);
+      if (box.classList.contains('view-seg')) {
+        const cw = box.closest('.stage-chamber')?.querySelector('.canvas-wrap');
+        if (cw) {
+          cw.classList.remove('is-view-pop');
+          void cw.offsetWidth;
+          cw.classList.add('is-view-pop');
+          cw.addEventListener('animationend', () => cw.classList.remove('is-view-pop'), { once: true });
+        }
+      }
     }
     st.active = true;
   }
@@ -316,6 +325,8 @@ export function bindLiquidSlideBar(bar, itemSelector, isTabBar = false) {
 
   bar.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
+    // On overflowing tablet tab bars, allow native horizontal swipe scrolling instead of pill-capture drag
+    if (isTabBar && bar.scrollWidth > bar.clientWidth + 2) return;
     const item = e.target.closest(itemSelector);
     if (!item) return;
     down = true;

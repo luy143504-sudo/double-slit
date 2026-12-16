@@ -11,7 +11,7 @@ import { syncSegThumb } from '../../ui/liquid-pills.js';
 import { setOdoVal, setPlainVal, eqKV } from '../../ui/odometer.js';
 import { applyMagneticSnap, highlightLinkedHud, paintSlider } from '../../ui/sliders.js';
 import { setDynPill } from '../../ui/dyn-pill.js';
-import { ev, frac, bindEqInteractions } from '../../ui/equations.js';
+import { ev, frac, op, fn, eqBlock, bindEqInteractions } from '../../ui/equations.js';
 import { BUILDER_QUARKS, ELEMENTS } from './config.js';
 import { bindDragP1, calcDecay, calcRutherford } from './nuclei.js';
 import { bindDragP2, calcHadron } from './quarks.js';
@@ -116,14 +116,14 @@ export function updPart(targetMod = null) {
       $('lp1r2').textContent = T('p1RoEnu'); setOdoVal($('rp1rmin'), eNu.toFixed(2), 'MeV');
       $('lp1r3').textContent = T('p1RoPeak'); setOdoVal($('rp1z'), eMeV.toFixed(1), 'MeV');
       $('lp1r4').textContent = T('p1RoSpecType'); setPlainVal($('rp1aux'), S.p1Mode === 'b' ? 'Discrete α' : 'Continuous β+ν');
-      if ($('fp1res')) $('fp1res').innerHTML = eqKV([['E_β', `${eBeta.toFixed(2)} MeV`], ['E_ν', `${eNu.toFixed(2)} MeV`]]);
+      if ($('fp1res')) $('fp1res').innerHTML = eqKV([['E<sub>β</sub>', `${eBeta.toFixed(2)} MeV`], ['E<sub>ν</sub>', `${eNu.toFixed(2)} MeV`]]);
     } else {
       const ruth = calcRutherford(bFm, eMeV, Z);
       $('lp1r1').textContent = T('p1RoTheta'); setOdoVal($('rp1ang'), ruth.thetaDeg.toFixed(1), '°');
       $('lp1r2').textContent = T('p1RoRmin'); setOdoVal($('rp1rmin'), ruth.rMin.toFixed(1), 'fm');
       $('lp1r3').textContent = T('p1RoZ'); setPlainVal($('rp1z'), `+${Z}e`);
       $('lp1r4').textContent = T('p1RoVerdict'); setPlainVal($('rp1aux'), ruth.thetaDeg >= 90 ? '>90° Dense + Core' : 'Empty Space');
-      if ($('fp1res')) $('fp1res').innerHTML = eqKV([['θ', `${ruth.thetaDeg.toFixed(1)}°`], ['r_min', `${ruth.rMin.toFixed(1)} fm`]]);
+      if ($('fp1res')) $('fp1res').innerHTML = eqKV([['θ', `${ruth.thetaDeg.toFixed(1)}°`], ['r<sub>min</sub>', `${ruth.rMin.toFixed(1)} fm`]]);
     }
   }
 
@@ -164,29 +164,36 @@ export function updPart(targetMod = null) {
 }
 
 export function renderPartEquations() {
+  const lang = APP.lang;
   const f1 = $('fp1');
   if (f1) {
     if (S.viewP1 === 'decay') {
-      f1.innerHTML = `<div class="eq-hero"><sup>${ev('A', 'A', 'sp1a')}</sup><sub>${ev('Z', 'Z', 'sp1z')}</sub>X → Y + emit</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">α: A−4, Z−2</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">β⁻: A, Z+1 · β⁺: A, Z−1</span>
-        </div>`;
+      f1.innerHTML = eqBlock(
+        `<span class="eq-nuclide">${ev('A', 'A', 'sp1a')}${ev('Z', 'Z', 'sp1z')}</span>X${op('→')}Y${op('+')}emit`,
+        [
+          `α:${op('')}A−4, Z−2`,
+          `β<sup>−</sup>:${op('')}A, Z+1`,
+          `β<sup>+</sup>:${op('')}A, Z−1`,
+          { html: lang === 'zh' ? 'γ：A、Z 均不变' : 'γ: A, Z unchanged', note: true }
+        ]
+      );
     } else if (S.viewP1 === 'spectrum') {
-      f1.innerHTML = `<div class="eq-hero">${ev('E_max', 'E', 'sp1e')} = ${ev('E_β', 'split', 'sp1split')} + E<sub>ν</sub></div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">α: discrete lines</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">β: continuous + ν</span>
-        </div>`;
+      f1.innerHTML = eqBlock(
+        `${ev('E<sub>max</sub>', 'E', 'sp1e')}${op('=')}${ev('E<sub>β</sub>', 'split', 'sp1split')}${op('+')}E<sub>ν</sub>`,
+        [
+          { html: lang === 'zh' ? 'α：离散单能谱线' : 'α: discrete lines', note: true },
+          { html: lang === 'zh' ? 'β：连续谱（含 ν）' : 'β: continuous + ν', note: true }
+        ]
+      );
     } else {
-      f1.innerHTML = `<div class="eq-hero">θ = 2 arctan(${frac(ev('Z', 'Z', 'sp1z') + ' k', ev('b', 'b', 'sp1b') + ' ' + ev('E_k', 'E', 'sp1e'))})</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${ev('b ↓', 'b', 'sp1b')} ⇒ θ ↑</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">r<sub>min</sub> ∝ ${frac(ev('Z', 'Z', 'sp1z'), ev('E_k', 'E', 'sp1e'))}</span>
-        </div>`;
+      f1.innerHTML = eqBlock(
+        `θ${op('=')}2${fn('arctan')}(${frac(ev('Z', 'Z', 'sp1z') + 'k', ev('b', 'b', 'sp1b') + ev('E<sub>k</sub>', 'E', 'sp1e'))})`,
+        [
+          `${ev('b ↓', 'b', 'sp1b')}${op('⇒')}θ ↑`,
+          `r<sub>min</sub>${op('∝')}${frac(ev('Z', 'Z', 'sp1z'), ev('E<sub>k</sub>', 'E', 'sp1e'))}`
+        ],
+        { compact: true }
+      );
     }
   }
 
@@ -194,19 +201,48 @@ export function renderPartEquations() {
   if (f2) {
     if (S.viewP2 === 'beta') {
       f2.innerHTML = S.p2Mode === 'b'
-        ? `<div class="eq-hero">u → d + β<sup>+</sup> + ν<sub>e</sub></div>
-           <div class="eq-sub-row"><span class="eq-clause">p(uud) → n(udd)</span><span class="eq-sep-dot">·</span><span class="eq-clause">${ev('Progress', 'prog', 'sp2prog')}</span></div>`
-        : `<div class="eq-hero">d → u + β<sup>−</sup> + ν̄<sub>e</sub></div>
-           <div class="eq-sub-row"><span class="eq-clause">n(udd) → p(uud)</span><span class="eq-sep-dot">·</span><span class="eq-clause">${ev('Progress', 'prog', 'sp2prog')}</span></div>`;
+        ? eqBlock(
+            `u${op('→')}d${op('+')}β<sup>+</sup>${op('+')}ν<sub>e</sub>`,
+            [
+              `p(uud)${op('→')}n(udd)`,
+              `${ev(lang === 'zh' ? '演化进度' : 'Progress', 'prog', 'sp2prog')}`
+            ]
+          )
+        : eqBlock(
+            `d${op('→')}u${op('+')}β<sup>−</sup>${op('+')}ν̄<sub>e</sub>`,
+            [
+              `n(udd)${op('→')}p(uud)`,
+              `${ev(lang === 'zh' ? '演化进度' : 'Progress', 'prog', 'sp2prog')}`
+            ]
+          );
     } else if (S.viewP2 === 'table') {
-      f2.innerHTML = `<div class="eq-hero">Q(u,c,t) = +⅔e · Q(d,s,b) = −⅓e</div>
-        <div class="eq-sub-row"><span class="eq-clause">Baryon = qqq</span><span class="eq-sep-dot">·</span><span class="eq-clause">Meson = qq̄ · Leptons = fundamental</span></div>`;
+      f2.innerHTML = eqBlock(
+        [
+          `Q(u, c, t)${op('=')}+⅔e`,
+          `Q(d, s, b)${op('=')}−⅓e`
+        ],
+        [
+          `Baryon${op('=')}qqq`,
+          `Meson${op('=')}qq̄`,
+          { html: lang === 'zh' ? '轻子 (e⁻, νₑ) 为基本粒子' : 'Leptons (e⁻, νₑ) = fundamental', wide: true, note: true }
+        ]
+      );
     } else {
       f2.innerHTML = S.p2Mode === 'b'
-        ? `<div class="eq-hero">Q = ${ev('q₁', 'q1', 'sp2q1')} + ${ev('q̄₂', 'q2', 'sp2q2')}</div>
-           <div class="eq-sub-row"><span class="eq-clause">Meson = q q̄</span><span class="eq-sep-dot">·</span><span class="eq-clause">u:+⅔e · d,s:−⅓e</span></div>`
-        : `<div class="eq-hero">Q = ${ev('q₁', 'q1', 'sp2q1')} + ${ev('q₂', 'q2', 'sp2q2')} + ${ev('q₃', 'q3', 'sp2q3')}</div>
-           <div class="eq-sub-row"><span class="eq-clause">p = uud (+e)</span><span class="eq-sep-dot">·</span><span class="eq-clause">n = udd (0)</span></div>`;
+        ? eqBlock(
+            `Q${op('=')}${ev('q<sub>1</sub>', 'q1', 'sp2q1')}${op('+')}${ev('q̄<sub>2</sub>', 'q2', 'sp2q2')}`,
+            [
+              `u:${op('')}+⅔e`,
+              `d, s:${op('')}−⅓e`
+            ]
+          )
+        : eqBlock(
+            `Q${op('=')}${ev('q<sub>1</sub>', 'q1', 'sp2q1')}${op('+')}${ev('q<sub>2</sub>', 'q2', 'sp2q2')}${op('+')}${ev('q<sub>3</sub>', 'q3', 'sp2q3')}`,
+            [
+              `p${op('=')}uud (+e)`,
+              `n${op('=')}udd (0)`
+            ]
+          );
     }
   }
   bindEqInteractions();

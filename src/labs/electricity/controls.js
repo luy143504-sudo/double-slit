@@ -11,7 +11,7 @@ import { syncSegThumb } from '../../ui/liquid-pills.js';
 import { setOdoVal, setPlainVal, eqKV } from '../../ui/odometer.js';
 import { applyMagneticSnap, highlightLinkedHud, paintSlider } from '../../ui/sliders.js';
 import { setDynPill } from '../../ui/dyn-pill.js';
-import { ev, frac, bindEqInteractions } from '../../ui/equations.js';
+import { ev, frac, op, eqBlock, bindEqInteractions } from '../../ui/equations.js';
 import { ELEC_E } from './config.js';
 import { bindDragE1, fmtSci, fmtSpeed } from './current.js';
 import { bindDragE2 } from './power.js';
@@ -265,14 +265,14 @@ export function updElec(targetMod = null) {
       $('le5r2').textContent = T('e5RoItot'); setOdoVal($('re5i2'), I.toFixed(2), 'A');
       $('le5r3').textContent = T('e5RoV1'); setPlainVal($('re5i3'), isPar ? `${(E1 / R1).toFixed(2)} A` : `${(I * R1).toFixed(2)} V`);
       $('le5r4').textContent = T('e5RoV2'); setPlainVal($('re5eq'), isPar ? `${(E1 / R2).toFixed(2)} A` : `${(I * R2).toFixed(2)} V`);
-      if ($('fe5res')) $('fe5res').innerHTML = eqKV([['R_tot', `${Rtot.toFixed(2)} Ω`], ['I', `${I.toFixed(2)} A`]]);
+      if ($('fe5res')) $('fe5res').innerHTML = eqKV([['R<sub>tot</sub>', `${Rtot.toFixed(2)} Ω`], ['I', `${I.toFixed(2)} A`]]);
     } else {
       const sol = solveKirchhoff(E1, E2, R1, R2, R3, S.e5Mode === 'b');
       $('le5r1').textContent = T('e5RoI1'); setOdoVal($('re5i1'), sol.I1.toFixed(2), 'A');
       $('le5r2').textContent = T('e5RoI2'); setOdoVal($('re5i2'), sol.I2.toFixed(2), 'A');
       $('le5r3').textContent = T('e5RoI3'); setOdoVal($('re5i3'), sol.I3.toFixed(2), 'A');
       $('le5r4').textContent = T('e5RoJunc'); setOdoVal($('re5eq'), sol.VJ.toFixed(2), 'V');
-      if ($('fe5res')) $('fe5res').innerHTML = eqKV([['I₁+I₂', `${sol.I3.toFixed(2)} A`], ['V_J', `${sol.VJ.toFixed(2)} V`]]);
+      if ($('fe5res')) $('fe5res').innerHTML = eqKV([['I<sub>1</sub>+I<sub>2</sub>', `${sol.I3.toFixed(2)} A`], ['V<sub>J</sub>', `${sol.VJ.toFixed(2)} V`]]);
     }
   }
 
@@ -299,7 +299,7 @@ export function updElec(targetMod = null) {
         setPlainVal($('re6ratio'), pot.outOfRange ? '— (> E₀)' : `${pot.L0.toFixed(1)} cm`);
       }
       $('le6r4').textContent = 'V_AJ / E₀'; setOdoVal($('re6aux'), L.toFixed(1), '%');
-      if ($('fe6res')) $('fe6res').innerHTML = eqKV([['V_AJ', `${pot.Vaj.toFixed(2)} V`], ['L₀', pot.outOfRange ? '—' : `${pot.L0.toFixed(1)} cm`]]);
+      if ($('fe6res')) $('fe6res').innerHTML = eqKV([['V<sub>AJ</sub>', `${pot.Vaj.toFixed(2)} V`], ['L<sub>0</sub>', pot.outOfRange ? '—' : `${pot.L0.toFixed(1)} cm`]]);
     } else if (S.viewE6 === 'divider' && S.e6Mode === 'b') {
       const Vout = Vin * (L / 100);
       const V1 = Vin - Vout;
@@ -307,7 +307,7 @@ export function updElec(targetMod = null) {
       $('le6r2').textContent = T('e6RoV1'); setOdoVal($('re6v1'), V1.toFixed(2), 'V');
       $('le6r3').textContent = T('e6RoRatio'); setOdoVal($('re6ratio'), L.toFixed(1), '%');
       $('le6r4').textContent = T('e6LblL'); setOdoVal($('re6aux'), L.toFixed(1), 'cm');
-      if ($('fe6res')) $('fe6res').innerHTML = eqKV([['V_out', `${Vout.toFixed(2)} V`], ['L/L_tot', `${L.toFixed(0)}%`]]);
+      if ($('fe6res')) $('fe6res').innerHTML = eqKV([['V<sub>out</sub>', `${Vout.toFixed(2)} V`], ['L / L<sub>tot</sub>', `${L.toFixed(0)}%`]]);
     } else {
       const isSen = S.viewE6 === 'sensor';
       const rSen = isSen ? (S.e6Mode === 'b' ? calcNTC(tmp) : calcLDR(lux)) : R2;
@@ -319,10 +319,10 @@ export function updElec(targetMod = null) {
       $('le6r3').textContent = T('e6RoRatio'); setOdoVal($('re6ratio'), (div.ratio * 100).toFixed(1), '%');
       if (isSen) {
         $('le6r4').textContent = T('e6RoRsen'); setOdoVal($('re6aux'), rSen.toFixed(2), 'kΩ');
-        if ($('fe6res')) $('fe6res').innerHTML = eqKV([['V_out', `${div.Vout.toFixed(2)} V`], ['R_sen', `${rSen.toFixed(2)} kΩ`]]);
+        if ($('fe6res')) $('fe6res').innerHTML = eqKV([['V<sub>out</sub>', `${div.Vout.toFixed(2)} V`], ['R<sub>sen</sub>', `${rSen.toFixed(2)} kΩ`]]);
       } else {
         $('le6r4').textContent = T('e6RoI'); setOdoVal($('re6aux'), div.I_mA.toFixed(2), 'mA');
-        if ($('fe6res')) $('fe6res').innerHTML = eqKV([['V_out', `${div.Vout.toFixed(2)} V`], ['V₁:V₂', `${topR.toFixed(1)}:${botR.toFixed(1)}`]]);
+        if ($('fe6res')) $('fe6res').innerHTML = eqKV([['V<sub>out</sub>', `${div.Vout.toFixed(2)} V`], ['V<sub>1</sub> : V<sub>2</sub>', `${topR.toFixed(1)} : ${botR.toFixed(1)}`]]);
       }
     }
   }
@@ -332,142 +332,177 @@ export function renderElecEquations() {
   const f1 = $('fe1');
   if (f1) {
     if (S.viewE1 === 'charge') {
-      f1.innerHTML = `<div class="eq-hero">${ev('Q', 'Q')} = ${ev('I', 'I', 'se1i')} ${ev('t', 't', 'se1t')}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${ev('Q', 'Q')} = ${ev('N', 'N')} ${ev('e', 'e')}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">${ev('I', 'I', 'se1i')} = ${frac(ev('ΔQ', 'Q'), ev('Δt', 't', 'se1t'))}</span>
-        </div>`;
+      f1.innerHTML = eqBlock(
+        `${ev('Q', 'Q')}${op('=')}${ev('I', 'I', 'se1i')}${ev('t', 't', 'se1t')}`,
+        [
+          `${ev('Q', 'Q')}${op('=')}${ev('N', 'N')}${ev('e', 'e')}`,
+          `${ev('I', 'I', 'se1i')}${op('=')}${frac(ev('ΔQ', 'Q'), ev('Δt', 't', 'se1t'))}`
+        ]
+      );
     } else if (S.viewE1 === 'step') {
-      f1.innerHTML = `<div class="eq-hero">${ev('I', 'I', 'se1i')} = ${ev('A₁', 'A', 'se1a')}n${ev('v₁', 'v')}q = ${ev('A₂', 'r', 'se1r')}n${ev('v₂', 'v')}q</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${frac(ev('v₂', 'v'), ev('v₁', 'v'))} = ${frac(ev('A₁', 'A', 'se1a'), ev('A₂', 'r', 'se1r'))}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">${ev('I₁', 'I', 'se1i')} = ${ev('I₂', 'I', 'se1i')}</span>
-        </div>`;
+      f1.innerHTML = eqBlock(
+        `${ev('A<sub>1</sub>', 'A', 'se1a')}n${ev('v<sub>1</sub>', 'v')}q${op('=')}${ev('A<sub>2</sub>', 'r', 'se1r')}n${ev('v<sub>2</sub>', 'v')}q`,
+        [
+          `${frac(ev('v<sub>2</sub>', 'v'), ev('v<sub>1</sub>', 'v'))}${op('=')}${frac(ev('A<sub>1</sub>', 'A', 'se1a'), ev('A<sub>2</sub>', 'r', 'se1r'))}`,
+          `${ev('I<sub>1</sub>', 'I', 'se1i')}${op('=')}${ev('I<sub>2</sub>', 'I', 'se1i')}`
+        ],
+        { compact: true }
+      );
     } else {
-      f1.innerHTML = `<div class="eq-hero">${ev('I', 'I', 'se1i')} = ${ev('A', 'A', 'se1a')}${ev('n', 'n', 'se1n')}${ev('v', 'v')}${ev('q', 'q')}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${ev('v', 'v')} = ${frac(ev('I', 'I', 'se1i'), ev('A', 'A', 'se1a') + ev('n', 'n', 'se1n') + ev('e', 'q'))}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">${ev('Q', 'Q')} = ${ev('I', 'I', 'se1i')}${ev('t', 't')}</span>
-        </div>`;
+      f1.innerHTML = eqBlock(
+        `${ev('I', 'I', 'se1i')}${op('=')}${ev('A', 'A', 'se1a')}${ev('n', 'n', 'se1n')}${ev('v', 'v')}${ev('q', 'q')}`,
+        [
+          `${ev('v', 'v')}${op('=')}${frac(ev('I', 'I', 'se1i'), ev('A', 'A', 'se1a') + ev('n', 'n', 'se1n') + ev('e', 'q'))}`,
+          `${ev('Q', 'Q')}${op('=')}${ev('I', 'I', 'se1i')}${ev('t', 't')}`
+        ]
+      );
     }
   }
 
   const f2 = $('fe2');
   if (f2) {
     if (S.viewE2 === 'energy') {
-      f2.innerHTML = `<div class="eq-hero">${ev('V', 'V', 'se2v')} = ${frac(ev('W', 'W'), ev('Q', 'Q'))}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${ev('P', 'P')} = ${ev('V', 'V', 'se2v')}${ev('I', 'I')} = ${frac(ev('V', 'V', 'se2v') + '²', ev('R₁', 'R', 'se2r1'))}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">${ev('W', 'W')} = ${ev('P', 'P')}${ev('t', 't', 'se2t')}</span>
-        </div>`;
+      f2.innerHTML = eqBlock(
+        `${ev('V', 'V', 'se2v')}${op('=')}${frac(ev('W', 'W'), ev('Q', 'Q'))}`,
+        [
+          `${ev('P', 'P')}${op('=')}${ev('V', 'V', 'se2v')}${ev('I', 'I')}${op('=')}${frac(ev('V', 'V', 'se2v') + '<sup>2</sup>', ev('R<sub>1</sub>', 'R', 'se2r1'))}`,
+          `${ev('W', 'W')}${op('=')}${ev('P', 'P')}${ev('t', 't', 'se2t')}`
+        ]
+      );
     } else if (S.e2Mode === 'parallel') {
-      f2.innerHTML = `<div class="eq-hero">${ev('P', 'P')} = ${frac(ev('V', 'V', 'se2v') + '²', ev('R', 'R', 'se2r1'))}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${ev('P', 'P')} = ${ev('V', 'V', 'se2v')}${ev('I', 'I')}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">${ev('P₁', 'P')} : ${ev('P₂', 'P')} = ${frac('1', ev('R₁', 'R', 'se2r1'))} : ${frac('1', ev('R₂', 'R', 'se2r2'))}</span>
-        </div>`;
+      f2.innerHTML = eqBlock(
+        `${ev('P', 'P')}${op('=')}${frac(ev('V', 'V', 'se2v') + '<sup>2</sup>', ev('R', 'R', 'se2r1'))}`,
+        [
+          `${ev('P', 'P')}${op('=')}${ev('V', 'V', 'se2v')}${ev('I', 'I')}`,
+          { html: `${ev('P<sub>1</sub>', 'P')}${op(':')}${ev('P<sub>2</sub>', 'P')}${op('=')}${frac('1', ev('R<sub>1</sub>', 'R', 'se2r1'))}${op(':')}${frac('1', ev('R<sub>2</sub>', 'R', 'se2r2'))}`, wide: true }
+        ]
+      );
     } else {
-      f2.innerHTML = `<div class="eq-hero">${ev('P', 'P')} = ${ev('I', 'I')}²${ev('R', 'R', 'se2r1')}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${ev('P', 'P')} = ${ev('V', 'V', 'se2v')}${ev('I', 'I')}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">${ev('P₁', 'P')} : ${ev('P₂', 'P')} = ${ev('R₁', 'R', 'se2r1')} : ${ev('R₂', 'R', 'se2r2')}</span>
-        </div>`;
+      f2.innerHTML = eqBlock(
+        `${ev('P', 'P')}${op('=')}${ev('I', 'I')}<sup>2</sup>${ev('R', 'R', 'se2r1')}`,
+        [
+          `${ev('P', 'P')}${op('=')}${ev('V', 'V', 'se2v')}${ev('I', 'I')}`,
+          `${ev('P<sub>1</sub>', 'P')}${op(':')}${ev('P<sub>2</sub>', 'P')}${op('=')}${ev('R<sub>1</sub>', 'R', 'se2r1')}${op(':')}${ev('R<sub>2</sub>', 'R', 'se2r2')}`
+        ]
+      );
     }
   }
 
   const f3 = $('fe3');
   if (f3) {
     if (S.viewE3 === 'rho') {
-      f3.innerHTML = `<div class="eq-hero">${ev('R', 'R')} = ${frac(ev('ρ', 'rho', 'se3rho') + ' ' + ev('L', 'L', 'se3l'), ev('A', 'A', 'se3a'))}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${ev('A', 'A', 'se3a')} = ${frac('πd²', '4')}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">${ev('ρ', 'rho', 'se3rho')} = ${frac(ev('R', 'R') + ev('A', 'A', 'se3a'), ev('L', 'L', 'se3l'))}</span>
-        </div>`;
+      f3.innerHTML = eqBlock(
+        `${ev('R', 'R')}${op('=')}${frac(ev('ρ', 'rho', 'se3rho') + ev('L', 'L', 'se3l'), ev('A', 'A', 'se3a'))}`,
+        [
+          `${ev('A', 'A', 'se3a')}${op('=')}${frac('πd<sup>2</sup>', '4')}`,
+          `${ev('ρ', 'rho', 'se3rho')}${op('=')}${frac(ev('R', 'R') + ev('A', 'A', 'se3a'), ev('L', 'L', 'se3l'))}`
+        ]
+      );
     } else if (S.viewE3 === 'sensor') {
-      f3.innerHTML = `<div class="eq-hero">${ev('Light ↑', 'lux', 'se3lux')} ⇒ R<sub>LDR</sub> ↓</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${ev('Temp ↑', 'tmp', 'se3tmp')} ⇒ R<sub>NTC</sub> ↓</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">R = ${frac('V', 'I')}</span>
-        </div>`;
+      f3.innerHTML = eqBlock(
+        `${ev('Light ↑', 'lux', 'se3lux')}${op('⇒')}R<sub>LDR</sub> ↓`,
+        [
+          `${ev('Temp ↑', 'tmp', 'se3tmp')}${op('⇒')}R<sub>NTC</sub> ↓`,
+          `R${op('=')}${frac('V', 'I')}`
+        ],
+        { compact: true }
+      );
     } else {
-      f3.innerHTML = `<div class="eq-hero">${ev('V', 'V', 'se3v')} = ${ev('I', 'I')}${ev('R', 'R', S.e3Mode === 'diode' ? '' : 'se3r0')}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${ev('R', 'R', S.e3Mode === 'diode' ? '' : 'se3r0')} = ${frac(ev('V', 'V', 'se3v'), ev('I', 'I'))}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">${S.e3Mode === 'ohmic' ? 'I ∝ V (const. T)' : (S.e3Mode === 'lamp' ? 'T ↑ ⇒ R ↑' : 'V > 0.6 V')}</span>
-        </div>`;
+      f3.innerHTML = eqBlock(
+        `${ev('V', 'V', 'se3v')}${op('=')}${ev('I', 'I')}${ev('R', 'R', S.e3Mode === 'diode' ? '' : 'se3r0')}`,
+        [
+          `${ev('R', 'R', S.e3Mode === 'diode' ? '' : 'se3r0')}${op('=')}${frac(ev('V', 'V', 'se3v'), ev('I', 'I'))}`,
+          { html: S.e3Mode === 'ohmic' ? 'I ∝ V (const. T)' : (S.e3Mode === 'lamp' ? 'T ↑ ⇒ R ↑' : 'V > 0.6 V'), note: true }
+        ]
+      );
     }
   }
 
   const f4 = $('fe4');
   if (f4) {
-    f4.innerHTML = `<div class="eq-hero">${ev('E', 'E', 'se4E')} = ${ev('V', 'V')} + ${ev('I', 'I')}${ev('r', 'r', 'se4r')}</div>
-      <div class="eq-sub-row">
-        <span class="eq-clause">${ev('V', 'V')} = ${ev('E', 'E', 'se4E')} − ${ev('I', 'I')}${ev('r', 'r', 'se4r')}</span>
-        <span class="eq-sep-dot">·</span>
-        <span class="eq-clause">${ev('I', 'I')} = ${frac(ev('E', 'E', 'se4E'), ev('R', 'R', 'se4R') + ' + ' + ev('r', 'r', 'se4r'))}</span>
-      </div>`;
+    f4.innerHTML = eqBlock(
+      `${ev('E', 'E', 'se4E')}${op('=')}${ev('V', 'V')}${op('+')}${ev('I', 'I')}${ev('r', 'r', 'se4r')}`,
+      [
+        `${ev('V', 'V')}${op('=')}${ev('E', 'E', 'se4E')}${op('−')}${ev('I', 'I')}${ev('r', 'r', 'se4r')}`,
+        `${ev('I', 'I')}${op('=')}${frac(ev('E', 'E', 'se4E'), ev('R', 'R', 'se4R') + op('+') + ev('r', 'r', 'se4r'))}`
+      ]
+    );
   }
 
   const f5 = $('fe5');
   if (f5) {
     if (S.viewE5 === 'derive') {
       f5.innerHTML = S.e5Mode === 'b'
-        ? `<div class="eq-hero">${frac('1', ev('R', 'R'))} = ${frac('1', ev('R₁', 'R1', 'se5r1'))} + ${frac('1', ev('R₂', 'R2', 'se5r2'))}</div>
-           <div class="eq-sub-row"><span class="eq-clause">I = I₁ + I₂</span><span class="eq-sep-dot">·</span><span class="eq-clause">V = ${ev('E₁', 'E1', 'se5e1')}</span></div>`
-        : `<div class="eq-hero">${ev('R', 'R')} = ${ev('R₁', 'R1', 'se5r1')} + ${ev('R₂', 'R2', 'se5r2')}</div>
-           <div class="eq-sub-row"><span class="eq-clause">${ev('E₁', 'E1', 'se5e1')} = V₁ + V₂</span><span class="eq-sep-dot">·</span><span class="eq-clause">I = I₁ = I₂</span></div>`;
+        ? eqBlock(
+            `${frac('1', ev('R', 'R'))}${op('=')}${frac('1', ev('R<sub>1</sub>', 'R1', 'se5r1'))}${op('+')}${frac('1', ev('R<sub>2</sub>', 'R2', 'se5r2'))}`,
+            [
+              `I${op('=')}I<sub>1</sub>${op('+')}I<sub>2</sub>`,
+              `V${op('=')}${ev('E<sub>1</sub>', 'E1', 'se5e1')}`
+            ]
+          )
+        : eqBlock(
+            `${ev('R', 'R')}${op('=')}${ev('R<sub>1</sub>', 'R1', 'se5r1')}${op('+')}${ev('R<sub>2</sub>', 'R2', 'se5r2')}`,
+            [
+              `${ev('E<sub>1</sub>', 'E1', 'se5e1')}${op('=')}V<sub>1</sub>${op('+')}V<sub>2</sub>`,
+              `I${op('=')}I<sub>1</sub>${op('=')}I<sub>2</sub>`
+            ]
+          );
     } else {
-      f5.innerHTML = `<div class="eq-hero">ΣI<sub>in</sub> = ΣI<sub>out</sub></div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">I₁ + I₂ = I₃</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">${ev('E₁', 'E1', 'se5e1')} = I₁${ev('R₁', 'R1', 'se5r1')} + I₃${ev('R₃', 'R3', 'se5r3')}</span>
-        </div>`;
+      f5.innerHTML = eqBlock(
+        `ΣI<sub>in</sub>${op('=')}ΣI<sub>out</sub>`,
+        [
+          `I<sub>1</sub>${op('+')}I<sub>2</sub>${op('=')}I<sub>3</sub>`,
+          { html: `${ev('E<sub>1</sub>', 'E1', 'se5e1')}${op('=')}I<sub>1</sub>${ev('R<sub>1</sub>', 'R1', 'se5r1')}${op('+')}I<sub>3</sub>${ev('R<sub>3</sub>', 'R3', 'se5r3')}`, wide: true }
+        ]
+      );
     }
   }
 
   const f6 = $('fe6');
   if (f6) {
     if (S.viewE6 === 'null') {
-      f6.innerHTML = `<div class="eq-hero">${ev('V_AJ', 'Vaj')} = ${ev('E₀', 'Vin', 'se6vin')} · ${frac(ev('L', 'L', 'se6L'), '100 cm')}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${S.e6Mode === 'b' ? `${frac('V₁', 'V₂')} = ${frac('L₁', 'L₂')}` : `Null I_G = 0 ⇒ ${ev('E_X', 'Ex', 'se6ex')} = V_AJ`}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">${ev('E_X', 'Ex', 'se6ex')} &lt; ${ev('E₀', 'Vin', 'se6vin')}</span>
-        </div>`;
+      f6.innerHTML = eqBlock(
+        `${ev('V<sub>AJ</sub>', 'Vaj')}${op('=')}${ev('E<sub>0</sub>', 'Vin', 'se6vin')}${op('·')}${frac(ev('L', 'L', 'se6L'), '100 cm')}`,
+        [
+          S.e6Mode === 'b'
+            ? `${frac('V<sub>1</sub>', 'V<sub>2</sub>')}${op('=')}${frac('L<sub>1</sub>', 'L<sub>2</sub>')}`
+            : { html: `I<sub>G</sub>${op('=')}0${op('⇒')}${ev('E<sub>X</sub>', 'Ex', 'se6ex')}${op('=')}V<sub>AJ</sub>`, wide: true },
+          `${ev('E<sub>X</sub>', 'Ex', 'se6ex')}${op('<')}${ev('E<sub>0</sub>', 'Vin', 'se6vin')}`
+        ],
+        { compact: true }
+      );
     } else if (S.viewE6 === 'divider' && S.e6Mode === 'b') {
-      f6.innerHTML = `<div class="eq-hero">${ev('V_out', 'Vout')} = ${ev('V_in', 'Vin', 'se6vin')} · ${frac(ev('L', 'L', 'se6L'), 'L_tot')}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">0 ≤ V_out ≤ ${ev('V_in', 'Vin', 'se6vin')}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">V₁ + V_out = ${ev('V_in', 'Vin', 'se6vin')}</span>
-        </div>`;
+      f6.innerHTML = eqBlock(
+        `${ev('V<sub>out</sub>', 'Vout')}${op('=')}${ev('V<sub>in</sub>', 'Vin', 'se6vin')}${op('·')}${frac(ev('L', 'L', 'se6L'), 'L<sub>tot</sub>')}`,
+        [
+          `0${op('≤')}V<sub>out</sub>${op('≤')}${ev('V<sub>in</sub>', 'Vin', 'se6vin')}`,
+          `V<sub>1</sub>${op('+')}V<sub>out</sub>${op('=')}${ev('V<sub>in</sub>', 'Vin', 'se6vin')}`
+        ],
+        { compact: true }
+      );
     } else if (S.viewE6 === 'sensor') {
       const senSl = S.e6Mode === 'b' ? 'se6tmp' : 'se6lux';
-      const senSym = S.e6Mode === 'b' ? 'R_NTC' : 'R_LDR';
-      const botSym = S.e6Swap ? ev('R_fix', 'R1', 'se6r1') : ev(senSym, 'R2', senSl);
-      f6.innerHTML = `<div class="eq-hero">${ev('V_out', 'Vout')} = ${ev('V_in', 'Vin', 'se6vin')} · ${frac(botSym, ev('R_fix', 'R1', 'se6r1') + ' + ' + ev(senSym, 'R2', senSl))}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${S.e6Mode === 'b' ? `${ev('Temp ↑', 'tmp', 'se6tmp')} ⇒ R_NTC ↓` : `${ev('Light ↑', 'lux', 'se6lux')} ⇒ R_LDR ↓`}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">V₁ / V₂ = R₁ / R₂</span>
-        </div>`;
+      const senSym = S.e6Mode === 'b' ? 'R<sub>NTC</sub>' : 'R<sub>LDR</sub>';
+      const botSym = S.e6Swap ? ev('R<sub>fix</sub>', 'R1', 'se6r1') : ev(senSym, 'R2', senSl);
+      f6.innerHTML = eqBlock(
+        `${ev('V<sub>out</sub>', 'Vout')}${op('=')}${ev('V<sub>in</sub>', 'Vin', 'se6vin')}${op('·')}${frac(botSym, ev('R<sub>fix</sub>', 'R1', 'se6r1') + op('+') + ev(senSym, 'R2', senSl))}`,
+        [
+          S.e6Mode === 'b'
+            ? `${ev('Temp ↑', 'tmp', 'se6tmp')}${op('⇒')}R<sub>NTC</sub> ↓`
+            : `${ev('Light ↑', 'lux', 'se6lux')}${op('⇒')}R<sub>LDR</sub> ↓`,
+          `${frac('V<sub>1</sub>', 'V<sub>2</sub>')}${op('=')}${frac('R<sub>1</sub>', 'R<sub>2</sub>')}`
+        ],
+        { compact: true }
+      );
     } else {
-      f6.innerHTML = `<div class="eq-hero">${ev('V_out', 'Vout')} = ${ev('V_in', 'Vin', 'se6vin')} · ${frac(ev('R₂', 'R2', 'se6r2'), ev('R₁', 'R1', 'se6r1') + ' + ' + ev('R₂', 'R2', 'se6r2'))}</div>
-        <div class="eq-sub-row">
-          <span class="eq-clause">${frac('V₁', ev('V_out', 'Vout'))} = ${frac(ev('R₁', 'R1', 'se6r1'), ev('R₂', 'R2', 'se6r2'))}</span>
-          <span class="eq-sep-dot">·</span>
-          <span class="eq-clause">V₁ + V_out = ${ev('V_in', 'Vin', 'se6vin')}</span>
-        </div>`;
+      f6.innerHTML = eqBlock(
+        `${ev('V<sub>out</sub>', 'Vout')}${op('=')}${ev('V<sub>in</sub>', 'Vin', 'se6vin')}${op('·')}${frac(ev('R<sub>2</sub>', 'R2', 'se6r2'), ev('R<sub>1</sub>', 'R1', 'se6r1') + op('+') + ev('R<sub>2</sub>', 'R2', 'se6r2'))}`,
+        [
+          `${frac('V<sub>1</sub>', ev('V<sub>out</sub>', 'Vout'))}${op('=')}${frac(ev('R<sub>1</sub>', 'R1', 'se6r1'), ev('R<sub>2</sub>', 'R2', 'se6r2'))}`,
+          `V<sub>1</sub>${op('+')}V<sub>out</sub>${op('=')}${ev('V<sub>in</sub>', 'Vin', 'se6vin')}`
+        ],
+        { compact: true }
+      );
     }
   }
   bindEqInteractions();

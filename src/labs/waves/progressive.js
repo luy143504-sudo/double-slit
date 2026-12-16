@@ -83,8 +83,18 @@ export function d1(dt = 0){
       drawCaliper(c, xPk, midY, xPk, midY-ampPx, APP.lang==='zh'?`V₀ = ${ampDivs.toFixed(2)} 格 (${v0.toFixed(1)} V)`:`V₀ = ${ampDivs.toFixed(2)} div (${v0.toFixed(1)} V)`, '#38bdf8', showCal?0.95:hl);
     }
 
-    c.strokeStyle='rgba(52,211,153,.24)'; c.lineWidth=1.2;
+    // Recessed Machined Oscilloscope CRT Bezel + Corner Calibration Screws + CH1 Status
+    c.strokeStyle='rgba(148,163,184,.24)'; c.lineWidth=3.5;
+    c.beginPath(); c.roundRect(padX-1.5,padY-1.5,gw+3,gh+3,12); c.stroke();
+    c.strokeStyle='rgba(52,211,153,.38)'; c.lineWidth=1.2;
     c.beginPath(); c.roundRect(padX+0.5,padY+0.5,gw,gh,10); c.stroke();
+    [[padX+7,padY+7],[padX+gw-7,padY+7],[padX+7,padY+gh-7],[padX+gw-7,padY+gh-7]].forEach(([sx,sy]) => {
+      c.fillStyle='rgba(148,163,184,.36)';
+      c.beginPath(); c.arc(sx,sy,2.2,0,TAU); c.fill();
+    });
+    c.fillStyle='rgba(52,211,153,.78)';
+    c.font=`650 9px ${MONO}`; c.textAlign='left';
+    c.fillText(`CH1  ${yg.toFixed(1)} V/div  ·  TB ${tb.toFixed(1)} ms/div  ·  TRIG AUTO`, padX+16, padY+14);
     return;
   }
 

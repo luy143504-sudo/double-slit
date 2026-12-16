@@ -102,6 +102,90 @@
   --val-pill: rgba(255,255,255,.07);
 }
 
+/* ---------- Studio Skin 3: Braun / Teenage Engineering (Matte Titanium + Signal Orange) ---------- */
+[data-skin="braun"]{
+  --paper: #e5e7eb;
+  --sheet: #f3f4f6;
+  --bg: var(--paper);
+  --dot: rgba(17, 20, 26, .10);
+  --ink: #14161a;
+  --ink-soft: #434750;
+  --muted: #767b86;
+  --hairline: rgba(17, 20, 26, .115);
+  --hairline-strong: rgba(17, 20, 26, .20);
+  --lg-bg: linear-gradient(145deg, rgba(247,248,250,.84), rgba(232,235,240,.62));
+  --lg-bg-solid: rgba(243,244,246,.86);
+  --lg-border: rgba(255,255,255,.92);
+  --seg-well: rgba(17, 20, 26, .085);
+  --seg-thumb-bg: linear-gradient(180deg, #ffffff 0%, #eff1f4 100%);
+  --track-well: rgba(17, 20, 26, .11);
+  --track-tick: rgba(17, 20, 26, .24);
+  --val-pill: rgba(17, 20, 26, .065);
+  --sheet-shadow: 0 0 0 1px rgba(17,20,26,.12), 0 18px 40px -22px rgba(17,20,26,.22), inset 0 1px 0 rgba(255,255,255,.85);
+}
+
+/* ---------- Studio Skin 4: Oscilloscope CRT Phosphor (Deep Lab Emerald + P31 Green) ---------- */
+[data-skin="phosphor"]{
+  --paper: #040a07;
+  --sheet: #08140f;
+  --bg: var(--paper);
+  --dot: rgba(46, 242, 149, .085);
+  --ink: #dcfce7;
+  --ink-soft: #86efac;
+  --muted: #4b7d65;
+  --hairline: rgba(46, 242, 149, .14);
+  --hairline-strong: rgba(46, 242, 149, .26);
+  --lg-bg: linear-gradient(145deg, rgba(14,34,25,.74), rgba(6,16,11,.62));
+  --lg-bg-solid: rgba(8,20,15,.82);
+  --lg-border: rgba(46, 242, 149, .22);
+  --lg-sheen: rgba(46, 242, 149, .16);
+  --seg-well: rgba(46, 242, 149, .08);
+  --seg-thumb-bg: linear-gradient(180deg, rgba(46,242,149,.22), rgba(16,185,129,.10));
+  --track-well: rgba(46, 242, 149, .11);
+  --track-tick: rgba(46, 242, 149, .30);
+  --val-pill: rgba(46, 242, 149, .09);
+  --sheet-shadow: 0 0 0 1px rgba(46,242,149,.16), 0 24px 54px -22px rgba(0,0,0,.78);
+}
+
+/* ---------- Studio Skin 5: Architectural Blueprint (Klein Cyanotype + Drafting Grid) ---------- */
+[data-skin="blueprint"]{
+  --paper: #081c36;
+  --sheet: #0c2547;
+  --bg: var(--paper);
+  --dot: rgba(186, 230, 253, .10);
+  --ink: #f0f7ff;
+  --ink-soft: #bae6fd;
+  --muted: #6c99c7;
+  --hairline: rgba(186, 230, 253, .16);
+  --hairline-strong: rgba(186, 230, 253, .30);
+  --lg-bg: linear-gradient(145deg, rgba(18,52,98,.74), rgba(9,28,56,.62));
+  --lg-bg-solid: rgba(12,37,71,.84);
+  --lg-border: rgba(186, 230, 253, .24);
+  --lg-sheen: rgba(186, 230, 253, .18);
+  --seg-well: rgba(186, 230, 253, .09);
+  --seg-thumb-bg: linear-gradient(180deg, rgba(125,211,252,.24), rgba(56,189,248,.11));
+  --track-well: rgba(186, 230, 253, .12);
+  --track-tick: rgba(186, 230, 253, .30);
+  --val-pill: rgba(186, 230, 253, .10);
+  --sheet-shadow: 0 0 0 1px rgba(186,230,253,.18), 0 24px 54px -22px rgba(3,10,24,.76);
+}
+
+/* Double-layer architectural cyanotype drafting grid for Blueprint skin */
+[data-skin="blueprint"] body{
+  background-image:
+    linear-gradient(to right, rgba(186,230,253,.095) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(186,230,253,.095) 1px, transparent 1px),
+    linear-gradient(to right, rgba(186,230,253,.042) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(186,230,253,.042) 1px, transparent 1px);
+  background-size: 110px 110px, 110px 110px, 22px 22px, 22px 22px;
+}
+
+/* Crisp micro-perforation industrial plate grid for Braun / TE skin */
+[data-skin="braun"] body{
+  background-image: radial-gradient(circle, rgba(20,22,26,.13) 0.9px, transparent 1.1px);
+  background-size: 16px 16px;
+}
+
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html{scroll-behavior:smooth;}
 body{
@@ -131,10 +215,12 @@ body{
 .ambient-layer.is-on{opacity:1;}
 .ambient-orb{
   position:absolute; border-radius:50%;
+  will-change:transform;
 }
 .ambient-orb.o1{
   width:68vw; height:52vw; max-width:960px; max-height:720px;
   top:-26vw; left:4vw;
+  transform:translate3d(var(--orb-x, 0px), var(--orb-y, 0px), 0);
   background:radial-gradient(circle,
     rgba(var(--wash-rgb, var(--phys-rgb)), .12) 0%,
     rgba(var(--wash-rgb, var(--phys-rgb)), .06) 32%,
@@ -144,6 +230,7 @@ body{
 .ambient-orb.o2{
   width:52vw; height:52vw; max-width:720px; max-height:720px;
   bottom:-26vw; right:-4vw;
+  transform:translate3d(calc(var(--orb-x, 0px) * -0.72), calc(var(--orb-y, 0px) * -0.72), 0);
   background:radial-gradient(circle,
     rgba(var(--wash-rgb, var(--phys-rgb)), .07) 0%,
     rgba(var(--wash-rgb, var(--phys-rgb)), .03) 34%,

@@ -67,6 +67,8 @@ export function drawCurve(c, rect, xMin, xMax, yMin, yMax, fn, opts = {}) {
     clamp = false
   } = opts;
   c.save();
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
   if (dash) c.setLineDash(dash);
   c.beginPath();
   let started = false;

@@ -138,17 +138,27 @@ export function d6(){
     return;
   }
 
-  /* --- VIEW 1: OPTICAL BENCH (DOUBLE-SLIT DARKROOM) --- */
+  /* --- VIEW 1: OPTICAL BENCH (DOUBLE-SLIT DARKROOM — MACHINED HARDWARE) --- */
   const moving=(Math.abs(S.a6-aVal)>0.004||Math.abs(S.D6-DVal)>0.004||Math.abs(S.l6-lVal)>0.4);
-  c.fillStyle='#161e2e'; c.strokeStyle=hv==='lam'?col:'rgba(203,213,225,.20)'; c.lineWidth=hv==='lam'?2:1.2;
-  c.beginPath(); c.roundRect(12,sy-16,38,32,8); c.fill(); c.stroke();
-  c.fillStyle='rgba(226,232,240,.80)'; c.font=`600 9.5px ${MONO}`; c.textAlign='center';
-  c.fillText(T('m6CvLaser'),31,sy+3.5);
-  const beamG=c.createLinearGradient(50,sy,sx,sy);
-  beamG.addColorStop(0,`rgba(${R},${G},${B},.62)`);
+  // Machined He-Ne Laser Cylinder Housing with Cooling Fins & Glowing Emitter Aperture
+  const lzGrad=c.createLinearGradient(10,sy-17,10,sy+17);
+  lzGrad.addColorStop(0,'#2d3748'); lzGrad.addColorStop(0.35,'#1e2636'); lzGrad.addColorStop(1,'#0f1420');
+  c.fillStyle=lzGrad; c.strokeStyle=hv==='lam'?col:'rgba(203,213,225,.28)'; c.lineWidth=hv==='lam'?2:1.2;
+  c.beginPath(); c.roundRect(10,sy-16,38,32,7); c.fill(); c.stroke();
+  // Anodized cooling fins + emitter nozzle
+  c.fillStyle='rgba(255,255,255,.10)';
+  c.fillRect(14,sy-13,30,1.5);
+  c.fillStyle='#334155';
+  c.fillRect(48,sy-6,5,12);
+  c.fillStyle=col;
+  c.fillRect(52,sy-3.5,2.5,7);
+  c.fillStyle='rgba(226,232,240,.88)'; c.font=`650 9px ${MONO}`; c.textAlign='center';
+  c.fillText(T('m6CvLaser'),29,sy+3.5);
+  const beamG=c.createLinearGradient(54,sy,sx,sy);
+  beamG.addColorStop(0,`rgba(${R},${G},${B},.66)`);
   beamG.addColorStop(1,`rgba(${R},${G},${B},.16)`);
   c.fillStyle=beamG;
-  c.beginPath(); c.moveTo(50,sy-5); c.lineTo(sx,sy-gap/2-12); c.lineTo(sx,sy+gap/2+12); c.lineTo(50,sy+5); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(54,sy-4.5); c.lineTo(sx,sy-gap/2-12); c.lineTo(sx,sy+gap/2+12); c.lineTo(54,sy+4.5); c.closePath(); c.fill();
 
   const scale=moving?0.5:1;
   const cw=Math.max(1,Math.round(fieldW*scale)), ch=Math.max(1,Math.round(fieldH*scale));
@@ -177,26 +187,48 @@ export function d6(){
   c.drawImage(d6Cache.canvas,sx,topY,fieldW,fieldH);
   c.restore();
 
+  // Machined optical bench rail along bottom with millimeter ticks
+  c.fillStyle='rgba(148,163,184,.12)';
+  c.fillRect(14,botY+7,Math.max(40,ex-14+14),4);
+  c.strokeStyle='rgba(203,213,225,.18)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(14,botY+7.5); c.lineTo(ex+14,botY+7.5); c.stroke();
+  for(let rx=sx; rx<=ex; rx+=14){
+    c.beginPath(); c.moveTo(rx,botY+7); c.lineTo(rx,botY+11); c.stroke();
+  }
+
   c.strokeStyle='rgba(203,213,225,.09)'; c.lineWidth=1;
   c.beginPath(); c.moveTo(sx,sy+0.5); c.lineTo(ex,sy+0.5); c.stroke();
 
+  // Brushed Steel Double-Slit Optical Plate with Specular Chamfer & Bench Clamp
   const slitHalf=4;
-  c.fillStyle='#293548';
+  const plateGrad=c.createLinearGradient(sx-4,0,sx+4,0);
+  plateGrad.addColorStop(0,'#475569'); plateGrad.addColorStop(0.5,'#263244'); plateGrad.addColorStop(1,'#1e293b');
+  c.fillStyle=plateGrad;
   c.fillRect(sx-4,topY,8,Math.max(0,sy-gap/2-slitHalf-topY));
   if(gap>slitHalf*2)c.fillRect(sx-4,sy-gap/2+slitHalf,8,gap-slitHalf*2);
   c.fillRect(sx-4,sy+gap/2+slitHalf,8,Math.max(0,botY-(sy+gap/2+slitHalf)));
+  c.fillStyle='rgba(255,255,255,.16)';
+  c.fillRect(sx-3.5,topY,1.2,Math.max(0,sy-gap/2-slitHalf-topY));
+  c.fillRect(sx-3.5,sy+gap/2+slitHalf,1.2,Math.max(0,botY-(sy+gap/2+slitHalf)));
+  c.fillStyle='#475569';
+  c.beginPath(); c.roundRect(sx-8,botY+2,16,8,3); c.fill();
   fillGlowDot(c, sx, sy-gap/2, drag6Mode==='a'?5.5:4, col, 0.24, col, 2.1);
   fillGlowDot(c, sx, sy+gap/2, drag6Mode==='a'?5.5:4, col, 0.24, col, 2.1);
 
+  // Machined Observation Screen + Knurled Sliding Bench Carriage
   c.fillStyle='#0c1322'; c.fillRect(ex-2,topY,14,fieldH);
+  c.strokeStyle='rgba(203,213,225,.20)'; c.lineWidth=1;
+  c.strokeRect(ex-2,topY,14,fieldH);
   for(let py=topY;py<botY;py++){
     const r1=Math.hypot(ex-sx,py-(sy-gap/2)), r2=Math.hypot(ex-sx,py-(sy+gap/2));
     const inten=Math.pow(Math.cos(Math.PI*(r2-r1)/lamPx),2);
     c.fillStyle=`rgba(${R},${G},${B},${inten.toFixed(3)})`;
     c.fillRect(ex,py,10,1.5);
   }
-  c.fillStyle=drag6Mode==='D'?'#fbbf24':'rgba(255,255,255,.32)';
-  c.beginPath(); c.roundRect(ex-6,botY+4,22,10,5); c.fill();
+  c.fillStyle=drag6Mode==='D'?'#fbbf24':'#64748b';
+  c.beginPath(); c.roundRect(ex-7,botY+3,24,11,4); c.fill();
+  c.fillStyle='rgba(255,255,255,.35)';
+  c.fillRect(ex-1,botY+5.5,1.5,6); c.fillRect(ex+3,botY+5.5,1.5,6); c.fillRect(ex+7,botY+5.5,1.5,6);
 
   drawVRuler(c, ex+14, topY, botY, -20, 20, 10, 5, p, false);
 

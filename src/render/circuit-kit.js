@@ -22,11 +22,20 @@ export function drawWire(ctx, pts, color = 'rgba(242,241,238,.78)', width = 2) {
   ctx.restore();
 }
 
-export function drawNodeDot(ctx, x, y, color = '#f2f1ee', r = 3.5) {
+export function drawNodeDot(ctx, x, y, color = '#f2f1ee', r = 3.8) {
   ctx.save();
+  // Machined terminal binding post (outer housing + metallic rim + inner bore)
+  ctx.fillStyle = 'rgba(15,23,42,.88)';
+  ctx.beginPath();
+  ctx.arc(x, y, r + 1.4, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.55)';
+  ctx.beginPath();
+  ctx.arc(x - r * 0.25, y - r * 0.25, Math.max(1, r * 0.34), 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -72,19 +81,39 @@ export function drawCellSymbol(ctx, x, y, h = 34, color = '#f2f1ee', label = '')
 }
 
 export function drawResistorBox(ctx, x, y, w = 52, h = 20, color = '#f2f1ee', label = '', heatAlpha = 0) {
+  const rx = x - w / 2;
+  const ry = y - h / 2;
   ctx.save();
+  // Strict CIE 9702 IEC Rectangular Resistor with satin ceramic body & machined end caps
+  const bodyGrad = ctx.createLinearGradient(rx, ry, rx, ry + h);
   if (heatAlpha > 0.01) {
-    ctx.fillStyle = `rgba(251,146,60,${Math.min(0.65, heatAlpha).toFixed(3)})`;
-    ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - h / 2, w, h, 3);
-    ctx.fill();
+    const a = Math.min(0.68, heatAlpha);
+    bodyGrad.addColorStop(0, `rgba(251,146,60,${(a * 0.92).toFixed(3)})`);
+    bodyGrad.addColorStop(0.5, `rgba(234,88,12,${(a * 0.72).toFixed(3)})`);
+    bodyGrad.addColorStop(1, `rgba(124,45,18,${(a * 0.85).toFixed(3)})`);
   } else {
-    ctx.fillStyle = 'rgba(15,23,42,.55)';
-    ctx.fillRect(x - w / 2, y - h / 2, w, h);
+    bodyGrad.addColorStop(0, 'rgba(42,50,68,.92)');
+    bodyGrad.addColorStop(0.5, 'rgba(22,27,38,.94)');
+    bodyGrad.addColorStop(1, 'rgba(13,16,24,.96)');
   }
+  ctx.fillStyle = bodyGrad;
+  ctx.fillRect(rx, ry, w, h);
+
+  // Subtle machined metallic end-cap bands (strictly inside IEC rectangle)
+  const capW = Math.max(2.5, Math.min(4.5, w * 0.085));
+  ctx.fillStyle = 'rgba(255,255,255,.11)';
+  ctx.fillRect(rx + 1, ry + 1, capW, h - 2);
+  ctx.fillRect(rx + w - capW - 1, ry + 1, capW, h - 2);
+
+  // Top satin bevel highlight
+  ctx.fillStyle = 'rgba(255,255,255,.14)';
+  ctx.fillRect(rx + 1, ry + 1, w - 2, 1.5);
+
+  // Crisp IEC rectangular outline
   ctx.strokeStyle = color;
   ctx.lineWidth = 2;
-  ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+  ctx.strokeRect(rx, ry, w, h);
+
   if (label) {
     ctx.fillStyle = '#f8fafc';
     ctx.font = '650 10px "SF Mono",ui-monospace,monospace';
@@ -96,13 +125,29 @@ export function drawResistorBox(ctx, x, y, w = 52, h = 20, color = '#f2f1ee', la
 
 export function drawMeterCircle(ctx, x, y, r = 13, letter = 'V', color = '#38bdf8', reading = '') {
   ctx.save();
-  ctx.fillStyle = 'rgba(15,23,42,.85)';
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1.9;
+  // Recessed analog/digital meter dial housing with double metallic bezel
+  const bg = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+  bg.addColorStop(0, 'rgba(30,41,59,.96)');
+  bg.addColorStop(1, 'rgba(10,14,24,.98)');
+  ctx.fillStyle = bg;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
+
+  // Inner dial hairline
+  ctx.strokeStyle = 'rgba(255,255,255,.14)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(2, r - 2.6), 0, Math.PI * 2);
   ctx.stroke();
+
+  // Outer color-coded instrument bezel
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.stroke();
+
   ctx.fillStyle = color;
   ctx.font = '700 10.5px "SF Mono",ui-monospace,monospace';
   ctx.textAlign = 'center';
