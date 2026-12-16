@@ -4,15 +4,16 @@
    Concise View Labels, Canvas Focus Toggle & 3-Tab Bottom Work Dock
    ========================================================================== */
 
-import { $, ICO } from '../core/dom.js';
+import { $, ICO, reducedMotion } from '../core/dom.js';
 import { SFX } from '../core/audio.js';
 import { APP, canvases, hooks, views, drawActive } from '../core/state.js';
 import { T } from '../core/i18n.js';
 import { getUnit, getUnits } from '../core/registry.js';
-import { CHAPTER_META, MODULE_ACCENTS, setIconHTML } from '../core/theme.js';
+import { CHAPTER_META, MODULE_ACCENTS, STUDIO_SKINS, applySkin, getSkinMeta, setIconHTML } from '../core/theme.js';
 import { ensureCanvas, getModOrder, switchTab } from './stage-shell.js';
-import { attachLiquidDrop } from './liquid-optics.js';
-import { syncSegThumb } from './liquid-pills.js';
+import { attachLiquidDrop, requestGyroPermissionIfNeeded } from './liquid-optics.js';
+import { bindLiquidSlideBar, syncSegThumb } from './liquid-pills.js';
+import { triggerDynIsland } from './dyn-pill.js';
 
 let mobInitialized = false;
 let pickerOpen = false;
@@ -209,6 +210,7 @@ function syncDockTabLabels() {
 export function setMobileDockTab(tabName, opts = {}) {
   const { silent = false } = opts;
   const next = tabName === 'eq' || tabName === 'presets' ? tabName : 'controls';
+  const prev = activeMobTab;
   const wasFocus = mobFocus;
   if (mobFocus) setMobileCanvasFocus(false, { silent: true });
   activeMobTab = next;
@@ -223,7 +225,15 @@ export function setMobileDockTab(tabName, opts = {}) {
       syncSegThumb(bar, wasFocus);
     }
     const body = ins.querySelector('.mob-dock-body');
-    if (body) body.scrollTop = 0;
+    if (body) {
+      body.scrollTop = 0;
+      if (prev !== next && !reducedMotion.matches) {
+        body.classList.remove('is-tab-pop');
+        void body.offsetWidth;
+        body.classList.add('is-tab-pop');
+        body.addEventListener('animationend', () => body.classList.remove('is-tab-pop'), { once: true });
+      }
+    }
   });
 
   // Ensure active controls seg thumbs align when switching back to controls tab
@@ -232,7 +242,7 @@ export function setMobileDockTab(tabName, opts = {}) {
       $(APP.activeMod)?.querySelectorAll('.inspector .seg').forEach(s => syncSegThumb(s, true));
     });
   }
-  if (!silent) SFX.tick(activeMobTab === 'controls' ? 880 : activeMobTab === 'eq' ? 940 : 1000);
+  if (!silent) SFX.switchClick(activeMobTab !== 'controls');
 }
 
 export function setMobileCanvasFocus(on, opts = {}) {
@@ -240,7 +250,21 @@ export function setMobileCanvasFocus(on, opts = {}) {
   mobFocus = Boolean(on) && isMobileViewport();
   document.body.classList.toggle('is-mob-focus', mobFocus);
   syncDockTabLabels();
-  if (!silent) SFX.tick(mobFocus ? 980 : 760);
+  if (!silent) {
+    SFX.switchClick(mobFocus);
+    if (APP.activeMod) {
+      const isZh = APP.lang === 'zh';
+      triggerDynIsland(APP.activeMod, {
+        badge: isZh ? '专注' : 'FOCUS',
+        text: mobFocus
+          ? (isZh ? '专注大画布 · 双击画布退出' : 'Canvas Focus · Double-tap to exit')
+          : (isZh ? '已恢复标准双栏工作台' : 'Standard workspace restored'),
+        tone: 'focus',
+        durationMs: 1700,
+        sound: false
+      });
+    }
+  }
   refitActiveCanvas();
 }
 
@@ -449,14 +473,30 @@ export function setMobLabPickerOpen(open) {
   }
 }
 
-/* ---------- Mobile Settings Popover (Language + Sound + Focus) ---------- */
+/* ---------- Mobile Settings Popover (5 Studio Skins + Language + Sound + Focus) ---------- */
 function renderMobSettingsPopover() {
   const pop = $('mobSettingsPop');
   if (!pop) return;
   const isZh = APP.lang === 'zh';
   const soundOn = Boolean(SFX.on);
+  const activeSkin = getSkinMeta();
+  const skinBtns = STUDIO_SKINS.map(sk => {
+    const isAct = sk.id === activeSkin.id;
+    const lbl = isZh ? sk.zh.slice(-2) : (sk.id === 'braun' ? 'Braun' : sk.id === 'blueprint' ? 'Blue' : sk.id === 'phosphor' ? 'CRT' : sk.id === 'dark' ? 'Dark' : 'Light');
+    return `<button type="button" class="mob-skin-btn${isAct ? ' active' : ''}" data-mob-skin="${sk.id}" aria-label="${isZh ? sk.subZh : sk.subEn}" aria-pressed="${isAct ? 'true' : 'false'}">
+      <span class="mob-skin-dot" style="--sw-bg:${sk.swatch}" aria-hidden="true"></span>
+      <span class="mob-skin-lbl">${lbl}</span>
+    </button>`;
+  }).join('');
 
   pop.innerHTML = `
+    <div class="mob-skin-sec" role="group" aria-label="${isZh ? '工坊材质皮肤' : 'Studio Finish'}">
+      <div class="mob-skin-head">
+        <span class="mob-skin-kicker">${isZh ? '工坊材质' : 'Studio Finish'}</span>
+        <span class="mob-skin-cur">${isZh ? activeSkin.zh : activeSkin.en}</span>
+      </div>
+      <div class="mob-skin-row">${skinBtns}</div>
+    </div>
     <button type="button" class="mob-set-row" id="mobSetLang" role="menuitem">
       <span class="mob-set-lbl">${isZh ? '界面语言' : 'Language'}</span>
       <span class="mob-set-val">${isZh ? '中文 → EN' : 'EN → 中文'}</span>
@@ -471,6 +511,17 @@ function renderMobSettingsPopover() {
     </button>
   `;
 
+  pop.querySelectorAll('.mob-skin-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const sid = btn.dataset.mobSkin;
+      if (!sid || sid === APP.skin) return;
+      SFX.tick(sid === 'phosphor' ? 1120 : sid === 'blueprint' ? 980 : 900);
+      applySkin(sid);
+      syncMobileHeader();
+      renderMobSettingsPopover();
+    });
+  });
   pop.querySelector('#mobSetLang')?.addEventListener('click', () => {
     const nextBtn = APP.lang === 'zh' ? $('langEn') : $('langZh');
     nextBtn?.click();
@@ -542,13 +593,49 @@ function hydrateInspectorMobileDock(ins) {
     <button type="button" role="tab" class="${activeMobTab === 'presets' ? 'active' : ''}" data-mob-tab="presets">Presets</button>
   `;
   tabBar.querySelectorAll('button[data-mob-tab]').forEach(btn => {
+    attachLiquidDrop(btn, { pull: 1.5, tilt: 1.6, hoverScale: 1.03, squashX: 1.06, squashY: 0.90, rim: false, skipWhenActive: true, k: 450, d: 8.4, kick: 0.85 });
     btn.addEventListener('click', () => setMobileDockTab(btn.dataset.mobTab));
   });
+  bindLiquidSlideBar(tabBar, 'button', false);
 
   ins.appendChild(tabBar);
   ins.appendChild(body);
 
-  // Inject Focus Canvas toggle button inside the sibling stage's .float-actions
+  // Horizontal swipe gesture on .mob-dock-body -> switch Controls <-> Formula <-> Presets
+  // Strictly ignores interactions starting on sliders, seg pills, EM bar, or scrubbable equations!
+  const DOCK_ORDER = ['controls', 'eq', 'presets'];
+  let swStartX = 0;
+  let swStartY = 0;
+  let swStartT = 0;
+  let swTrack = false;
+  body.addEventListener('pointerdown', e => {
+    if (!isMobileViewport() || e.button !== 0) return;
+    if (e.target.closest('input, .t-slider, .t-track, .seg, .em-bar, .eq-var[data-scrub]')) {
+      swTrack = false;
+      return;
+    }
+    swTrack = true;
+    swStartX = e.clientX;
+    swStartY = e.clientY;
+    swStartT = performance.now();
+  }, { passive: true });
+  body.addEventListener('pointerup', e => {
+    if (!swTrack) return;
+    swTrack = false;
+    const dx = e.clientX - swStartX;
+    const dy = e.clientY - swStartY;
+    const dt = performance.now() - swStartT;
+    if (dt < 420 && Math.abs(dx) >= 54 && Math.abs(dx) > Math.abs(dy) * 1.65) {
+      const idx = DOCK_ORDER.indexOf(activeMobTab);
+      const nextIdx = dx < 0 ? Math.min(DOCK_ORDER.length - 1, idx + 1) : Math.max(0, idx - 1);
+      if (nextIdx !== idx) {
+        setMobileDockTab(DOCK_ORDER[nextIdx]);
+      }
+    }
+  }, { passive: true });
+  body.addEventListener('pointercancel', () => { swTrack = false; }, { passive: true });
+
+  // Inject Focus Canvas toggle button inside the sibling stage's .float-actions + double-tap canvas gesture
   const modEl = ins.closest('.module');
   const floatActs = modEl?.querySelector('.float-actions');
   if (floatActs && !floatActs.querySelector('.mob-focus-btn')) {
@@ -559,6 +646,41 @@ function hydrateInspectorMobileDock(ins) {
     fBtn.setAttribute('aria-label', 'Focus canvas');
     fBtn.addEventListener('click', () => setMobileCanvasFocus(!mobFocus));
     floatActs.appendChild(fBtn);
+  }
+  const cWrap = modEl?.querySelector('.canvas-wrap');
+  if (cWrap && !cWrap.dataset.dblTapBound) {
+    cWrap.dataset.dblTapBound = '1';
+    let tapX = 0;
+    let tapY = 0;
+    let tapDownT = 0;
+    let lastTapT = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+    cWrap.addEventListener('pointerdown', e => {
+      if (!isMobileViewport() || e.target.closest('button')) return;
+      tapX = e.clientX;
+      tapY = e.clientY;
+      tapDownT = performance.now();
+    }, { passive: true });
+    cWrap.addEventListener('pointerup', e => {
+      if (!isMobileViewport() || !tapDownT || e.target.closest('button')) return;
+      const now = performance.now();
+      const move = Math.hypot(e.clientX - tapX, e.clientY - tapY);
+      const held = now - tapDownT;
+      tapDownT = 0;
+      if (move > 10 || held > 240) {
+        lastTapT = 0;
+        return;
+      }
+      if (lastTapT && (now - lastTapT) < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 30) {
+        lastTapT = 0;
+        setMobileCanvasFocus(!mobFocus);
+      } else {
+        lastTapT = now;
+        lastTapX = e.clientX;
+        lastTapY = e.clientY;
+      }
+    }, { passive: true });
   }
 }
 
@@ -598,6 +720,7 @@ function bindGlobalMobileBarOnce() {
 
   $('mobLabTrigger')?.addEventListener('click', e => {
     e.stopPropagation();
+    requestGyroPermissionIfNeeded();
     SFX.tick(pickerOpen ? 760 : 940);
     setMobLabPickerOpen(!pickerOpen);
   });
@@ -625,6 +748,7 @@ function bindGlobalMobileBarOnce() {
 
   $('mobMoreBtn')?.addEventListener('click', e => {
     e.stopPropagation();
+    requestGyroPermissionIfNeeded();
     SFX.tick(settingsOpen ? 760 : 920);
     setMobSettingsOpen(!settingsOpen);
   });

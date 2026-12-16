@@ -41,6 +41,66 @@ export function nmName(n) {
   return I18N[APP.lang].colors[nmKey(n)];
 }
 
+export const STUDIO_SKINS = [
+  {
+    id: 'light',
+    theme: 'light',
+    en: 'Ceramic',
+    zh: '温润陶纸',
+    subEn: 'Warm Ceramic Paper',
+    subZh: '温润陶纸 · 默认浅色',
+    swatch: 'linear-gradient(135deg, #fbfaf7 52%, #ddd8ce 52%)',
+    accentRGB: null
+  },
+  {
+    id: 'dark',
+    theme: 'dark',
+    en: 'Obsidian',
+    zh: '深邃黑曜',
+    subEn: 'Obsidian Darkroom',
+    subZh: '深邃黑曜 · 默认暗色',
+    swatch: 'linear-gradient(135deg, #1b1f2a 52%, #07080b 52%)',
+    accentRGB: null
+  },
+  {
+    id: 'braun',
+    theme: 'light',
+    en: 'Braun / TE',
+    zh: '工业钛灰',
+    subEn: 'Titanium & Signal Orange',
+    subZh: '阳极钛灰 · 工业橙标',
+    swatch: 'linear-gradient(135deg, #e5e7eb 52%, #ea4b17 52%)',
+    accentRGB: [234, 75, 23],
+    stageAccentRGB: [249, 115, 22]
+  },
+  {
+    id: 'phosphor',
+    theme: 'dark',
+    en: 'Phosphor',
+    zh: '示波荧绿',
+    subEn: 'P31 CRT Oscilloscope',
+    subZh: '经典示波器 · 荧光绿屏',
+    swatch: 'linear-gradient(135deg, #071911 52%, #2ef295 52%)',
+    accentRGB: [46, 242, 149],
+    stageAccentRGB: [52, 245, 154]
+  },
+  {
+    id: 'blueprint',
+    theme: 'dark',
+    en: 'Blueprint',
+    zh: '工程蓝图',
+    subEn: 'Cyanotype Drafting',
+    subZh: '克莱因蓝 · 建筑制图',
+    swatch: 'linear-gradient(135deg, #0a2344 52%, #7dd3fc 52%)',
+    accentRGB: [56, 189, 248],
+    stageAccentRGB: [125, 211, 252]
+  }
+];
+
+export function getSkinMeta(skinId = APP.skin) {
+  return STUDIO_SKINS.find(s => s.id === skinId) || STUDIO_SKINS[0];
+}
+
 export const MODULE_ACCENTS = {};
 export const CHAPTER_META = {};
 export const BRAND_PATHS = {};
@@ -64,6 +124,8 @@ export function syncChapterMeta() {
 }
 
 export function getStageAccentRGB(mod) {
+  const skinMeta = getSkinMeta();
+  if (skinMeta.stageAccentRGB) return skinMeta.stageAccentRGB;
   const unit = getUnit(APP.activeUnitId);
   if (unit && unit.getStageAccentRGB) {
     return unit.getStageAccentRGB(mod);
@@ -131,21 +193,24 @@ export function syncPhysicsAccent(immediate = true) {
     return;
   }
   const isDark = APP.theme === 'dark';
+  const skinMeta = getSkinMeta();
   const unit = getUnit(APP.activeUnitId);
-  let rgb = unit && unit.getAccentRGB
-    ? unit.getAccentRGB(APP.activeMod, isDark)
-    : null;
+  let rgb = skinMeta.accentRGB
+    ? skinMeta.accentRGB
+    : (unit && unit.getAccentRGB
+      ? unit.getAccentRGB(APP.activeMod, isDark)
+      : null);
   if (!rgb) {
     const acc = MODULE_ACCENTS[APP.activeMod];
     rgb = acc ? (isDark ? acc.dark : acc.light) : (unit?.accentRGB || [47, 91, 255]);
   }
 
   const stageRgb = getStageAccentRGB(APP.activeMod);
-  const key = `${APP.theme}|${rgb.join(',')}|${stageRgb.join(',')}`;
+  const key = `${APP.skin}|${APP.theme}|${rgb.join(',')}|${stageRgb.join(',')}`;
   if (lastAccentKey === key) return;
   lastAccentKey = key;
 
-  // Ensure crisp readable accent text on both Warm Ceramic Paper (#FBFAF7) and Obsidian Dark (#121419)
+  // Ensure crisp readable accent text on all 5 skins
   const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
   const textRgb = !isDark && lum > 0.50
     ? rgb.map(v => Math.round(v * (lum > 0.68 ? 0.46 : 0.56)))
@@ -153,12 +218,16 @@ export function syncPhysicsAccent(immediate = true) {
       ? rgb.map(v => Math.round(v + (255 - v) * 0.36))
       : rgb;
 
-  // Brand glyph mark sits on var(--ink): dark square in light theme, ivory square in dark theme
-  const markRgb = !isDark && lum < 0.42
-    ? rgb.map(v => Math.round(v + (255 - v) * 0.32))
-    : isDark && lum > 0.56
-      ? rgb.map(v => Math.round(v * 0.58))
-      : rgb;
+  // Brand glyph mark sits on var(--ink): dark square in light skins, bright square in dark skins
+  const markRgb = APP.skin === 'phosphor'
+    ? [6, 95, 70]
+    : APP.skin === 'blueprint'
+      ? [3, 105, 161]
+      : !isDark && lum < 0.42
+        ? rgb.map(v => Math.round(v + (255 - v) * 0.32))
+        : isDark && lum > 0.56
+          ? rgb.map(v => Math.round(v * 0.58))
+          : rgb;
 
   const rgbStr = rgb.join(',');
   const root = document.documentElement.style;
@@ -196,8 +265,23 @@ export function setBtnReset(id) {
   b.title = T('reset');
 }
 
+export function applySkin(skinId, opts = {}) {
+  const { persist = true } = opts;
+  const meta = getSkinMeta(skinId);
+  APP.skin = meta.id;
+  APP.theme = meta.theme;
+  if (persist) {
+    try {
+      localStorage.setItem('cie9702_skin', APP.skin);
+      localStorage.setItem('cie9702_theme', APP.theme);
+    } catch {}
+  }
+  applyTheme();
+}
+
 export function applyTheme() {
   document.documentElement.setAttribute('data-theme', APP.theme);
+  document.documentElement.setAttribute('data-skin', APP.skin || APP.theme);
   const ico = APP.theme === 'light' ? ICO.moon : ICO.sun;
   const title = APP.theme === 'light'
     ? (APP.lang === 'zh' ? '切换深色模式' : 'Switch to Dark Studio')
@@ -213,6 +297,7 @@ export function applyTheme() {
     mobBtn.title = title;
     mobBtn.setAttribute('aria-label', title);
   }
+  for (const k in CANVAS_THEME_CACHE) delete CANVAS_THEME_CACHE[k];
   syncPhysicsAccent();
   hooks.drawActive?.(0);
 }

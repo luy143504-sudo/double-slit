@@ -96,7 +96,6 @@ const K1_LAB_DEF = {
   dynInit: 'Gradient of s–t = v · Gradient of v–t = a · Shaded v–t area = s · Drag time cursor',
   canvasId: 'ck1',
   actions: [
-    { id: 'bk1g', aria: 'Pin reference trace' },
     { id: 'bk1p', aria: 'Play or Pause', primary: true },
     { id: 'bk1r', aria: 'Reset' }
   ],
@@ -144,7 +143,6 @@ const K2_LAB_DEF = {
   dynInit: 'p conserved · Elastic: KE conserved & rel. speed u₁−u₂ = v₂−v₁',
   canvasId: 'ck2',
   actions: [
-    { id: 'bk2g', aria: 'Pin reference trace' },
     { id: 'bk2p', aria: 'Play or Pause', primary: true },
     { id: 'bk2r', aria: 'Reset' }
   ],
@@ -195,7 +193,6 @@ const K3_LAB_DEF = {
   dynInit: 'ΣM_acw = ΣM_cw & ΣF = 0 for equilibrium · Drag collars along beam',
   canvasId: 'ck3',
   actions: [
-    { id: 'bk3g', aria: 'Pin reference trace' },
     { id: 'bk3p', aria: 'Play or Pause', primary: true },
     { id: 'bk3r', aria: 'Reset' }
   ],
@@ -246,7 +243,6 @@ const K4_LAB_DEF = {
   dynInit: 'Δp = ρgh · Gradient of p–h graph = ρg · Drag probe or graph depth',
   canvasId: 'ck4',
   actions: [
-    { id: 'bk4g', aria: 'Pin reference trace' },
     { id: 'bk4p', aria: 'Play or Pause', primary: true },
     { id: 'bk4r', aria: 'Reset' }
   ],
@@ -294,7 +290,6 @@ const K5_LAB_DEF = {
   dynInit: 'W = F s cos θ = Area under (F cos θ)–s graph · Drag sled horizontally',
   canvasId: 'ck5',
   actions: [
-    { id: 'bk5g', aria: 'Pin reference trace' },
     { id: 'bk5p', aria: 'Play or Pause', primary: true },
     { id: 'bk5r', aria: 'Reset' }
   ],
@@ -346,7 +341,6 @@ const K6_LAB_DEF = {
   dynInit: 'F = k x · Gradient = k_eff · Shaded triangular area = Elastic energy ½Fx · Drag mass',
   canvasId: 'ck6',
   actions: [
-    { id: 'bk6g', aria: 'Pin reference trace' },
     { id: 'bk6p', aria: 'Play or Pause', primary: true },
     { id: 'bk6r', aria: 'Reset' }
   ],

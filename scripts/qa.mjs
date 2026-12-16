@@ -290,28 +290,17 @@ async function runBrowserQA(port) {
     assert(linkTest.eqLit && linkTest.hudLit && linkTest.eqOff, `Slider link check failed: ${JSON.stringify(linkTest)}`);
 
     const ghostAndKeys = await evalJS(`(() => {
-      const g1 = document.getElementById('b1g');
-      g1.click();
-      const on1 = g1.classList.contains('is-ghost-on') && g1.getAttribute('aria-pressed') === 'true';
-      g1.click();
-      const off1 = !g1.classList.contains('is-ghost-on');
-      const g3 = document.getElementById('b3g');
-      g3.click();
-      const on3 = g3.classList.contains('is-ghost-on');
-      g3.click();
-      const g6 = document.getElementById('b6g');
-      g6.click();
-      const on6 = g6.classList.contains('is-ghost-on');
-      g6.click();
+      const noGhostBtns = document.querySelectorAll('[aria-label="Pin reference trace"]').length === 0 &&
+        !document.getElementById('b1g') && !document.getElementById('b3g') && !document.getElementById('b6g');
 
       const beforePause = document.getElementById('b1p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterPause = document.getElementById('b1p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
-      return { on1, off1, on3, on6, toggledSpace: beforePause !== afterPause };
+      return { noGhostBtns, toggledSpace: beforePause !== afterPause };
     })()`);
-    assert(ghostAndKeys.on1 && ghostAndKeys.off1 && ghostAndKeys.on3 && ghostAndKeys.on6 && ghostAndKeys.toggledSpace, `Ghost/Shortcut check failed: ${JSON.stringify(ghostAndKeys)}`);
+    assert(ghostAndKeys.noGhostBtns && ghostAndKeys.toggledSpace, `No-Ghost/Shortcut check failed: ${JSON.stringify(ghostAndKeys)}`);
 
     // 3. Walk all 7 Waves tabs, sub-views, modes, and 28 presets
     const wavesWalk = await evalJS(`(async () => {
@@ -373,10 +362,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="se1i"].is-slider-linked');
       const hudLit = !!document.getElementById('re1v')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('be1g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('be1g');
       const beforeSp = document.getElementById('be1p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('be1p').getAttribute('aria-label');
@@ -409,10 +395,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="se2v"].is-slider-linked');
       const hudLit = !!document.getElementById('re2p')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('be2g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('be2g');
       const beforeSp = document.getElementById('be2p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('be2p').getAttribute('aria-label');
@@ -445,10 +428,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="se3v"].is-slider-linked');
       const hudLit = !!document.getElementById('re3r')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('be3g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('be3g');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
       let modes = 0, views = 0, presets = 0, maxH = docH;
       for (const m of mod.querySelectorAll('#e3Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
@@ -477,10 +457,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="se4E"].is-slider-linked');
       const hudLit = !!document.getElementById('re4v')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('be4g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('be4g');
       const beforeSp = document.getElementById('be4p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('be4p').getAttribute('aria-label');
@@ -513,10 +490,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="se5e1"].is-slider-linked');
       const hudLit = !!document.getElementById('re5i1')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('be5g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('be5g');
       const beforeSp = document.getElementById('be5p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('be5p').getAttribute('aria-label');
@@ -549,10 +523,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="se6vin"].is-slider-linked');
       const hudLit = !!document.getElementById('re6vout')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('be6g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('be6g');
       const beforeSp = document.getElementById('be6p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('be6p').getAttribute('aria-label');
@@ -585,10 +556,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="sp1e"].is-slider-linked');
       const hudLit = !!document.getElementById('rp1ang')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('bp1g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('bp1g');
       const beforeSp = document.getElementById('bp1p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('bp1p').getAttribute('aria-label');
@@ -621,10 +589,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="sp2q1"].is-slider-linked');
       const hudLit = !!document.getElementById('rp2q')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('bp2g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('bp2g');
       const beforeSp = document.getElementById('bp2p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('bp2p').getAttribute('aria-label');
@@ -657,10 +622,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk1u"].is-slider-linked');
       const hudLit = !!document.getElementById('rk1s')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('bk1g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('bk1g');
       const beforeSp = document.getElementById('bk1p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('bk1p').getAttribute('aria-label');
@@ -693,10 +655,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk2m1"].is-slider-linked');
       const hudLit = !!document.getElementById('rk2p')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('bk2g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('bk2g');
       const beforeSp = document.getElementById('bk2p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('bk2p').getAttribute('aria-label');
@@ -729,10 +688,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk3f1"].is-slider-linked');
       const hudLit = !!document.getElementById('rk3m1')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('bk3g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('bk3g');
       const beforeSp = document.getElementById('bk3p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('bk3p').getAttribute('aria-label');
@@ -765,10 +721,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk4rho"].is-slider-linked');
       const hudLit = !!document.getElementById('rk4p')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('bk4g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('bk4g');
       const beforeSp = document.getElementById('bk4p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('bk4p').getAttribute('aria-label');
@@ -801,10 +754,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk5f"].is-slider-linked');
       const hudLit = !!document.getElementById('rk5w')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('bk5g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('bk5g');
       const beforeSp = document.getElementById('bk5p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('bk5p').getAttribute('aria-label');
@@ -837,10 +787,7 @@ async function runBrowserQA(port) {
       const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk6f"].is-slider-linked');
       const hudLit = !!document.getElementById('rk6x')?.closest('.hud-item')?.classList.contains('is-linked');
       inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
-      const gBtn = document.getElementById('bk6g');
-      gBtn.click();
-      const ghostOn = gBtn.classList.contains('is-ghost-on');
-      gBtn.click();
+      const ghostOn = !document.getElementById('bk6g');
       const beforeSp = document.getElementById('bk6p').getAttribute('aria-label');
       window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
       const afterSp = document.getElementById('bk6p').getAttribute('aria-label');
@@ -870,8 +817,8 @@ async function runBrowserQA(port) {
 
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#waves/8.3` });
     await waitForApp();
-    const deepHash = await evalJS(`({ hash: window.location.hash, activeMod: document.querySelector('.module.active')?.id, g6: !!document.getElementById('b6g') })`);
-    assert(deepHash.activeMod === 'm6' && deepHash.g6, `Deep link #waves/8.3 failed: ${JSON.stringify(deepHash)}`);
+    const deepHash = await evalJS(`({ hash: window.location.hash, activeMod: document.querySelector('.module.active')?.id, noG6: !document.getElementById('b6g') })`);
+    assert(deepHash.activeMod === 'm6' && deepHash.noG6, `Deep link #waves/8.3 failed: ${JSON.stringify(deepHash)}`);
 
     const jumpAndViewUi = await evalJS(`(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -945,6 +892,89 @@ async function runBrowserQA(port) {
       `Jump pill / View dock UI check failed: ${JSON.stringify(jumpAndViewUi)}`
     );
 
+    // 4b. Desktop 5 Master Studio Skins & Cursor/Gyro Light Field Verification
+    const skinCheck = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      document.getElementById('brandTrigger')?.click();
+      await wait(80);
+      const swatchCount = document.querySelectorAll('#unitPopover .skin-swatch').length;
+      const results = {};
+      for (const sid of ['braun', 'phosphor', 'blueprint', 'dark', 'light']) {
+        document.querySelector('#unitPopover .skin-swatch[data-skin-id="' + sid + '"]')?.click();
+        await wait(60);
+        results[sid] = {
+          skin: document.documentElement.dataset.skin,
+          theme: document.documentElement.dataset.theme,
+          docH: document.documentElement.scrollHeight
+        };
+      }
+      document.getElementById('brandTrigger')?.click();
+      await wait(60);
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 1200, clientY: 120, pointerType: 'mouse' }));
+      await wait(120);
+      const lightAng = document.documentElement.style.getPropertyValue('--light-ang');
+      const gx = document.documentElement.style.getPropertyValue('--gx');
+      // Physics Dynamic Island verification (solid backdropFilter:none + semantic badge)
+      document.querySelector('#m1 .preset-btn')?.click();
+      await wait(120);
+      const dp1 = document.getElementById('dp1');
+      const dp1Tone = dp1?.dataset.tone || '';
+      const dp1Badge = dp1?.querySelector('.dyn-badge.is-show')?.textContent?.trim() || '';
+      const dp1Bf = dp1 ? (getComputedStyle(dp1).backdropFilter || 'none') : '';
+      return { swatchCount, results, lightAng, gx, dp1Tone, dp1Badge, dp1Bf };
+    })()`);
+    assert(
+      skinCheck.swatchCount === 5 &&
+      skinCheck.results.braun?.skin === 'braun' && skinCheck.results.braun?.theme === 'light' && skinCheck.results.braun?.docH === 880 &&
+      skinCheck.results.phosphor?.skin === 'phosphor' && skinCheck.results.phosphor?.theme === 'dark' && skinCheck.results.phosphor?.docH === 880 &&
+      skinCheck.results.blueprint?.skin === 'blueprint' && skinCheck.results.blueprint?.theme === 'dark' && skinCheck.results.blueprint?.docH === 880 &&
+      skinCheck.results.dark?.skin === 'dark' && skinCheck.results.dark?.theme === 'dark' &&
+      skinCheck.results.light?.skin === 'light' && skinCheck.results.light?.theme === 'light' &&
+      Boolean(skinCheck.lightAng) && Boolean(skinCheck.gx) &&
+      (skinCheck.dp1Tone === 'resonance' || skinCheck.dp1Tone === 'preset') && Boolean(skinCheck.dp1Badge) && skinCheck.dp1Bf === 'none',
+      `Studio Skins / Light Field / Dynamic Island check failed: ${JSON.stringify(skinCheck)}`
+    );
+
+    // 4c. Tablet (758x770) Adaptive Tab-Bar Overflow Centering vs Non-Overflowing Untouched Check
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 758, height: 770, deviceScaleFactor: 2, mobile: false
+    });
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#waves/8.1` });
+    await waitForApp();
+    const tabletTab = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(160);
+      const bar = document.getElementById('tabBar');
+      const act = bar?.querySelector('.tab.active');
+      const br = bar?.getBoundingClientRect();
+      const ar = act?.getBoundingClientRect();
+      const centerDelta = (br && ar) ? Math.abs((ar.left + ar.width / 2) - (br.left + br.width / 2)) : 999;
+      const wavesOverflowing = Boolean(bar?.classList.contains('is-overflowing'));
+      const wavesFadeBoth = Boolean(bar?.classList.contains('has-fade-left') && bar?.classList.contains('has-fade-right'));
+
+      // Switch to 8.2 Diffraction (interior tab) -> should smoothly re-center 8.2
+      bar?.querySelector('.tab[data-m="m5"]')?.click();
+      await wait(420);
+      const act5 = bar?.querySelector('.tab.active');
+      const br5 = bar?.getBoundingClientRect();
+      const ar5 = act5?.getBoundingClientRect();
+      const centerDelta5 = (br5 && ar5) ? Math.abs((ar5.left + ar5.width / 2) - (br5.left + br5.width / 2)) : 999;
+      const visible5 = Boolean(ar5 && br5 && ar5.left >= br5.left - 2 && ar5.right <= br5.right + 2);
+
+      // Navigate to Particles (only 2 tabs -> NO overflow -> untouched!)
+      window.location.hash = '#particles/11.1';
+      await wait(240);
+      const partOverflowing = Boolean(bar?.classList.contains('is-overflowing'));
+      const partScrollLeft = bar?.scrollLeft || 0;
+      return { wavesOverflowing, wavesFadeBoth, centerDelta: Math.round(centerDelta), centerDelta5: Math.round(centerDelta5), visible5, partOverflowing, partScrollLeft };
+    })()`);
+    assert(
+      tabletTab.wavesOverflowing && tabletTab.wavesFadeBoth && tabletTab.centerDelta <= 8 &&
+      tabletTab.visible5 && tabletTab.centerDelta5 <= 12 && !tabletTab.partOverflowing && tabletTab.partScrollLeft === 0,
+      `Tablet adaptive tab-bar centering check failed: ${JSON.stringify(tabletTab)}`
+    );
+
     // 5. Mobile App-Shell Multi-Device Verification (390x844, 320x568, 360x640, 430x932, 844x390)
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#waves/8.3` });
     await waitForApp();
@@ -984,6 +1014,22 @@ async function runBrowserQA(port) {
       dockTabs?.querySelector('button[data-mob-tab="controls"]')?.click();
       await wait(80);
 
+      // Drag directly across .mob-dock-tabs (Controls -> Formula)
+      const btnCtrl = dockTabs?.querySelector('button[data-mob-tab="controls"]');
+      const btnEq = dockTabs?.querySelector('button[data-mob-tab="eq"]');
+      let dockTabDragToEq = false;
+      if (btnCtrl && btnEq) {
+        const r1 = btnCtrl.getBoundingClientRect();
+        const r2 = btnEq.getBoundingClientRect();
+        btnCtrl.dispatchEvent(new PointerEvent('pointerdown', { clientX: r1.left + r1.width / 2, clientY: r1.top + r1.height / 2, button: 0, bubbles: true }));
+        dockTabs.dispatchEvent(new PointerEvent('pointermove', { clientX: r2.left + r2.width / 2, clientY: r2.top + r2.height / 2, button: 0, bubbles: true }));
+        dockTabs.dispatchEvent(new PointerEvent('pointerup', { clientX: r2.left + r2.width / 2, clientY: r2.top + r2.height / 2, button: 0, bubbles: true }));
+        await wait(90);
+        dockTabDragToEq = ins?.dataset.mobTab === 'eq';
+        dockTabs.querySelector('button[data-mob-tab="controls"]')?.click();
+        await wait(80);
+      }
+
       // Canvas Focus Mode expand & auto-exit via dock tab
       document.querySelector('#m6 .mob-focus-btn')?.click();
       await wait(140);
@@ -992,6 +1038,31 @@ async function runBrowserQA(port) {
       dockTabs?.querySelector('button[data-mob-tab="controls"]')?.click();
       await wait(120);
       const focusOff = !document.body.classList.contains('is-mob-focus');
+
+      // Mobile Gestures: Double-tap canvas toggles Focus Mode; horizontal swipe on dock switches tabs
+      const cw = document.querySelector('#m6 .canvas-wrap');
+      cw?.dispatchEvent(new PointerEvent('pointerdown', { clientX: 180, clientY: 180, button: 0, bubbles: true }));
+      cw?.dispatchEvent(new PointerEvent('pointerup', { clientX: 180, clientY: 180, button: 0, bubbles: true }));
+      await wait(70);
+      cw?.dispatchEvent(new PointerEvent('pointerdown', { clientX: 182, clientY: 181, button: 0, bubbles: true }));
+      cw?.dispatchEvent(new PointerEvent('pointerup', { clientX: 182, clientY: 181, button: 0, bubbles: true }));
+      await wait(100);
+      const dblTapFocusOn = document.body.classList.contains('is-mob-focus');
+      cw?.dispatchEvent(new PointerEvent('pointerdown', { clientX: 180, clientY: 180, button: 0, bubbles: true }));
+      cw?.dispatchEvent(new PointerEvent('pointerup', { clientX: 180, clientY: 180, button: 0, bubbles: true }));
+      await wait(70);
+      cw?.dispatchEvent(new PointerEvent('pointerdown', { clientX: 180, clientY: 180, button: 0, bubbles: true }));
+      cw?.dispatchEvent(new PointerEvent('pointerup', { clientX: 180, clientY: 180, button: 0, bubbles: true }));
+      await wait(100);
+      const dblTapFocusOff = !document.body.classList.contains('is-mob-focus');
+
+      const dockBody = ins?.querySelector('.mob-dock-body');
+      dockBody?.dispatchEvent(new PointerEvent('pointerdown', { clientX: 280, clientY: 640, button: 0, bubbles: true }));
+      dockBody?.dispatchEvent(new PointerEvent('pointerup', { clientX: 170, clientY: 644, button: 0, bubbles: true }));
+      await wait(80);
+      const swipeToEq = ins?.dataset.mobTab === 'eq';
+      dockTabs?.querySelector('button[data-mob-tab="controls"]')?.click();
+      await wait(80);
 
       // Lab Picker Sheet open -> switch to Mechanics 5.1
       document.getElementById('mobLabTrigger')?.click();
@@ -1004,10 +1075,25 @@ async function runBrowserQA(port) {
       const pickedHash = window.location.hash;
       const pickerClosed = !document.getElementById('mobLabPicker')?.classList.contains('is-open');
 
+      // Mobile Settings Popover 5-Skin Swatch test
+      document.getElementById('mobMoreBtn')?.click();
+      await wait(80);
+      const mobSkinCount = document.querySelectorAll('#mobSettingsPop .mob-skin-btn').length;
+      document.querySelector('#mobSettingsPop .mob-skin-btn[data-mob-skin="blueprint"]')?.click();
+      await wait(60);
+      const mobSkinBlue = document.documentElement.dataset.skin;
+      const mobSkinOverflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      document.querySelector('#mobSettingsPop .mob-skin-btn[data-mob-skin="light"]')?.click();
+      await wait(60);
+      document.getElementById('mobMoreBtn')?.click();
+      await wait(60);
+
       return {
         overflow, vOverflow, barH, dockThumbBf, dynBf, viewNoClip, miniEqNonEmpty,
         normalCanvasH, eqVisible, ctrlHiddenOnEq, preVisible, eqHiddenOnPre,
-        focusOn, focusCanvasH, focusOff, pickerOpen, pickedHash, pickerClosed
+        focusOn, focusCanvasH, focusOff, dblTapFocusOn, dblTapFocusOff, swipeToEq, dockTabDragToEq,
+        pickerOpen, pickedHash, pickerClosed,
+        mobSkinCount, mobSkinBlue, mobSkinOverflow
       };
     })()`);
     assert(
@@ -1015,7 +1101,9 @@ async function runBrowserQA(port) {
       mob.dockThumbBf === 'none' && mob.dynBf === 'none' && mob.viewNoClip && mob.miniEqNonEmpty &&
       mob.normalCanvasH >= 240 && mob.eqVisible && mob.ctrlHiddenOnEq && mob.preVisible && mob.eqHiddenOnPre &&
       mob.focusOn && mob.focusCanvasH > mob.normalCanvasH + 60 && mob.focusOff &&
-      mob.pickerOpen && mob.pickedHash === '#mechanics/5.1' && mob.pickerClosed,
+      mob.dblTapFocusOn && mob.dblTapFocusOff && mob.swipeToEq && mob.dockTabDragToEq &&
+      mob.pickerOpen && mob.pickedHash === '#mechanics/5.1' && mob.pickerClosed &&
+      mob.mobSkinCount === 5 && mob.mobSkinBlue === 'blueprint' && mob.mobSkinOverflow === 0,
       `Mobile App-Shell check failed: ${JSON.stringify(mob)}`
     );
 
@@ -1091,7 +1179,7 @@ async function runBrowserQA(port) {
     assert(errors.length === 0, `Browser errors detected: ${errors.join(' | ')}`);
     assert(failedHttp.length === 0, `HTTP >=400 errors: ${failedHttp.join(' | ')}`);
 
-    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, part111, part112, mech21, mech31, mech41, mech43, mech51, mech61, elecDeep, deepHash, jumpAndViewUi, mob, mobM3, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6, mobP1, mobP2, mobK1, mobK2, mobK3, mobK4, mobK5, mobK6, mobSizes };
+    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, part111, part112, mech21, mech31, mech41, mech43, mech51, mech61, elecDeep, deepHash, jumpAndViewUi, skinCheck, tabletTab, mob, mobM3, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6, mobP1, mobP2, mobK1, mobK2, mobK3, mobK4, mobK5, mobK6, mobSizes };
   } finally {
     cdp.close();
     const exited = new Promise(r => chrome.once('exit', r));

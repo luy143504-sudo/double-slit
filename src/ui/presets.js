@@ -8,7 +8,7 @@ import { APP, S, hooks, drawActive } from '../core/state.js';
 import { syncPhysicsAccent } from '../core/theme.js';
 import { attachLiquidDrop } from './liquid-optics.js';
 import { paintSlider } from './sliders.js';
-import { setDynPill, refreshDynDefault } from './dyn-pill.js';
+import { setDynPill, refreshDynDefault, triggerDynIsland } from './dyn-pill.js';
 
 export const PRESETS = {};
 
@@ -60,7 +60,13 @@ export function stepPresetChoreo(now) {
   if (allDone) {
     presetChoreo = null;
     SFX.detent();
-    setDynPill(ch.mod, ch.label, true, true, 1800);
+    triggerDynIsland(ch.mod, {
+      badge: APP.lang === 'zh' ? '预设' : 'PRESET',
+      text: ch.shortName || ch.label,
+      tone: 'preset',
+      durationMs: 1900,
+      sound: false
+    });
   }
 }
 
@@ -111,7 +117,8 @@ export function applyPreset(mod, idx) {
   if (box) {
     box.querySelectorAll('.preset-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
   }
-  const pillLabel = (APP.lang === 'zh' ? '已应用预设 · ' : 'Preset · ') + (APP.lang === 'zh' ? p.zh : p.en);
+  const shortName = APP.lang === 'zh' ? p.zh : p.en;
+  const pillLabel = (APP.lang === 'zh' ? '已应用预设 · ' : 'Preset · ') + shortName;
 
   const entries = p.vals ? Object.entries(p.vals) : [];
   const now = performance.now();
@@ -130,7 +137,7 @@ export function applyPreset(mod, idx) {
     });
   }
   if (items.length) {
-    presetChoreo = { mod, label: pillLabel, items };
+    presetChoreo = { mod, label: pillLabel, shortName, items };
     SFX.tick(900);
     hooks.renderLiveEquations?.();
     syncPhysicsAccent();
@@ -151,7 +158,13 @@ export function applyPreset(mod, idx) {
     syncPhysicsAccent();
     hooks.upd?.(mod);
     refreshDynDefault(mod);
-    setDynPill(mod, pillLabel, true, true, 1800);
+    triggerDynIsland(mod, {
+      badge: APP.lang === 'zh' ? '预设' : 'PRESET',
+      text: shortName,
+      tone: 'preset',
+      durationMs: 1900,
+      sound: false
+    });
     drawActive(0);
     if (window.innerWidth <= 640) hooks.syncMobileSheetPosition?.(true);
   }

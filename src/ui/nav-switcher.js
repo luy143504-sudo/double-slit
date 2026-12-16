@@ -7,7 +7,7 @@ import { SFX } from '../core/audio.js';
 import { APP, hooks } from '../core/state.js';
 import { T } from '../core/i18n.js';
 import { getUnit, getUnits } from '../core/registry.js';
-import { morphBrandWave, syncChapterMeta, syncPhysicsAccent } from '../core/theme.js';
+import { STUDIO_SKINS, applySkin, getSkinMeta, morphBrandWave, syncChapterMeta, syncPhysicsAccent } from '../core/theme.js';
 import { attachLiquidDrop, bindSurfaceSheen } from './liquid-optics.js';
 import { bindLiquidSlideBar } from './liquid-pills.js';
 import { switchTab, syncTabTarget } from './stage-shell.js';
@@ -135,12 +135,31 @@ export function renderUnitPopover() {
       </button>`;
   }).join('');
 
+  const activeSkin = getSkinMeta();
+  const skinSwatchesHtml = STUDIO_SKINS.map(sk => {
+    const isAct = sk.id === activeSkin.id;
+    const lbl = isZh ? sk.zh : sk.en;
+    const tip = isZh ? sk.subZh : sk.subEn;
+    return `
+      <button type="button" class="skin-swatch${isAct ? ' active' : ''}" data-skin-id="${sk.id}" title="${tip}" aria-label="${tip}" aria-pressed="${isAct ? 'true' : 'false'}">
+        <span class="skin-dot" style="--sw-bg:${sk.swatch}" aria-hidden="true"></span>
+        <span class="skin-lbl">${lbl}</span>
+      </button>`;
+  }).join('');
+
   pop.innerHTML = `
     <div class="unit-pop-head">
       <span class="unit-pop-kicker">${T('unitMenuTitle')}</span>
       <span class="unit-pop-kbd">⌘K</span>
     </div>
     <div class="unit-list">${rowsHtml}</div>
+    <div class="skin-bar" role="group" aria-label="${isZh ? '工坊材质皮肤' : 'Studio Finish'}">
+      <div class="skin-bar-head">
+        <span class="skin-bar-kicker">${isZh ? '工坊材质' : 'Studio Finish'}</span>
+        <span class="skin-bar-active">${isZh ? activeSkin.zh : activeSkin.en}</span>
+      </div>
+      <div class="skin-swatches">${skinSwatchesHtml}</div>
+    </div>
   `;
 
   pop.querySelectorAll('.unit-item').forEach(btn => {
@@ -152,6 +171,18 @@ export function renderUnitPopover() {
         SFX.tick(940);
         switchUnit(targetId);
       }
+    };
+  });
+
+  pop.querySelectorAll('.skin-swatch').forEach(btn => {
+    attachLiquidDrop(btn, { pull: 1.1, tilt: 1.4, hoverScale: 1.04, squashX: 1.06, squashY: 0.92, rim: false, k: 440, d: 10.5, kick: 0.65 });
+    btn.onclick = e => {
+      e.stopPropagation();
+      const sid = btn.dataset.skinId;
+      if (!sid || sid === APP.skin) return;
+      SFX.tick(sid === 'phosphor' ? 1120 : sid === 'blueprint' ? 980 : sid === 'braun' ? 860 : 920);
+      applySkin(sid);
+      renderUnitPopover();
     };
   });
 }

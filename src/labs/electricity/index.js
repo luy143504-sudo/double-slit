@@ -96,7 +96,6 @@ const E1_LAB_DEF = {
   dynInit: 'Drag tube wall to resize A',
   canvasId: 'ce1',
   actions: [
-    { id: 'be1g', aria: 'Pin reference trace' },
     { id: 'be1p', aria: 'Play or Pause', primary: true },
     { id: 'be1r', aria: 'Reset' }
   ],
@@ -144,7 +143,6 @@ const E2_LAB_DEF = {
   dynInit: '1 C carries V J into R₁ · Drag cell to adjust V',
   canvasId: 'ce2',
   actions: [
-    { id: 'be2g', aria: 'Pin reference trace' },
     { id: 'be2p', aria: 'Play or Pause', primary: true },
     { id: 'be2r', aria: 'Reset' }
   ],
@@ -191,7 +189,6 @@ const E3_LAB_DEF = {
   dynInit: 'Ohmic metal (const. T): I ∝ V · Straight line through origin',
   canvasId: 'ce3',
   actions: [
-    { id: 'be3g', aria: 'Pin reference trace' },
     { id: 'be3r', aria: 'Reset' }
   ],
   views: [
@@ -241,7 +238,6 @@ const E4_LAB_DEF = {
   dynInit: 'e.m.f. (chem → elec) vs p.d. (elec → load)',
   canvasId: 'ce4',
   actions: [
-    { id: 'be4g', aria: 'Pin reference trace' },
     { id: 'be4p', aria: 'Play or Pause', primary: true },
     { id: 'be4r', aria: 'Reset' }
   ],
@@ -287,7 +283,6 @@ const E5_LAB_DEF = {
   dynInit: '1st Law (charge at J) & 2nd Law (energy around loops)',
   canvasId: 'ce5',
   actions: [
-    { id: 'be5g', aria: 'Pin reference trace' },
     { id: 'be5p', aria: 'Play or Pause', primary: true },
     { id: 'be5r', aria: 'Reset' }
   ],
@@ -335,7 +330,6 @@ const E6_LAB_DEF = {
   dynInit: 'V_out = V_in · R₂/(R₁+R₂) · Drag divider side or graph',
   canvasId: 'ce6',
   actions: [
-    { id: 'be6g', aria: 'Pin reference trace' },
     { id: 'be6p', aria: 'Play or Pause', primary: true },
     { id: 'be6r', aria: 'Reset' }
   ],

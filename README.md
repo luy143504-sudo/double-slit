@@ -18,12 +18,11 @@
 
 ## ✨ Highlights / 核心亮点
 
-- **Strict CIE AS Physics (9702, 2025–2027) Alignment** — **21 live interactive labs, 62 syllabus sub-views, and 84 bilingual choreographed exam presets** covering **100% of AS Topics 1–11 across all 4 units (zero blueprints remaining)**, with official IEC/9702 notation (e.g., $\lambda = ax/D$ strictly distinguished from $d\sin\theta = n\lambda$, rectangular IEC resistors, zero out-of-syllabus A2 clutter).
-  - *Deployment note*: **Waves (7.1–8.4)**, **Electricity (9.1–10.3)**, and **Particle Physics (11.1–11.2)** (`v6.8`, commit `32b860f`) are live on GitHub Pages; **Mechanics & Materials (2.1–6.1)** (`v6.11` full AS completion) are verified locally in `feat/modular-studio`.
-- **Seamless 4-Unit Navigation** — Switch units instantaneously via the top-left **Brand Pill Popover (`⌘K` / `Ctrl+K`)** or symmetrical topbar portal pills (**`Mechanics ↔ Waves ↔ Electricity ↔ Particles`**) with deep-link hash routes (`#waves/8.3`, `#electricity/10.3`, `#particles/11.1`, `#mechanics/3.1`).
-- **4-Way Teaching Linkage & Ghost Reference Traces** — Hover or drag any 3px hairline slider (with GPU odometer digits) to highlight the linked symbol in the serif Hero equation, sweep-light the telemetry readout in the bottom tray, and illuminate calipers on the canvas; pin any curve/state as a dashed **Ghost reference trace** for live before/after comparison.
-- **Direct Physical Manipulation** — Drag waves, probes, 3D polariser discs, ripple-tank jaws, circuit wire lengths/loads, α-scattering impact parameters, clickable hadron quark builders, projectile launch vectors, and time cursors directly on the canvas.
-- **Prism × Apple iOS 26 Liquid Glass & Native Mobile App-Shell** — Unified instrument-black stage with per-module spectral accents, Snell's Law SVG refraction (`<feDisplacementMap>`), 1:1 phase-locked bouncy glass pills, visionOS smoked-crystal view dock (hardened against Safari nested `backdrop-filter` whiteout), zero `shadowBlur` pure-vector Canvas rendering, desktop `1366×880` viewport lock, and a zero-page-scroll native mobile App-Shell (`320px–440px` portrait + landscape split, Lab Picker sheet, 3-tab `Controls | Formula | Presets` dock, live mini-equation linkage, and `⤢` Canvas Focus mode).
+- **Strict CIE AS Physics (9702, 2025–2027) Alignment** — **21 live interactive labs, 62 syllabus sub-views, and 84 bilingual choreographed exam presets** covering **100% of AS Topics 1–11 across all 4 units (zero blueprints remaining)**, with official IEC/9702 notation (e.g., $\lambda = ax/D$ strictly distinguished from $d\sin\theta = n\lambda$, machined rectangular IEC resistors, zero out-of-syllabus A2 clutter).
+- **5 Master Studio Skins & Dynamic Glass Light Field (`v7.4`)** — Switch instantaneously between **Ceramic Paper** (light), **Obsidian** (dark), **Braun / TE** (matte titanium + signal orange), **Phosphor CRT** (P31 oscilloscope green + subtle CRT scanlines), and **Blueprint** (Klein cyanotype drafting grid) via the `⌘K` popover footer or mobile `⋯` menu, paired with a cursor & gyroscope specular light field across Liquid Glass surfaces and ambient orbs.
+- **Physics Dynamic Island & Foley Mechanical Audio (`v7.4`)** — Solid instrument-black top-center Dynamic Island (zero `backdrop-filter`) automatically morphs with sonar pulse beacons, live 3-bar harmonic indicators, countdown hairlines, and `LOCK / LIMIT / PRESET / FOCUS` badges; optional procedural Web Audio delivers mechanical ticks, brass detents, Leica-style toggle clicks, harmonic chimes, and Android micro-haptics.
+- **Seamless Cross-Device Navigation & Direct Manipulation** — Switch units via `⌘K` or topbar portal pills (`Mechanics ↔ Waves ↔ Electricity ↔ Particles`), enjoy automatic tablet (`641–1180px`) active-tab centering with edge fades when tabs overflow, 4-way linkage (sliders ↔ serif Hero equation ↔ telemetry HUD ↔ canvas), and direct canvas dragging across all 21 labs.
+- **Prism × Apple iOS 26 Liquid Glass & Native Mobile App-Shell** — Machined optical & circuit hardware across all 21 darkroom canvases (zero `shadowBlur`), Snell's Law SVG refraction, 1:1 phase-locked glass pills, visionOS smoked-crystal view dock (hardened against Safari whiteout), desktop `1366×880` viewport lock, and a zero-page-scroll mobile App-Shell (`320px–440px` portrait + landscape split, Lab Picker sheet, draggable 3-tab `Controls | Formula | Presets` dock, double-tap canvas focus, horizontal dock swipe, and live mini-equation linkage).
 - **Zero-Build ES Modules + Automated CDP QA** — Native browser ES Modules (`58` JS/MJS files) with a silent macOS Finder double-click launcher (`Open_Physics_Studio.app`), an archived Streamlit companion (`legacy/app.py`), and a zero-dependency Chrome CDP regression suite (`node scripts/qa.mjs`).
 
 ---
@@ -60,16 +59,16 @@
 | **11.1** | **Atoms, Nuclei & Radiation** | `α Gold-Foil Scattering` · `Decay Balancer` · `α vs β Spectra` | Coulomb large-angle deflection vs plum-pudding, $\alpha/\beta^-/\beta^+/\gamma$ ($A, Z$ conservation), continuous β spectrum proving neutrino |
 | **11.2** | **Fundamental Particles & Quarks** | `Hadron Quark Builder` · `β Flavour Change` · `Particle Table` | 6 quark flavours & antiquark charges, proton $uud$ / neutron $udd$ / mesons $q\bar{q}$, $d \leftrightarrow u$ β decay, fundamental leptons |
 
-### 4. Mechanics & Materials (`#mechanics` · Topic 1–6 · 6 Live Labs · 18 Views · 24 Presets · Complete Local `v6.11`)
+### 4. Mechanics & Materials (`#mechanics` · Topic 1–6 · 6 Live Labs · 18 Views · 24 Presets · Complete)
 
-| Syllabus | Topic | Status & Sub-Views | Official Formula & Key Concepts |
+| Syllabus | Topic | Sub-Views | Official Formula & Key Concepts |
 | :--- | :--- | :--- | :--- |
-| **1.4 + 2.1** | **Kinematics & Projectiles** | **Live (local `v6.11`)**: `s–t / v–t / a–t Linked` · `2D Projectile (Vectors)` · `Free Fall & Vertical Throw` | SUVAT, $v\text{–}t$ shaded area $= s$, orthogonal resolution $u_x = u\cos\theta,\ u_y = u\sin\theta$, qualitative air drag, apex $v = 0,\ a = -g$ |
-| **3.1–3.3** | **Dynamics, Momentum & Drag** | **Live (local `v6.11`)**: `1D Air-Track Collisions` · `Drag & Terminal Velocity` · `F = Δp / Δt Cushioning` | Momentum conservation $p = mv$, elastic $u_1 - u_2 = v_2 - v_1$, photogates, wind-tunnel RK4 terminal velocity & parachute, dual-lane `0.3×` slow-mo airbag $F = \Delta p/\Delta t$ |
-| **1.4 + 4.1–4.2** | **Equilibrium, Moments & Couples** | **Live (local `v6.11`)**: `Beam & Moments` · `Torque of Couple` · `3-Force Triangle` | $M = Fd\sin\theta$, $\Sigma M_{\text{acw}} = \Sigma M_{\text{cw}}$, pivot-invariant couple $\tau = Fd$ ($\Sigma F = 0$), closed 3-force head-to-tail vector triangle |
-| **4.3** | **Density, Pressure & Upthrust** | **Live (local `v6.11`)**: `Hydrostatic p = ρgh` · `Pressure-Diff Upthrust` · `Float, Sink & Apparent W` | $\rho = m/V$, $\Delta p = \rho gh$ ($p\text{–}h$ slope $= \rho g$), depth-invariant upthrust $F_u = (p_2 - p_1)A = \rho gV$, floating fraction $\rho_{\text{obj}}/\rho_{\text{fluid}}$ & apparent weight |
-| **5.1–5.2** | **Work, Energy & Power** | **Live (local `v6.11`)**: `Work W = Fs cos θ` · `Ramp Energy Bars` · `Motive Power P = Fv` | $W = Fs\cos\theta$, efficiency $\eta$, $\Delta E_p = mgh \leftrightarrow E_k = \frac{1}{2}mv^2$ conservation bars, constant-power hyperbola $F = P/v$ & top speed $v_{\max}$ |
-| **6.1–6.2** | **Deformation of Solids** | **Live (local `v6.11`)**: `Hooke's Law & ½Fx` · `Wire Young Modulus` · `Stress–Strain Library` | $F = kx$ (single / parallel $2k$ / series $\frac{1}{2}k$), strain energy $\frac{1}{2}Fx$, $E = \sigma/\varepsilon = FL/(Ax)$ with `100×` vernier loupe, ductile plastic set / brittle fracture / rubber hysteresis |
+| **1.4 + 2.1** | **Kinematics & Projectiles** | `s–t / v–t / a–t Linked` · `2D Projectile (Vectors)` · `Free Fall & Vertical Throw` | SUVAT, $v\text{–}t$ shaded area $= s$, orthogonal resolution $u_x = u\cos\theta,\ u_y = u\sin\theta$, qualitative air drag, apex $v = 0,\ a = -g$ |
+| **3.1–3.3** | **Dynamics, Momentum & Drag** | `1D Air-Track Collisions` · `Drag & Terminal Velocity` · `F = Δp / Δt Cushioning` | Momentum conservation $p = mv$, elastic $u_1 - u_2 = v_2 - v_1$, photogates, wind-tunnel RK4 terminal velocity & parachute, dual-lane `0.3×` slow-mo airbag $F = \Delta p/\Delta t$ |
+| **1.4 + 4.1–4.2** | **Equilibrium, Moments & Couples** | `Beam & Moments` · `Torque of Couple` · `3-Force Triangle` | $M = Fd\sin\theta$, $\Sigma M_{\text{acw}} = \Sigma M_{\text{cw}}$, pivot-invariant couple $\tau = Fd$ ($\Sigma F = 0$), closed 3-force head-to-tail vector triangle |
+| **4.3** | **Density, Pressure & Upthrust** | `Hydrostatic p = ρgh` · `Pressure-Diff Upthrust` · `Float, Sink & Apparent W` | $\rho = m/V$, $\Delta p = \rho gh$ ($p\text{–}h$ slope $= \rho g$), depth-invariant upthrust $F_u = (p_2 - p_1)A = \rho gV$, floating fraction $\rho_{\text{obj}}/\rho_{\text{fluid}}$ & apparent weight |
+| **5.1–5.2** | **Work, Energy & Power** | `Work W = Fs cos θ` · `Ramp Energy Bars` · `Motive Power P = Fv` | $W = Fs\cos\theta$, efficiency $\eta$, $\Delta E_p = mgh \leftrightarrow E_k = \frac{1}{2}mv^2$ conservation bars, constant-power hyperbola $F = P/v$ & top speed $v_{\max}$ |
+| **6.1–6.2** | **Deformation of Solids** | `Hooke's Law & ½Fx` · `Wire Young Modulus` · `Stress–Strain Library` | $F = kx$ (single / parallel $2k$ / series $\frac{1}{2}k$), strain energy $\frac{1}{2}Fx$, $E = \sigma/\varepsilon = FL/(Ax)$ with `100×` vernier loupe, ductile plastic set / brittle fracture / rubber hysteresis |
 
 ---
 
@@ -80,8 +79,8 @@
   - **Electricity**: Drag drift tube cross-section $A$, voltage/energy column, resistivity wire $L$ & $A$, LDR/NTC light/temp points, 2-loop load $R_3$, or potentiometer jockey `J` (with tactile null-balance detent).
   - **Particles**: Drag α-scattering impact parameter $b$, scrub $E_\beta + E_\nu = E_{\max}$ on the β spectrum, or click quark spheres to cycle $u/d/s$ flavours.
   - **Mechanics**: Drag launch origin vector $(u, \theta)$ or time cursor on $s\text{–}t$/$v\text{–}t$/$a\text{–}t$ and terminal velocity plots, or scrub impact duration $\Delta t$ on the impulse graph.
-- **Scrub Live Equations & Pin Ghost Traces**: Hover any equation symbol to illuminate its caliper & linked slider, click-drag left/right to scrub live, and toggle the top-right **Ghost (`~`)** button to freeze a dashed comparison trace.
-- **Slide Glass Pills**: Press and drag horizontally across the top Tab dock, bottom View dock, Mode controls, or `EN | 中文` switch.
+- **Scrub Live Equations & Switch Studio Skins**: Hover any equation symbol to illuminate its caliper & linked slider, click-drag left/right to scrub live, and audition 5 Studio Skins (`Ceramic`, `Obsidian`, `Braun / TE`, `Phosphor CRT`, `Blueprint`) from the `⌘K` popover footer or mobile `⋯` menu.
+- **Slide Glass Pills & Mobile Gestures**: Press and drag horizontally across the top Tab dock, bottom View dock, Mode controls, `EN | 中文` switch, or mobile `Controls | Formula | Presets` dock; double-tap the mobile canvas to toggle Canvas Focus mode, or swipe horizontally inside the dock body.
 - **Keyboard Shortcuts**:
   - `⌘K` / `Ctrl+K` — Open/close AS Physics Unit Switcher Popover (`↑ / ↓` + `Enter`)
   - `1`–`7` or `←` / `→` — Jump between modules in the current unit
@@ -113,7 +112,7 @@ python3 -m http.server 8097
 ```bash
 node scripts/qa.mjs
 ```
-Validates syntax & ES Module exports/imports across all `58` JS/MJS files (`430` checks), zero `shadowBlur` in live renderers, desktop `1366×880` viewport lock (`docH = maxH = 880`), 4-unit topbar portal chain, and multi-device mobile App-Shell compliance (`320×568`, `360×640`, `390×844`, `430×932` with `overflow = 0`, `vOverflow = 0`, zero view-bar clipping, Lab Picker, 3-tab dock, and Canvas Focus mode).
+Validates syntax & ES Module exports/imports across all `58` JS/MJS files (`434` checks), zero `shadowBlur` in live renderers, desktop `1366×880` viewport lock (`docH = maxH = 880`), 5 Studio Skins + Dynamic Island + Light Field, tablet `758×770` adaptive tab centering, 4-unit topbar portal chain, and multi-device mobile App-Shell compliance (`320×568`, `360×640`, `390×844`, `430×932` with `overflow = 0`, `vOverflow = 0`, zero view-bar clipping, Lab Picker, draggable 3-tab dock, double-tap Canvas Focus, and swipe gestures).
 
 ### 4. Legacy Python/Streamlit Double-Slit Prototype
 ```bash
@@ -141,16 +140,16 @@ double-slit/
 │       ├── waves/               # Topic 7 & 8 (7 live labs · 20 views · 28 presets · complete)
 │       ├── electricity/         # Topic 9 & 10 (6 live labs · 18 views · 24 presets · complete)
 │       ├── particles/           # Topic 11 (2 live labs · 6 views · 8 presets · complete)
-│       └── mechanics/           # Topic 1–6 (2.1–3.1 live in v6.9 · 4.1–6.1 blueprints registered)
+│       └── mechanics/           # Topic 1–6 (6 live labs · 18 views · 24 presets · complete)
 ├── scripts/
 │   └── qa.mjs                   # Zero-dependency static + Headless Chrome CDP full regression suite
 ├── legacy/                      # Archived Streamlit companion (app.py & requirements.txt)
 ├── README.md                    # Project overview, syllabus matrix & quick start
-└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (v6.9 architecture, physics & QA logs)
+└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (v7.4 architecture, physics & QA logs)
 ```
 
 ---
 
 ## 📖 Documentation
 
-For the full version history (`v0.x–v6.9`), syllabus guardrails across all 4 units, mathematical models, Liquid Glass & visionOS optical pipeline, Safari compatibility fixes, and end-to-end QA logs, see **[PROJECT_WHITEPAPER.md](./PROJECT_WHITEPAPER.md)**.
+For the full version history (`v0.x–v7.4`), syllabus guardrails across all 4 units, mathematical models, 5 Studio Skins, Liquid Glass & Dynamic Island v2 architecture, Safari compatibility fixes, and end-to-end QA logs, see **[PROJECT_WHITEPAPER.md](./PROJECT_WHITEPAPER.md)**.

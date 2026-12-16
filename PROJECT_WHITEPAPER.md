@@ -1,6 +1,6 @@
 # CIE AS Physics (9702) Interactive Studio 项目白皮书
 
-> **文档版本**：v6.12（**CIE AS 9702 Topics 1–11 全考纲完结 + 移动端 App-Shell 原生重构版** · 线上已发布基线 `v6.11` / Commit `2120944`，本地工作区已完成 `v6.12` 移动端零滚动单屏工作台、全考纲选课面板与全机型/跨浏览器适配）  
+> **文档版本**：v7.4（**「Atelier · 精密工坊」视觉与交互升级：5 套工坊材质 + 液态玻璃光场 + 物理状态灵动岛 v2 + 平板自适应居中/移动端可拖底栏 + 老画布工业级硬件视觉统一** · 线上已发布基线 `v6.12` / Commit `57b947e` + PR #7，本地工作区已完成 `v7.4` 全量验收）  
 > **适用考纲**：Cambridge International AS & A Level Physics (9702) 2025–2027 Syllabus — Topics 1–11（Waves & Superposition · Electricity & D.C. Circuits · Particle Physics · Mechanics & Materials）  
 > **在线体验（GitHub Pages）**：<https://ziangqwq.github.io/double-slit/>  
 > **上游仓库**：<https://github.com/luy143504-sudo/double-slit>  
@@ -461,4 +461,41 @@ flowchart TD
 - **全机型与跨浏览器加固**：
   - 视口高度三层渐进回退（`100vh` → `visualViewport` 动态 `--app-vh` → `100dvh`）与 `viewport-fit=cover` + 四向 `env(safe-area-inset-*)` 安全区适配，全面兼容 iOS Safari 14+/18、Chrome、Firefox、Samsung Internet 与微信/WKWebView；
   - 禁用 `:has()` 依赖，保持 `.view-seg .seg-thumb` 与 `.mob-dock-tabs .seg-thumb` 均 `backdrop-filter: none` 杜绝 Safari 穿孔白块；
-  - 针对超窄/小屏（`320×568`、`360×640`）、标准机（`390×844`）、大屏 Pro Max（`430×932`）及横屏手机（`max-height: 500px` 双栏分屏）专项调优，并在 [scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增多尺寸与 `stageRight <= winW + 1` 严格门禁（`58` 文件、`430` 导入校验、退出码 `0` 全绿）。
+  - 针对超窄/小屏（`320×568`、`360×640`）、标准机（`390×844`）、大屏 Pro Max（`430×932`）及横屏手机（`max-height: 500px` 双栏分屏）专项调优，并在 [scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增多尺寸与 `stageRight <= winW + 1` 严格门禁（`58` 文件、`431` 导入校验、退出码 `0` 全绿）。
+
+### 8.18 「Atelier · 精密工坊」Phase A：5 套大师级工坊材质与液态玻璃光场（`v7.1`）
+- **5 套工坊材质皮肤系统（[src/core/state.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/core/state.js)、[src/core/theme.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/core/theme.js)、[src/render/palette.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/palette.js)、[styles/tokens.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/tokens.css)）**：
+  - 在保持 `data-theme="light|dark"` 100% 向后兼容的前提下，引入 `data-skin` 持久化状态（`localStorage['cie9702_skin']`），提供 5 套风格鲜明且高对比度的精密材质：**Ceramic 温润陶纸**（浅）、**Obsidian 深邃黑曜**（暗）、**Braun / TE 工业钛灰**（阳极微孔灰板 + 国际信号橙 `#ea4b17`）、**Phosphor 示波荧绿**（P31 荧光绿 `#2ef295` + 深绿玻璃 CRT 微扫线暗房）与 **Blueprint 工程蓝图**（克莱因蓝双层建筑制图方格纸 + 象牙白/柠黄高亮）；
+  - 全部 21 节实验画布通过 [src/render/palette.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/palette.js) 缓存键 `skin:mod` 自动同步网格、坐标轴、标尺与主色，同时保留物理光谱模块（`λ` 激光波长等）的真实色彩与全链路零 `shadowBlur` 红线；
+  - 桌面端在 `#unitPopover`（`⌘K` 菜单）底部嵌入 5 色盘试色条（不占用顶栏宽度，保持 `1366px` 下 `#tabBar` 零溢出），移动端在 `#mobSettingsPop`（`⋯` 菜单）顶部提供单排 5 色盘即点即切；顶栏日/月按钮保持浅/深快捷互切；
+- **陀螺仪与光标液态玻璃动态光场（[src/ui/liquid-optics.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/liquid-optics.js)、[styles/liquid-glass.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/liquid-glass.css)）**：
+  - 新增按需 rAF 缓动引擎 `initGyroLightField()`（静止时自动停帧，零后台能耗，遵循 `prefers-reduced-motion` 与 `document.hidden` 挂起），桌面端响应全局 `pointermove`、移动端响应 `deviceorientation`（并在 iOS 13+ 首次点击菜单时温和请求权限）；
+  - 实时驱动 CSS 变量 `--gx` / `--gy` / `--light-ang` 与 `--orb-x` / `--orb-y`，让 `.lg-surface::after`、`.tab-pill::after` / `.seg-thumb::after` 的液态玻璃折射斜棱与双层 `.ambient-orb` 背景光晕随视角产生细腻纯 GPU 视差；
+- **验收**：[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增桌面 5 皮肤切换 + 光场角度更新校验与移动端 5 皮肤零溢出校验，全量通过（`58` 文件、`432` 导入校验、退出码 `0`、`ok: true`），并通过 Headless Chrome 双端截图目视核验。
+
+### 8.19 「Atelier · 精密工坊」Phase B：物理状态灵动岛、拟物微声效与移动端手势（`v7.2`）
+- **物理状态灵动岛（[src/ui/dyn-pill.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/dyn-pill.js)、[src/ui/presets.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/presets.js)、[styles/layout.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/layout.css)）**：
+  - 严守 `.dyn-pill` 纯实心无毛玻璃红线（`backdrop-filter: none !important`），新增自动物理临界态识别与显式 `triggerDynIsland()` API：全站 21 节实验达到同相/反相/共振/平衡/零偏/守恒/终端速度等稳态时自动亮起翡翠 `LOCK / 稳态` 徽标，达到消光/相消/屈服/断裂/短路/下沉等临界态时亮起橙色 `LIMIT / 临界` 徽标，触发一键预设与移动端专注模式时分别弹出 `PRESET / 预设` 与 `FOCUS / 专注` 弹性胶囊形变（`.is-island-morph`）；
+- **拟物机械微声效与微震动（[src/core/audio.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/core/audio.js)）**：
+  - 零音频文件全程序化 Web Audio 物理音效升级：`SFX.tick()` 加入 `6ms` 带通滤波瞬态噪声模拟游标机械棘齿、`SFX.detent()` 升级为低频金属机身共振 + 双谐波锁扣、`SFX.switchClick()` 模拟 Braun/Leica 两段拨动开关、`SFX.chime()` 为灵动岛关键物理状态提供柔润双音提示、`SFX.pluck()` 补充驻波弦二次泛音；支持 `SFX.haptic()` 在 Android 设备触发轻量触感微震动；
+- **移动端原生手势与细微过渡动效（[src/ui/mobile-sheet.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/mobile-sheet.js)、[src/ui/liquid-pills.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/liquid-pills.js)、[styles/mobile.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/mobile.css)）**：
+  - **双击画布**：免寻按钮一键进入/退出全净空专注大画布（自动过滤画布拖拽与按钮点击，并弹出 `FOCUS` 灵动岛提示）；
+  - **底舱横向滑动**：在 `.mob-dock-body` 左右轻扫平滑切换 `调参 ↔ 公式 ↔ 预设`，严格屏蔽滑块（`input` / `.t-slider`）、分段胶囊（`.seg`）与可拖拽公式变量（`.eq-var[data-scrub]`），绝不劫持调参手势；
+  - **GPU 微过渡**：切换全站 62 个子视图（`.canvas-wrap.is-view-pop`）与移动端底舱三标签（`.mob-dock-body.is-tab-pop`）均增加 `160ms` 轻量无重排淡入上浮动画（遵循 `prefers-reduced-motion`）；
+  - **平板端（`641–1180px`）自适应 Tab 栏居中**：在 [src/ui/stage-shell.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/stage-shell.js) 新增 `centerActiveTabIfOverflow()` 自动检测 `#tabBar.scrollWidth > clientWidth + 2`：未溢出时（桌面端与 2-Tab 粒子单元）完全保持原状；溢出时自动平滑将当前激活 Tab 滚至可视区正中、按左右剩余滚动量动态添加渐隐边缘蒙版（`.has-fade-left / .has-fade-right`），并放行原生横滑与鼠标滚轮横滚；
+- **验收**：[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增灵动岛语义徽标 + 零毛玻璃门禁、平板 `758×770` 溢出居中/非溢出原状断言、双击画布进出专注模式与底舱横滑切页断言，全量通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`）。
+
+### 8.20 精简舞台工具栏与移动端可拖切换栏（`v7.3`）
+- **全站保持原生极简发丝滑块**：保留所有参数统一的 3px 发丝刻度滑块与磁吸卡点体验，视觉克制纯粹；
+- **全站取消 Reference Trace 按钮**：清理四大单元共 17 枚 Reference Trace（`b*g / be*g / bp*g / bk*g`）浮动按钮，右上角舞台工具栏精简为 `播放/暂停 · 复位 · (专注)`，大幅降低画布视觉干扰；
+- **移动端 `Controls | Formula | Presets` 底栏支持液态拖动切换**：在 [src/ui/mobile-sheet.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/mobile-sheet.js) 为 `.mob-dock-tabs` 绑定 `bindLiquidSlideBar()` 与 `attachLiquidDrop()`，配合 `touch-action: pan-y`，支持手指直接按住胶囊左右拖拽平滑切页（同时保持 `.seg-thumb` 零毛玻璃红线）；
+- **验收**：[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增全站零 Reference Trace 按钮门禁与移动端 `.mob-dock-tabs` 拖拽切页校验，全量通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`）。
+
+### 8.21 「Atelier · 精密工坊」Phase D：灵动岛 v2 质感升级与老画布工业硬件统一（`v7.4`）
+- **物理状态灵动岛 v2（[src/ui/dyn-pill.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/dyn-pill.js)、[styles/layout.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/layout.css)、[styles/mobile.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/mobile.css)）**：
+  - 严守零毛玻璃实心红线（`backdrop-filter: none !important`），升级深邃哑光黑曜机身（`#0e1016` + 顶部金属高光边 + 立体悬浮投影）、声呐扩散脉冲信标（`.dyn-dot::after`）、稳态/预设态 3 柱微声波指示器（`.dyn-eq`）、定时事件底缘 Live Activity 倒计时细线（`.dyn-prog`）、文案切换微淡入（`.dyn-txt.is-swap`）与临界抖动反馈；
+  - 同步修复 `641–980px` 平板端 `.dyn-slot` 绝对定位与章节副标题重叠问题，改为弹性流居中排版，彻底零重叠；
+- **老画布工业级硬件视觉统一（零 `shadowBlur` · 严格 IEC 规范）**：
+  - **电路组件库（[src/render/circuit-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/circuit-kit.js)、[src/labs/electricity/kirchhoff.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/electricity/kirchhoff.js)）**：全站 IEC 矩形电阻升级为哑光陶瓷渐变本体 + 金属端帽倒角 + 顶部高光棱，接线点升级为带内孔高光的精密金属接线柱，电流/电压表升级为双圈金属仪表表盘；`10.2` 基尔霍夫底部守恒汇总条增加窄屏精简格式，移动端 `390px` 零截断；
+  - **早期波动画布（[double-slit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/double-slit.js)、[stationary.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/stationary.js)、[doppler.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/doppler.js)、[progressive.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/progressive.js)）**：`8.3` 升级氦氖激光器金属筒、拉丝钢双缝板、毫米刻度光具座导轨与滚花滑块；`8.1` 升级带底座法兰的振动桥柱、黄铜弦枕、滚花拖柄与玻璃共鸣管壁；`7.3` 升级声源发射舱与精密麦克风探头；`7.1` CRO 升级 Tektronix 风格嵌入式示波器金属外框、四角校准螺丝与 `CH1 / TB / TRIG AUTO` 状态抬头；
+- **验收**：[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`），并经桌面 `1366×880`、平板 `758×770` 与手机 `390×844` 实拍核验。

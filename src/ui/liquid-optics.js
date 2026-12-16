@@ -69,8 +69,81 @@ export function bindSurfaceSheen(root = document) {
   });
 }
 
+let gyroFieldBound = false;
+let gyroPermRequested = false;
+
+export function initGyroLightField() {
+  if (gyroFieldBound || reducedMotion.matches) return;
+  gyroFieldBound = true;
+  const root = document.documentElement.style;
+  let gx = 0;
+  let gy = 0;
+  let tx = 0;
+  let ty = 0;
+  let rafId = 0;
+
+  const flush = () => {
+    rafId = 0;
+    const dx = tx - gx;
+    const dy = ty - gy;
+    gx += dx * 0.14;
+    gy += dy * 0.14;
+    if (Math.abs(dx) < 0.004 && Math.abs(dy) < 0.004) {
+      gx = tx;
+      gy = ty;
+    } else {
+      rafId = requestAnimationFrame(flush);
+    }
+    const ang = 135 + gx * 26 - gy * 10;
+    root.setProperty('--gx', gx.toFixed(3));
+    root.setProperty('--gy', gy.toFixed(3));
+    root.setProperty('--light-ang', `${ang.toFixed(1)}deg`);
+    root.setProperty('--orb-x', `${(gx * 14).toFixed(1)}px`);
+    root.setProperty('--orb-y', `${(gy * 10).toFixed(1)}px`);
+  };
+
+  const schedule = (nx, ny) => {
+    tx = Math.max(-1, Math.min(1, nx));
+    ty = Math.max(-1, Math.min(1, ny));
+    if (!rafId && !document.hidden) {
+      rafId = requestAnimationFrame(flush);
+    }
+  };
+
+  // Desktop subtle global pointer light-field tracking
+  window.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const w = window.innerWidth || 1;
+    const h = window.innerHeight || 1;
+    schedule((e.clientX / w - 0.5) * 2, (e.clientY / h - 0.5) * 2);
+  }, { passive: true });
+
+  // Mobile gyroscope specular tilt field (gracefully silent where unavailable)
+  const onOrient = e => {
+    if (document.hidden || e.gamma == null || e.beta == null) return;
+    const nx = e.gamma / 34;
+    const ny = (e.beta - 46) / 34;
+    schedule(nx, ny);
+  };
+  if (typeof window.DeviceOrientationEvent !== 'undefined') {
+    window.addEventListener('deviceorientation', onOrient, { passive: true });
+  }
+}
+
+export function requestGyroPermissionIfNeeded() {
+  if (gyroPermRequested || reducedMotion.matches) return;
+  gyroPermRequested = true;
+  try {
+    const DOE = window.DeviceOrientationEvent;
+    if (DOE && typeof DOE.requestPermission === 'function') {
+      DOE.requestPermission().catch(() => {});
+    }
+  } catch {}
+}
+
 export function initLiquidGlassOptics() {
   bindSurfaceSheen(document);
+  initGyroLightField();
   const ua = navigator.userAgent || '';
   const isBlink = /Chrome|Chromium|Edg|OPR/.test(ua) && !/Firefox/.test(ua);
   if (!isBlink || reducedMotion.matches) return;

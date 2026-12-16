@@ -54,8 +54,63 @@ export function getModOrder() {
   return getTabList().map(t => t.dataset.m);
 }
 
+export function updateTabBarScrollHints(bar = getTabBar()) {
+  if (!bar) return false;
+  const maxScroll = bar.scrollWidth - bar.clientWidth;
+  const isOverflowing = maxScroll > 2;
+  bar.classList.toggle('is-overflowing', isOverflowing);
+  if (!isOverflowing) {
+    bar.classList.remove('has-fade-left', 'has-fade-right');
+    if (bar.scrollLeft !== 0) bar.scrollLeft = 0;
+    return false;
+  }
+  bar.classList.toggle('has-fade-left', bar.scrollLeft > 4);
+  bar.classList.toggle('has-fade-right', bar.scrollLeft < maxScroll - 4);
+  return true;
+}
+
+export function bindTabBarScrollListeners(bar = getTabBar()) {
+  if (!bar || bar.dataset.scrollHintBound === '1') return;
+  bar.dataset.scrollHintBound = '1';
+  bar.addEventListener('scroll', () => updateTabBarScrollHints(bar), { passive: true });
+  bar.addEventListener('wheel', e => {
+    if (bar.scrollWidth <= bar.clientWidth + 2) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && Math.abs(e.deltaY) > 0) {
+      e.preventDefault();
+      bar.scrollLeft += e.deltaY;
+      updateTabBarScrollHints(bar);
+    }
+  }, { passive: false });
+}
+
+export function centerActiveTabIfOverflow(instant = false) {
+  const bar = getTabBar();
+  if (!bar) return;
+  bindTabBarScrollListeners(bar);
+  const isOverflowing = updateTabBarScrollHints(bar);
+  if (!isOverflowing) return;
+  const activeTab = bar.querySelector('.tab.active');
+  if (!activeTab) return;
+  const maxScroll = Math.max(0, bar.scrollWidth - bar.clientWidth);
+  const idealLeft = activeTab.offsetLeft - (bar.clientWidth - activeTab.offsetWidth) * 0.5;
+  const targetLeft = Math.max(0, Math.min(maxScroll, Math.round(idealLeft)));
+  const useInstant = instant || reducedMotion.matches;
+  if (Math.abs(bar.scrollLeft - targetLeft) > 1) {
+    if (typeof bar.scrollTo === 'function') {
+      bar.scrollTo({ left: targetLeft, behavior: useInstant ? 'auto' : 'smooth' });
+    } else {
+      bar.scrollLeft = targetLeft;
+    }
+  }
+  updateTabBarScrollHints(bar);
+  if (!useInstant) {
+    setTimeout(() => updateTabBarScrollHints(bar), 240);
+  }
+}
+
 export function syncTabTarget(snap = false) {
   syncSegThumb(getTabBar(), snap);
+  centerActiveTabIfOverflow(snap);
 }
 
 export function rollChapterNumeral(oldMod, newMod) {
@@ -114,10 +169,6 @@ export function switchTab(newMod, opts = {}) {
   const tabBar = getTabBar();
   const tabList = getTabList();
   tabList.forEach(x => x.classList.toggle('active', x.dataset.m === newMod));
-  const activeTab = tabBar?.querySelector('.tab.active');
-  if (activeTab && tabBar.scrollWidth > tabBar.clientWidth && activeTab.scrollIntoView) {
-    activeTab.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-  }
   syncTabTarget(snapPill);
 
   const unit = getUnit(APP.activeUnitId);

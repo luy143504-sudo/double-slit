@@ -7,7 +7,7 @@ import { SFX } from './core/audio.js';
 import { APP, M, S, canvases, views, hooks, drawActive, stepSpring } from './core/state.js';
 import { I18N, T } from './core/i18n.js';
 import { getUnit } from './core/registry.js';
-import { applySoundUI, applyTheme, syncChapterMeta, syncPhysicsAccent } from './core/theme.js';
+import { applySkin, applySoundUI, applyTheme, syncChapterMeta, syncPhysicsAccent } from './core/theme.js';
 
 import { attachLiquidDrop, initLiquidGlassOptics, stepLiquidDrops } from './ui/liquid-optics.js';
 import { bindLiquidSlideBar, stepSegSprings, syncAllSegThumbs } from './ui/liquid-pills.js';
@@ -95,10 +95,11 @@ $('themeBtn')?.addEventListener('click', () => {
   const btn = $('themeBtn');
   btn.classList.add('spin');
   setTimeout(() => btn.classList.remove('spin'), 380);
-  APP.theme = APP.theme === 'light' ? 'dark' : 'light';
-  try { localStorage.setItem('cie9702_theme', APP.theme); } catch {}
-  SFX.tick(APP.theme === 'dark' ? 680 : 1080);
-  applyTheme();
+  const nextSkin = APP.theme === 'light' ? 'dark' : 'light';
+  SFX.tick(nextSkin === 'dark' ? 680 : 1080);
+  applySkin(nextSkin);
+  if ($('unitPopover')?.classList.contains('is-open')) renderUnitPopover();
+  hooks.syncMobileHeader?.();
 });
 
 $('soundBtn')?.addEventListener('click', () => {

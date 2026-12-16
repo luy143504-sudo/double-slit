@@ -139,11 +139,19 @@ export function d2(dt){
   trailG.addColorStop(0,'rgba(225,29,72,0)'); trailG.addColorStop(1,'rgba(225,29,72,.52)');
   c.strokeStyle=trailG; c.lineWidth=4.2; c.beginPath(); c.moveTo(srcX2-dir*62,cy); c.lineTo(srcX2,cy); c.stroke();
 
-  if(!p.light) fillGlowDot(c, srcX2, cy, 9, p.rose, 0.24, p.rose, 2.0);
-  else { c.fillStyle=p.rose; c.beginPath(); c.arc(srcX2,cy,9,0,TAU); c.fill(); }
-  c.fillStyle='#fff'; c.beginPath(); c.arc(srcX2,cy,3.2,0,TAU); c.fill();
-  c.fillStyle=p.ink; c.font=`600 10.5px ${MONO}`; c.textAlign='center';
-  c.fillText(dir>0?T('m2CvSrcR'):T('m2CvSrcL'),srcX2,cy-16);
+  // Machined Acoustic Emitter Pod (Moving Source)
+  c.save();
+  c.translate(srcX2, cy);
+  c.fillStyle='#1e293b'; c.strokeStyle=p.rose; c.lineWidth=1.8;
+  c.beginPath(); c.arc(0,0,11.5,0,TAU); c.fill(); c.stroke();
+  // Directional velocity chevron nose
+  c.fillStyle=p.rose;
+  c.beginPath(); c.moveTo(dir*15,0); c.lineTo(dir*9,-4.5); c.lineTo(dir*9,4.5); c.closePath(); c.fill();
+  c.restore();
+  fillGlowDot(c, srcX2, cy, 5.2, p.rose, 0.28, p.rose, 2.0);
+  c.fillStyle='#fff'; c.beginPath(); c.arc(srcX2,cy,2.4,0,TAU); c.fill();
+  c.fillStyle=p.ink; c.font=`650 10.5px ${MONO}`; c.textAlign='center';
+  c.fillText(dir>0?T('m2CvSrcR'):T('m2CvSrcL'),srcX2,cy-18);
 
   // Compressed front λ vs stretched back λ brackets
   const lam0Vis=vVis*0.22, lamF=lam0Vis*(1-vs/vSnd), lamB=lam0Vis*(1+vs/vSnd);
@@ -155,10 +163,14 @@ export function d2(dt){
     drawCaliper(c, srcX2, cy+26, srcX2+dir*Math.max(32, vsVis*0.9), cy+26, `vₛ = ${Math.round(vs)} m/s`, p.rose, hl);
   }
 
-  if(!p.light) fillGlowDot(c, obsX, cy, 8, p.green, 0.24, p.green, 2.0);
-  else { c.fillStyle=p.green; c.beginPath(); c.arc(obsX,cy,8,0,TAU); c.fill(); }
-  c.fillStyle='#fff'; c.beginPath(); c.arc(obsX,cy,2.8,0,TAU); c.fill();
-  c.fillStyle=p.green; c.fillText(T('m2CvObs'),obsX,cy+24);
+  // Precision Lab Acoustic Microphone Probe (Stationary Observer)
+  c.strokeStyle='rgba(52,211,153,.35)'; c.lineWidth=1.4;
+  c.beginPath(); c.arc(obsX,cy,13.5,0,TAU); c.stroke();
+  c.fillStyle='#10241c'; c.strokeStyle=p.green; c.lineWidth=1.8;
+  c.beginPath(); c.arc(obsX,cy,9,0,TAU); c.fill(); c.stroke();
+  fillGlowDot(c, obsX, cy, 4.5, p.green, 0.26, p.green, 1.8);
+  c.fillStyle='#fff'; c.beginPath(); c.arc(obsX,cy,2.2,0,TAU); c.fill();
+  c.fillStyle=p.green; c.fillText(T('m2CvObs'),obsX,cy+26);
   c.restore();
 }
 
