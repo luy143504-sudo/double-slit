@@ -87,6 +87,10 @@
     box-shadow:var(--sheet-shadow);
   }
   .mobile-below-stage .eq-section{padding-top:0; border-top:none;}
+  .mobile-below-stage .eq-hero{font-size:1.42rem;}
+  .mobile-below-stage .eq-hero.is-compact{font-size:1.20rem;}
+  .mobile-below-stage .eq-hero.is-stacked{font-size:1.24rem;}
+  .mobile-below-stage .eq-sub-item{font-size:.88rem;}
   .mobile-below-stage .preset-box{padding-top:12px; border-top:1px solid var(--hairline);}
 
   /* Collapsible Controls-Only Bottom Drawer (Zero Stage Cover; Reveal Equation/Presets on Collapse!) */

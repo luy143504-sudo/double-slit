@@ -27,6 +27,32 @@ export function frac(numHtml, denHtml) {
   return `<span class="eq-frac"><span class="num">${numHtml}</span><span class="den">${denHtml}</span></span>`;
 }
 
+export function op(sym) {
+  return `<span class="eq-op">${sym}</span>`;
+}
+
+export function fn(name) {
+  return `<span class="eq-fn">${name}</span>`;
+}
+
+export function eqBlock(heroHtml, subItems = [], opts = {}) {
+  const lines = Array.isArray(heroHtml) ? heroHtml : [heroHtml];
+  const heroCls = `eq-hero${opts.compact ? ' is-compact' : ''}${lines.length > 1 ? ' is-stacked' : ''}`;
+  const heroInner = lines.map(line => `<div class="eq-hero-line">${line}</div>`).join('');
+  let html = `<div class="${heroCls}">${heroInner}</div>`;
+  const cleanSubs = (subItems || []).filter(Boolean);
+  if (cleanSubs.length) {
+    const single = cleanSubs.length === 1 || opts.singleCol;
+    const itemsHtml = cleanSubs.map(item => {
+      const obj = typeof item === 'string' ? { html: item } : item;
+      const cls = `eq-sub-item${obj.wide ? ' is-wide' : ''}${obj.note ? ' is-note' : ''}`;
+      return `<div class="${cls}">${obj.html}</div>`;
+    }).join('');
+    html += `<div class="eq-sub-grid${single ? ' is-single' : ''}">${itemsHtml}</div>`;
+  }
+  return html;
+}
+
 export function syncEqHints() {
   const txt = isTouchOrNarrow() ? T('eqHintTouch') : T('eqHint');
   document.querySelectorAll('[data-i18n="eqHint"]').forEach(el => { el.innerHTML = txt; });

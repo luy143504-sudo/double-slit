@@ -63,12 +63,16 @@ function runStaticChecks() {
     execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
   }
 
-  // Ensure zero per-frame shadowBlur in live Canvas renderers (waves + electricity + particles)
-  for (const dir of ['src/labs/waves', 'src/labs/electricity', 'src/labs/particles']) {
+  // Ensure zero per-frame shadowBlur in live Canvas renderers (waves + electricity + particles + mechanics)
+  for (const dir of ['src/labs/waves', 'src/labs/electricity', 'src/labs/particles', 'src/labs/mechanics']) {
     for (const f of walkFiles(path.join(ROOT, dir), ['.js'])) {
       const txt = fs.readFileSync(f, 'utf8');
       assert(!/\bshadowBlur\b/.test(txt), `Found prohibited shadowBlur in ${path.relative(ROOT, f)}`);
     }
+  }
+  {
+    const mechKit = path.join(ROOT, 'src/render/mechanics-kit.js');
+    assert(!/\bshadowBlur\b/.test(fs.readFileSync(mechKit, 'utf8')), 'Found prohibited shadowBlur in src/render/mechanics-kit.js');
   }
 
   // Static ES module import/export audit
@@ -641,14 +645,228 @@ async function runBrowserQA(port) {
 
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/2.1` });
     await waitForApp();
+    const mech21 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('k1');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'k1 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_k1')).backdropFilter || 'none';
+      const inp = document.getElementById('sk1u');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk1u"].is-slider-linked');
+      const hudLit = !!document.getElementById('rk1s')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('bk1g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('bk1p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('bk1p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#k1Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vK1Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_k1 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      mech21.ok && mech21.docH === 880 && mech21.maxH === 880 && mech21.kpCount === 0 &&
+      mech21.dynBf === 'none' && mech21.eqLit && mech21.hudLit && mech21.ghostOn &&
+      mech21.spaceToggled && mech21.modes === 2 && mech21.views === 3 && mech21.presets === 4,
+      `Mechanics 2.1 QA failed: ${JSON.stringify(mech21)}`
+    );
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/3.1` });
+    await waitForApp();
+    const mech31 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('k2');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'k2 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_k2')).backdropFilter || 'none';
+      const inp = document.getElementById('sk2m1');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk2m1"].is-slider-linked');
+      const hudLit = !!document.getElementById('rk2p')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('bk2g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('bk2p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('bk2p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#k2Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vK2Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_k2 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      mech31.ok && mech31.docH === 880 && mech31.maxH === 880 && mech31.kpCount === 0 &&
+      mech31.dynBf === 'none' && mech31.eqLit && mech31.hudLit && mech31.ghostOn &&
+      mech31.spaceToggled && mech31.modes === 3 && mech31.views === 3 && mech31.presets === 4,
+      `Mechanics 3.1 QA failed: ${JSON.stringify(mech31)}`
+    );
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/4.1` });
+    await waitForApp();
+    const mech41 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('k3');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'k3 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_k3')).backdropFilter || 'none';
+      const inp = document.getElementById('sk3f1');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk3f1"].is-slider-linked');
+      const hudLit = !!document.getElementById('rk3m1')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('bk3g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('bk3p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('bk3p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#k3Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vK3Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_k3 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      mech41.ok && mech41.docH === 880 && mech41.maxH === 880 && mech41.kpCount === 0 &&
+      mech41.dynBf === 'none' && mech41.eqLit && mech41.hudLit && mech41.ghostOn &&
+      mech41.spaceToggled && mech41.modes === 2 && mech41.views === 3 && mech41.presets === 4,
+      `Mechanics 4.1 QA failed: ${JSON.stringify(mech41)}`
+    );
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/4.3` });
+    await waitForApp();
+    const mech43 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('k4');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'k4 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_k4')).backdropFilter || 'none';
+      const inp = document.getElementById('sk4rho');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk4rho"].is-slider-linked');
+      const hudLit = !!document.getElementById('rk4p')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('bk4g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('bk4p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('bk4p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#k4Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vK4Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_k4 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      mech43.ok && mech43.docH === 880 && mech43.maxH === 880 && mech43.kpCount === 0 &&
+      mech43.dynBf === 'none' && mech43.eqLit && mech43.hudLit && mech43.ghostOn &&
+      mech43.spaceToggled && mech43.modes === 2 && mech43.views === 3 && mech43.presets === 4,
+      `Mechanics 4.3 QA failed: ${JSON.stringify(mech43)}`
+    );
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/5.1` });
+    await waitForApp();
+    const mech51 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('k5');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'k5 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_k5')).backdropFilter || 'none';
+      const inp = document.getElementById('sk5f');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk5f"].is-slider-linked');
+      const hudLit = !!document.getElementById('rk5w')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('bk5g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('bk5p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('bk5p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#k5Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vK5Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_k5 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      mech51.ok && mech51.docH === 880 && mech51.maxH === 880 && mech51.kpCount === 0 &&
+      mech51.dynBf === 'none' && mech51.eqLit && mech51.hudLit && mech51.ghostOn &&
+      mech51.spaceToggled && mech51.modes === 2 && mech51.views === 3 && mech51.presets === 4,
+      `Mechanics 5.1 QA failed: ${JSON.stringify(mech51)}`
+    );
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/6.1` });
+    await waitForApp();
+    const mech61 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const mod = document.getElementById('k6');
+      if (!mod || !mod.classList.contains('active')) return { ok: false, reason: 'k6 not active' };
+      const docH = document.documentElement.scrollHeight;
+      const kpCount = document.querySelectorAll('.kp-box').length;
+      const dynBf = getComputedStyle(document.getElementById('dp_k6')).backdropFilter || 'none';
+      const inp = document.getElementById('sk6f');
+      inp.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }));
+      const eqLit = !!mod.querySelector('.eq-var[data-scrub="sk6f"].is-slider-linked');
+      const hudLit = !!document.getElementById('rk6x')?.closest('.hud-item')?.classList.contains('is-linked');
+      inp.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
+      const gBtn = document.getElementById('bk6g');
+      gBtn.click();
+      const ghostOn = gBtn.classList.contains('is-ghost-on');
+      gBtn.click();
+      const beforeSp = document.getElementById('bk6p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      const afterSp = document.getElementById('bk6p').getAttribute('aria-label');
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+      let modes = 0, views = 0, presets = 0, maxH = docH;
+      for (const m of mod.querySelectorAll('#k6Modes button')) { m.click(); modes++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const v of mod.querySelectorAll('#vK6Modes button')) { v.click(); views++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      for (const p of mod.querySelectorAll('#pre_k6 .preset-btn')) { p.click(); presets++; await wait(20); maxH = Math.max(maxH, document.documentElement.scrollHeight); }
+      return { ok: true, docH, maxH, kpCount, dynBf, eqLit, hudLit, ghostOn, spaceToggled: beforeSp !== afterSp, modes, views, presets };
+    })()`);
+    assert(
+      mech61.ok && mech61.docH === 880 && mech61.maxH === 880 && mech61.kpCount === 0 &&
+      mech61.dynBf === 'none' && mech61.eqLit && mech61.hudLit && mech61.ghostOn &&
+      mech61.spaceToggled && mech61.modes === 3 && mech61.views === 3 && mech61.presets === 4,
+      `Mechanics 6.1 QA failed: ${JSON.stringify(mech61)}`
+    );
+
     const elecDeep = await evalJS(`({
       hash: window.location.hash,
       isBpBody: document.body.classList.contains('is-blueprint-unit'),
       activeTabCode: document.querySelector('#tabBar .tab.active .code')?.textContent?.trim(),
       activeMod: document.querySelector('.module.active')?.id
     })`);
-    assert(elecDeep.hash === '#mechanics/2.1' && elecDeep.isBpBody && elecDeep.activeTabCode === '2.1',
-      `Deep link #mechanics/2.1 failed: ${JSON.stringify(elecDeep)}`);
+    assert(elecDeep.hash === '#mechanics/6.1' && !elecDeep.isBpBody && elecDeep.activeTabCode === '6.1' && elecDeep.activeMod === 'k6',
+      `Deep link #mechanics/6.1 failed: ${JSON.stringify(elecDeep)}`);
 
     await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#waves/8.3` });
     await waitForApp();
@@ -659,8 +877,19 @@ async function runBrowserQA(port) {
       const wait = ms => new Promise(r => setTimeout(r, ms));
       const tabBar = document.getElementById('tabBar');
       const noTabOverflow = tabBar ? tabBar.scrollWidth <= tabBar.clientWidth + 1 : false;
+      const wPrevBtn = document.getElementById('unitJumpPrev');
+      const wavesHasMechBtn = !!wPrevBtn && wPrevBtn.classList.contains('is-mech');
       const wBtn = document.getElementById('unitJumpBtn');
       const wavesHasElecBtn = !!wBtn && wBtn.classList.contains('is-elec');
+      wPrevBtn?.click();
+      await wait(80);
+      const toMechHash = window.location.hash;
+      const mBtn = document.getElementById('unitJumpBtn');
+      const mechHasWavesBtn = !!mBtn && mBtn.classList.contains('is-waves');
+      const noMechTabOverflow = tabBar ? tabBar.scrollWidth <= tabBar.clientWidth + 1 : false;
+      const mDocH = document.documentElement.scrollHeight;
+      mBtn?.click();
+      await wait(80);
       document.querySelector('#tabBar .tab[data-m="m3"]')?.click();
       await wait(60);
       const m3ViewBtn = document.querySelector('#m3 .view-seg button');
@@ -668,7 +897,7 @@ async function runBrowserQA(port) {
       const m3Thumb = document.querySelector('#m3 .view-seg .seg-thumb');
       const m3ThumbBf = m3Thumb ? (getComputedStyle(m3Thumb).backdropFilter || 'none') : '';
       const m3ThumbAfterDisp = m3Thumb ? getComputedStyle(m3Thumb, '::after').display : '';
-      wBtn?.click();
+      document.getElementById('unitJumpBtn')?.click();
       await wait(80);
       const toElecHash = window.location.hash;
       const eBtn = document.getElementById('unitJumpBtn');
@@ -694,13 +923,17 @@ async function runBrowserQA(port) {
       const backWavesHash = window.location.hash;
       const wDocH = document.documentElement.scrollHeight;
       return {
-        noTabOverflow, wavesHasElecBtn, toElecHash, elecHasWavesBtn, elecHasPartBtn,
+        noTabOverflow, wavesHasMechBtn, toMechHash, mechHasWavesBtn, noMechTabOverflow, mDocH,
+        wavesHasElecBtn, toElecHash, elecHasWavesBtn, elecHasPartBtn,
         noElecTabOverflow, eDocH, toPartHash, partHasElecBtn, pDocH, backWavesHash, wDocH,
         m3Counter, m3ThumbBf, m3ThumbAfterDisp, e6Counter
       };
     })()`);
     assert(
-      jumpAndViewUi.noTabOverflow && jumpAndViewUi.wavesHasElecBtn &&
+      jumpAndViewUi.noTabOverflow && jumpAndViewUi.wavesHasMechBtn &&
+      jumpAndViewUi.toMechHash.startsWith('#mechanics/') && jumpAndViewUi.mechHasWavesBtn &&
+      jumpAndViewUi.noMechTabOverflow && jumpAndViewUi.mDocH === 880 &&
+      jumpAndViewUi.wavesHasElecBtn &&
       jumpAndViewUi.toElecHash.startsWith('#electricity/') && jumpAndViewUi.elecHasWavesBtn &&
       jumpAndViewUi.elecHasPartBtn && jumpAndViewUi.noElecTabOverflow &&
       jumpAndViewUi.eDocH === 880 && jumpAndViewUi.toPartHash.startsWith('#particles/') &&
@@ -1011,10 +1244,190 @@ async function runBrowserQA(port) {
     assert(mobP2.overflow === 0 && mobP2.hasBtn && mobP2.openPad >= mobP2.insH && mobP2.openCleared && mobP2.peekPad === 70 && mobP2.peekCleared,
       `Mobile #particles/11.2 check failed: ${JSON.stringify(mobP2)}`);
 
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/2.1` });
+    await waitForApp();
+    const mobK1 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#k1 .sheet-detent-btn');
+      const ins = document.querySelector('#k1 .inspector');
+      const below = document.querySelector('#k1 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobK1.overflow === 0 && mobK1.hasBtn && mobK1.openPad >= mobK1.insH && mobK1.openCleared && mobK1.peekPad === 70 && mobK1.peekCleared,
+      `Mobile #mechanics/2.1 check failed: ${JSON.stringify(mobK1)}`);
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/3.1` });
+    await waitForApp();
+    const mobK2 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#k2 .sheet-detent-btn');
+      const ins = document.querySelector('#k2 .inspector');
+      const below = document.querySelector('#k2 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobK2.overflow === 0 && mobK2.hasBtn && mobK2.openPad >= mobK2.insH && mobK2.openCleared && mobK2.peekPad === 70 && mobK2.peekCleared,
+      `Mobile #mechanics/3.1 check failed: ${JSON.stringify(mobK2)}`);
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/4.1` });
+    await waitForApp();
+    const mobK3 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#k3 .sheet-detent-btn');
+      const ins = document.querySelector('#k3 .inspector');
+      const below = document.querySelector('#k3 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobK3.overflow === 0 && mobK3.hasBtn && mobK3.openPad >= mobK3.insH && mobK3.openCleared && mobK3.peekPad === 70 && mobK3.peekCleared,
+      `Mobile #mechanics/4.1 check failed: ${JSON.stringify(mobK3)}`);
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/4.3` });
+    await waitForApp();
+    const mobK4 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#k4 .sheet-detent-btn');
+      const ins = document.querySelector('#k4 .inspector');
+      const below = document.querySelector('#k4 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobK4.overflow === 0 && mobK4.hasBtn && mobK4.openPad >= mobK4.insH && mobK4.openCleared && mobK4.peekPad === 70 && mobK4.peekCleared,
+      `Mobile #mechanics/4.3 check failed: ${JSON.stringify(mobK4)}`);
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/5.1` });
+    await waitForApp();
+    const mobK5 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#k5 .sheet-detent-btn');
+      const ins = document.querySelector('#k5 .inspector');
+      const below = document.querySelector('#k5 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobK5.overflow === 0 && mobK5.hasBtn && mobK5.openPad >= mobK5.insH && mobK5.openCleared && mobK5.peekPad === 70 && mobK5.peekCleared,
+      `Mobile #mechanics/5.1 check failed: ${JSON.stringify(mobK5)}`);
+
+    await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/6.1` });
+    await waitForApp();
+    const mobK6 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      window.dispatchEvent(new Event('resize'));
+      await wait(120);
+      const overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const btn = document.querySelector('#k6 .sheet-detent-btn');
+      const ins = document.querySelector('#k6 .inspector');
+      const below = document.querySelector('#k6 .mobile-below-stage');
+      if (ins?.classList.contains('is-peek')) {
+        btn?.click();
+        await wait(320);
+      }
+      const openPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(120);
+      const openCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      btn?.click();
+      await wait(340);
+      const peekPad = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mob-sheet-pad'), 10);
+      window.scrollTo({ top: 99999, behavior: 'instant' });
+      await wait(60);
+      const peekCleared = below && ins ? below.getBoundingClientRect().bottom <= ins.getBoundingClientRect().top + 2 : false;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return { overflow, hasBtn: !!btn, openPad, openCleared, peekPad, insH: ins?.offsetHeight || 0, peekCleared };
+    })()`);
+    assert(mobK6.overflow === 0 && mobK6.hasBtn && mobK6.openPad >= mobK6.insH && mobK6.openCleared && mobK6.peekPad === 70 && mobK6.peekCleared,
+      `Mobile #mechanics/6.1 check failed: ${JSON.stringify(mobK6)}`);
+
     assert(errors.length === 0, `Browser errors detected: ${errors.join(' | ')}`);
     assert(failedHttp.length === 0, `HTTP >=400 errors: ${failedHttp.join(' | ')}`);
 
-    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, part111, part112, elecDeep, deepHash, jumpAndViewUi, mob, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6, mobP1, mobP2 };
+    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, part111, part112, mech21, mech31, mech41, mech43, mech51, mech61, elecDeep, deepHash, jumpAndViewUi, mob, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6, mobP1, mobP2, mobK1, mobK2, mobK3, mobK4, mobK5, mobK6 };
   } finally {
     cdp.close();
     const exited = new Promise(r => chrome.once('exit', r));

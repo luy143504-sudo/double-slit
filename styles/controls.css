@@ -7,6 +7,7 @@
   touch-action:pan-y;
 }
 .seg.wrap-4{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:3px;}
+.seg.hidden{display:none;}
 .seg .seg-thumb{
   position:absolute; top:3.5px; left:0; border-radius:11.5px;
   pointer-events:none; z-index:1;

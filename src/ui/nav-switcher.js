@@ -266,13 +266,28 @@ export function syncBlueprintLabels() {
 const LIGHTNING_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9h4.5l-1 5.5L12.5 7H8l1-5.5z"/></svg>';
 const WAVE_SVG = '<svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7c2.2-6 4.4-6 6.6 0s4.4 6 6.6 0 3.3-4.5 4.8-3"/></svg>';
 const ATOM_SVG = '<svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="7" r="1.4" fill="currentColor"/><ellipse cx="10" cy="7" rx="7" ry="4"/></svg>';
+const MECH_SVG = '<svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M2 11.5C6.5 2 12 2 18 11.5"/></svg>';
 
 export function syncUnitJumpLabel() {
+  const prevBtn = $('unitJumpPrev');
   const btn = $('unitJumpBtn');
   const nextBtn = $('unitJumpNext');
   const isZh = APP.lang === 'zh';
+  if (prevBtn && APP.activeUnitId === 'waves') {
+    const label = isZh ? '力学' : 'Mech';
+    prevBtn.innerHTML = `<span class="jump-arrow is-back" aria-hidden="true">←</span>${MECH_SVG}<span>${label}</span>`;
+    const tip = isZh ? '前往力学与固体材料 (Topic 1–6)' : 'Jump to Mechanics & Materials (Topic 1–6)';
+    prevBtn.title = tip;
+    prevBtn.setAttribute('aria-label', tip);
+  }
   if (btn) {
-    if (APP.activeUnitId === 'waves') {
+    if (APP.activeUnitId === 'mechanics') {
+      const label = isZh ? '波动' : 'Waves';
+      btn.innerHTML = `${WAVE_SVG}<span>${label}</span><span class="jump-arrow" aria-hidden="true">→</span>`;
+      const tip = isZh ? '前往波动与叠加 (Topic 7–8)' : 'Jump to Waves & Superposition (Topic 7–8)';
+      btn.title = tip;
+      btn.setAttribute('aria-label', tip);
+    } else if (APP.activeUnitId === 'waves') {
       const label = isZh ? '电学' : 'Electricity';
       btn.innerHTML = `${LIGHTNING_SVG}<span>${label}</span><span class="jump-arrow" aria-hidden="true">→</span>`;
       const tip = isZh ? '前往电学与直流电路 (Topic 9–10)' : 'Jump to Electricity & D.C. Circuits (Topic 9–10)';
@@ -319,9 +334,13 @@ function renderUnitJumpPill(unit) {
   const tabBar = $('tabBar');
   const wrap = tabBar?.parentElement;
   if (!wrap) return;
+  wrap.querySelector('#unitJumpPrev')?.remove();
   wrap.querySelector('#unitJumpBtn')?.remove();
   wrap.querySelector('#unitJumpNext')?.remove();
-  if (unit.id === 'waves') {
+  if (unit.id === 'mechanics') {
+    makeJumpPill('unitJumpBtn', 'is-waves', 'waves', null, wrap);
+  } else if (unit.id === 'waves') {
+    makeJumpPill('unitJumpPrev', 'is-mech', 'mechanics', tabBar, wrap);
     makeJumpPill('unitJumpBtn', 'is-elec', 'electricity', null, wrap);
   } else if (unit.id === 'electricity') {
     makeJumpPill('unitJumpBtn', 'is-waves', 'waves', tabBar, wrap);
