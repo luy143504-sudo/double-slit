@@ -241,7 +241,7 @@ export const WAVES_STATE_DEFAULTS = {
   m3Mode: "two", view3: "bench", a3: 35, a32: 90, emIdx: 3, emCustom: false,
   m4Mode: "string", view4: "live", n4: 1, l4: 60, lam4: 40, l4Res: 18, sup4: true, x4: 0.25, y4: 0.75,
   view5: "gap", w5: 3.0, l5: 3.0,
-  view6: "bench", m6Mode: "double", l6: 550, a6: 1.0, b6: 0.15, D6: 2.0, probeY6: 0.5, coh6: true, ar6: 1.0,
+  view6: "bench", m6Mode: "double", l6: 550, a6: 1.0, b6: 0.15, D6: 2.0, probeY6: 0.5, m6Span: 30, coh6: true, ar6: 1.0,
   m7Mode: "mono", view7: "angle", N7: 500, l7: 550, D7: 1.5, selOrd7: 1
 };
 
@@ -251,7 +251,7 @@ export const WAVES_SPRING_SEEDS = [
   ["a3", 35], ["a32", 90], ["m3Three", 0],
   ["n4", 1], ["l4", 60], ["lam4", 40], ["l4Res", 18], ["pluck4", 0], ["x4", 0.25], ["y4", 0.75],
   ["w5", 3.0], ["l5", 3.0],
-  ["l6", 550], ["a6", 1.0], ["b6", 0.15], ["D6", 2.0], ["probeY6", 0.5], ["ar6", 1.0],
+  ["l6", 550], ["a6", 1.0], ["b6", 0.15], ["D6", 2.0], ["probeY6", 0.5], ["m6Span", 30], ["ar6", 1.0],
   ["N7", 500], ["l7", 550], ["D7", 1.5]
 ];
 
@@ -308,9 +308,9 @@ export const WAVES_PRESETS={
   ],
   m6:[
     {en:'He-Ne Red 630nm', zh:'氦氖红光 630 nm', sub:'Double-slit · a = 0.8 · b = 0.12 mm', subZh:'双缝干涉 · a = 0.8 · b = 0.12 mm', modeBox:'m6Modes', mode:'double', viewBox:'v6Modes', view:'bench', chk:{chk6coh:['coh6',true]},
-      vals:{l6:['s6l',630], a6:['s6a',0.8], b6:['s6b',0.12], D6:['s6D',2.0], ar6:['s6ar',1.0]}},
+      vals:{l6:['s6l',630], a6:['s6a',0.8], b6:['s6b',0.12], D6:['s6D',2.0], ar6:['s6ar',1.0]}, extra:(S)=>{S.m6Span=30;}},
     {en:'Single-Slit Diffraction', zh:'单缝衍射对比', sub:'Central max = 2× side width', subZh:'中央亮纹最宽（2× 侧纹宽）', modeBox:'m6Modes', mode:'single', viewBox:'v6Modes', view:'bench', chk:{chk6coh:['coh6',true]},
-      vals:{l6:['s6l',530], b6:['s6b',0.15], D6:['s6D',2.0]}},
+      vals:{l6:['s6l',530], b6:['s6b',0.15], D6:['s6D',2.0]}, extra:(S)=>{S.m6Span=30;}},
     {en:'Incoherent Test', zh:'非相干波源对比', sub:'Random phase · y–t', subZh:'相位随机漂移 · 条纹消失', modeBox:'m6Modes', mode:'double', viewBox:'v6Modes', view:'super', chk:{chk6coh:['coh6',false]},
       vals:{l6:['s6l',550], a6:['s6a',1.0], b6:['s6b',0.15], D6:['s6D',2.0], ar6:['s6ar',1.0]}},
     {en:'Wavefronts & Gap b', zh:'双缝波前与开口 b', sub:'Narrow b spreads wider', subZh:'清晰波前 · 窄开口强扩散', modeBox:'m6Modes', mode:'double', viewBox:'v6Modes', view:'ripple', chk:{chk6coh:['coh6',true]},
@@ -350,7 +350,7 @@ export const WAVES_EQ_VAR_META={
   s5w:{key:'w5', sens:0.07, parse:v=>Math.round(v*2)/2},
   s5l:{key:'l5', sens:0.04, parse:v=>Math.round(v*5)/5},
   s6l:{key:'l6', sens:2, parse:v=>Math.round(v/10)*10},
-  s6a:{key:'a6', sens:0.02, parse:v=>Math.round(v*10)/10},
+  s6a:{key:'a6', sens:0.01, parse:v=>Math.round(v*20)/20},
   s6b:{key:'b6', sens:0.0025, parse:v=>Math.round(v*100)/100},
   s6D:{key:'D6', sens:0.03, parse:v=>Math.round(v*10)/10},
   s6ar:{key:'ar6', sens:0.008, parse:v=>Math.round(v*20)/20},

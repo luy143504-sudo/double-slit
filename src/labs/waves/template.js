@@ -402,9 +402,9 @@ export const WAVES_HTML = `
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblL">Wavelength λ</span><span class="ctrl-val" id="v6l">550 nm</span></div>
           <div class="t-track"><input type="range" id="s6l" min="400" max="700" step="10" value="550"></div>
         </div>
-        <div class="ctrl m6-dbl" data-detents="0.5,1,2">
-          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblA">Slit separation a</span><span class="ctrl-val" id="v6a">1.0 mm</span></div>
-          <div class="t-track"><input type="range" id="s6a" min="0.2" max="3" step="0.1" value="1"></div>
+        <div class="ctrl m6-dbl" data-detents="0.5,1,1.5,2">
+          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblA">Slit separation a</span><span class="ctrl-val" id="v6a">1.00 mm</span></div>
+          <div class="t-track"><input type="range" id="s6a" min="0.2" max="2" step="0.05" value="1"></div>
         </div>
         <div class="ctrl m6-b" data-detents="0.08,0.15,0.25">
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblB">Slit width b</span><span class="ctrl-val" id="v6b">0.15 mm</span></div>
