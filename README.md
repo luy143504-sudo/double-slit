@@ -9,6 +9,7 @@
 [![Syllabus](https://img.shields.io/badge/CIE_9702-2025--2027_Topics_1--11-10b981?style=for-the-badge)](./PROJECT_WHITEPAPER.md)
 [![Architecture](https://img.shields.io/badge/Architecture-Native_ES_Modules-6366f1?style=for-the-badge&logo=javascript&logoColor=white)](./index.html)
 [![Bilingual](https://img.shields.io/badge/Language-EN_%7C_%E4%B8%AD%E6%96%87-f59e0b?style=for-the-badge)](https://ziangqwq.github.io/double-slit/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-94a3b8?style=for-the-badge)](./LICENSE)
 
 **[🚀 Open Live Studio / 在线直接体验](https://ziangqwq.github.io/double-slit/)** · **[📘 Full Technical Whitepaper / 完整技术白皮书](./PROJECT_WHITEPAPER.md)**
 
@@ -144,8 +145,9 @@ double-slit/
 ├── scripts/
 │   └── qa.mjs                   # Zero-dependency static + Headless Chrome CDP full regression suite
 ├── legacy/                      # Archived Streamlit companion (app.py & requirements.txt)
+├── LICENSE                      # MIT License
 ├── README.md                    # Project overview, syllabus matrix & quick start
-└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (v7.6 architecture, physics & QA logs)
+└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (v7.7 architecture, physics & QA logs)
 ```
 
 ---

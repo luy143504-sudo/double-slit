@@ -901,7 +901,7 @@ button.act svg{width:14px; height:14px;}
 .inspector{
   height:100%; min-height:0;
   border-radius:28px;
-  padding:20px 20px 18px;
+  padding:20px 20px 10px;
   background:var(--sheet);
   box-shadow:var(--sheet-shadow);
   display:flex; flex-direction:column; gap:16px;
@@ -911,6 +911,26 @@ button.act svg{width:14px; height:14px;}
 }
 .inspector::-webkit-scrollbar{display:none;}
 .inspector > .preset-box{margin-top:auto;}
+.studio-credit{
+  display:flex; justify-content:flex-end; align-items:center;
+  margin-top:-8px; flex:0 0 auto;
+}
+.studio-credit-link{
+  display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+  font:600 11.5px/1 var(--font-mono); letter-spacing:.025em;
+  color:var(--ink-2); opacity:.72; text-decoration:none;
+  padding:4px 8px; border-radius:999px;
+  border:1px solid var(--hairline);
+  background:color-mix(in srgb, var(--ink) 3.5%, transparent);
+  transition:opacity .2s ease, color .2s ease, border-color .2s ease, background-color .2s ease;
+}
+.studio-credit-link svg{width:13px; height:13px; flex:0 0 auto; opacity:.92;}
+.studio-credit-link:hover, .studio-credit-link:focus-visible{
+  opacity:1; color:var(--phys-text, var(--phys));
+  border-color:color-mix(in srgb, var(--phys) 35%, transparent);
+  background:color-mix(in srgb, var(--phys) 8%, transparent);
+  text-decoration:none;
+}
 
 
 /* ---------- Editorial Swiss Ruled Equation Ledger (Unboxed · Crisp Hierarchy) ---------- */

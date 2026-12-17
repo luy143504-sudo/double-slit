@@ -1,10 +1,10 @@
 # CIE AS Physics (9702) Interactive Studio 项目白皮书
 
-> **文档版本**：v7.4（**「Atelier · 精密工坊」视觉与交互升级：5 套工坊材质 + 液态玻璃光场 + 物理状态灵动岛 v2 + 平板自适应居中/移动端可拖底栏 + 老画布工业级硬件视觉统一** · 线上已发布基线 `v6.12` / Commit `57b947e` + PR #7，本地工作区已完成 `v7.4` 全量验收）  
+> **文档版本**：v7.7（**11.1 $\beta+\nu$ 共享能量与速率差异 + 8.1 定波长共振管 + 4.1 竖直力校准 + 7.5 真 3D 偏振 + 8.3 开口宽 $b$ 与单缝对照 + `Crafted by ziang & qwq` 署名微标 + CSP 内容安全策略 + MIT 开源协议** · 上游已合并基线 PR #7 `3bcf544` / `v7.4`，本次同步发布 `v7.7` 并提交 PR #8）  
 > **适用考纲**：Cambridge International AS & A Level Physics (9702) 2025–2027 Syllabus — Topics 1–11（Waves & Superposition · Electricity & D.C. Circuits · Particle Physics · Mechanics & Materials）  
 > **在线体验（GitHub Pages）**：<https://ziangqwq.github.io/double-slit/>  
 > **上游仓库**：<https://github.com/luy143504-sudo/double-slit>  
-> **文档定位**：本文档与当前代码库（`feat/mechanics-as-complete` · `v7.6`）保持 100% 同步，系统阐述多学科架构定位、CIE 9702 全考纲覆盖与超纲红线、四大单元 **21 个全实操交互实验室（63 个考纲子视图、84 组双语预设、0 残余蓝图）** 的物理模型、Apple iOS 26 液态玻璃光学与 visionOS 烟熏玻璃视图栏架构、本地零构建运行与端到端 Chrome CDP 自动化回归基线。
+> **文档定位**：本文档与当前代码库（`feat/mechanics-as-complete` · `v7.7`）保持 100% 同步，系统阐述多学科架构定位、CIE 9702 全考纲覆盖与超纲红线、四大单元 **21 个全实操交互实验室（63 个考纲子视图、84 组双语预设、0 残余蓝图）** 的物理模型、Apple iOS 26 液态玻璃光学与 visionOS 烟熏玻璃视图栏架构、本地零构建运行与端到端 Chrome CDP 自动化回归基线。
 
 ---
 
@@ -23,11 +23,12 @@
 ```text
 double-slit/
 ├── .git/                         # 完整 Git 版本库（保留上游提交历史与独立 PR 分支）
-├── index.html                    # 精简应用外壳：顶栏品牌切换器、舞台容器与 Snell SVG 滤镜
+├── index.html                    # 精简应用外壳：CSP & Referrer 安全策略、顶栏品牌切换器、舞台容器与 Snell SVG 滤镜
 ├── Open_Physics_Studio.app/      # macOS 原生静默启动器（绕开 Terminal/Oh My Zsh，no-store HTTP）
 ├── Open_Physics_Studio.command   # Terminal 版 macOS 双击启动器（自动分配 8097+ 空闲端口）
+├── LICENSE                       # MIT 开源协议（Copyright (c) 2026 ziang & qwq）
 ├── README.md                     # GitHub 项目主页说明（四单元全景、交互速查、快速运行与结构）
-├── PROJECT_WHITEPAPER.md         # 本项目技术白皮书（v6.11 全同步）
+├── PROJECT_WHITEPAPER.md         # 本项目技术白皮书（v7.7 全同步）
 ├── styles/                       # 模块化 CSS（5 个文件）
 │   ├── tokens.css                # 设计令牌、亮/暗主题变量、双层环境色光晕与 Safari 回退
 │   ├── liquid-glass.css          # 水珠(.lg-drop)、锁相胶囊(.tab-pill/.seg-thumb)与折射材质
@@ -42,7 +43,7 @@ double-slit/
 │   ├── render/                   # Canvas 绘图原语（5 文件，全链路零 shadowBlur）：
 │   │                             #   palette / instruments / circuit-kit / graph-kit / mechanics-kit
 │   └── labs/                     # 按 CIE 9702 AS 单元拆分的实验模块
-│       ├── waves/                # Topic 7 & 8（7 实操 · 20 视图 · 28 预设 · 完结，11 文件）
+│       ├── waves/                # Topic 7 & 8（7 实操 · 21 视图 · 28 预设 · 完结，11 文件）
 │       ├── electricity/          # Topic 9 & 10（6 实操 · 18 视图 · 24 预设 · 完结，9 文件）
 │       ├── particles/            # Topic 11（2 实操 · 6 视图 · 8 预设 · 完结，5 文件）
 │       └── mechanics/            # Topic 1–6（6 实操 · 18 视图 · 24 预设 · 完结，9 文件）
@@ -75,9 +76,9 @@ double-slit/
 
 ### 3.1 四单元交付进度与全考纲覆盖对照表
 
-#### 交付进度速览（截至 `v7.6`）
+#### 交付进度速览（截至 `v7.7`）
 
-| 单元 | Hash 路由 | 线上状态（`v7.5` · `299a84c`） | 本地状态（`v7.6`） | 已上线实操 / 子视图 / 预设 | 待建蓝图 |
+| 单元 | Hash 路由 | 线上基线（上游 PR #7 · `3bcf544` / `v7.4`） | 当前版本（`v7.7` · PR #8） | 已上线实操 / 子视图 / 预设 | 待建蓝图 |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | **Waves & Superposition** (T7–8) | `#waves` | 已上线 · 含定 $\lambda$ 共振管 | 已上线 · 升级 `7.5` 真 3D & `8.3` 单缝/开口 `b` | 7 节 · 21 视图 · 28 预设 | 无 |
 | **Electricity & D.C. Circuits** (T9–10) | `#electricity` | 已上线 · 完结 | 已上线 · 完结 | 6 节 · 18 视图 · 24 预设 | 无 |
@@ -531,3 +532,13 @@ flowchart TD
   2. **P 点本质对比**：单缝模式下于视图 2 绘制来自同一单缝波前的 **5 列惠更斯子波相位错位叠加**，呼应教学对比图本质区别；
   3. **右半平面精简波前**：`Wavefronts` 视图改为左侧平面波入射金属双缝/单缝挡板 + 仅在右侧半平面清晰扩散约 7–10 个波长的波峰/波谷弧线，缝宽 `b` 直接控制衍射张角 $\pm\theta_{\text{spread}}$ 与重叠干涉区域，仅渲染主级次腹/节线（`|k| ≤ 2`）告别满屏杂线；
 - **验收**：经 Desktop `1366×880`（`7.5` 默认与旋转视角、`8.3` 双缝/单缝光具座与波前模型）及 Mobile `390×844` 实拍目视核验，[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增 `ds83` 与 `mobM6` 断言全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`）。
+
+### 8.25 品牌署名、CSP 内容安全策略与 MIT 开源协议（`v7.7`）
+- **跨端 `Crafted by ziang & qwq` GitHub 署名微标（[src/ui/mobile-sheet.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/mobile-sheet.js)、[styles/layout.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/layout.css)、[styles/mobile.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/mobile.css)）**：
+  - 桌面端与平板端置于右侧检查器 `.inspector` 最底角右下角（`11.5px` 等宽克制胶囊 + GitHub Mark SVG 图标，单行 `white-space: nowrap` 直达仓库 `https://github.com/ziangqwq/double-slit`）；
+  - 移动端（`<=640px`）自动隐藏检查器底角署名，分别在 `⋯` 设置菜单（`#mobSettingsPop`）底栏与底部选课面板（`#mobLabPicker`）底缘展示同款居中/右对齐胶囊，兼顾极简净空与多端可达性；
+- **浏览器内容安全策略（CSP）与 Referrer 加固（[index.html](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/index.html#L5-L7)）**：
+  - 添加 `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">` 与 `<meta name="referrer" content="strict-origin-when-cross-origin">`，全面封堵外域脚本注入与 `<object>` 插件风险，同时兼容液态玻璃 SVG 折射贴图的 Canvas PNG `data:` URI 与零内联 `<script>` 架构；
+- **MIT 开源协议与主页同步（[LICENSE](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/LICENSE)、[README.md](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/README.md)）**：
+  - 根目录新增标准 MIT `LICENSE`（`Copyright (c) 2026 ziang & qwq (ziangqwq)`），并在 [README.md](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/README.md) 顶部徽章栏与目录树同步标注；
+- **全量回归验收**：[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 全绿通过（`58` 个 JS/MJS 文件、`434` 条导入导出校验、退出码 `0`、`ok: true`），桌面端 `1366×880` 与移动端 `320–430px` 零 CSP/控制台报错、零溢出，并经双端实拍截图核验署名胶囊单行无换行与无遮挡。

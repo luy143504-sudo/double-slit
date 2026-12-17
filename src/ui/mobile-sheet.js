@@ -95,6 +95,10 @@ const MOB_VIEW_SHORT = {
 
 const EXPAND_ICO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="10 2.5 13.5 2.5 13.5 6"/><polyline points="6 13.5 2.5 13.5 2.5 10"/><line x1="13.2" y1="2.8" x2="9.4" y2="6.6"/><line x1="2.8" y1="13.2" x2="6.6" y2="9.4"/></svg>';
 const RESTORE_ICO = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9.5 6.5 9.5 3"/><polyline points="9.5 6.5 13 6.5"/><polyline points="6.5 9.5 6.5 13"/><polyline points="6.5 9.5 3 9.5"/><line x1="9.7" y1="6.3" x2="13.5" y2="2.5"/><line x1="6.3" y1="9.7" x2="2.5" y2="13.5"/></svg>';
+const STUDIO_REPO_URL = 'https://github.com/ziangqwq/double-slit';
+const GITHUB_ICO = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0.5a7.5 7.5 0 0 0-2.37 14.62c.38.07.52-.16.52-.36v-1.28c-2.1.46-2.54-.89-2.54-.89-.34-.87-.84-1.1-.84-1.1-.68-.47.05-.46.05-.46.76.05 1.16.78 1.16.78.67 1.15 1.76.82 2.19.63.07-.49.26-.82.48-1.01-1.68-.19-3.44-.84-3.44-3.73 0-.82.29-1.5.78-2.03-.08-.19-.34-.96.07-2 0 0 .64-.2 2.08.78a7.2 7.2 0 0 1 3.78 0c1.44-.98 2.08-.78 2.08-.78.41 1.04.15 1.81.07 2 .49.53.78 1.21.78 2.03 0 2.9-1.77 3.54-3.45 3.72.27.23.51.69.51 1.39v2.06c0 .2.14.43.52.36A7.5 7.5 0 0 0 8 .5Z"/></svg>';
+const buildCreditLinkHTML = (extraClass = '') =>
+  `<a class="studio-credit-link${extraClass ? ' ' + extraClass : ''}" href="${STUDIO_REPO_URL}" target="_blank" rel="noopener noreferrer" aria-label="Crafted by ziang & qwq — GitHub">${GITHUB_ICO}<span>Crafted by ziang &amp; qwq</span></a>`;
 
 const isMobileViewport = () => window.innerWidth <= 640;
 
@@ -418,6 +422,7 @@ function renderMobLabPicker(instantThumb = false) {
       ${unitBtns}
     </div>
     <div class="mob-pk-list">${groupsHtml}</div>
+    <div class="mob-pk-credit">${buildCreditLinkHTML()}</div>
   `;
 
   bindPickerPullToClose(sheet);
@@ -510,6 +515,7 @@ function renderMobSettingsPopover() {
       <span class="mob-set-lbl">${isZh ? '专注大画布' : 'Canvas Focus'}</span>
       <span class="mob-set-val">${mobFocus ? (isZh ? '退出' : 'Exit') : (isZh ? '开启' : 'Expand')}</span>
     </button>
+    <div class="mob-set-credit">${buildCreditLinkHTML()}</div>
   `;
 
   pop.querySelectorAll('.mob-skin-btn').forEach(btn => {
@@ -601,6 +607,12 @@ function hydrateInspectorMobileDock(ins) {
 
   ins.appendChild(tabBar);
   ins.appendChild(body);
+  if (!ins.querySelector('.studio-credit')) {
+    const credit = document.createElement('div');
+    credit.className = 'studio-credit';
+    credit.innerHTML = buildCreditLinkHTML();
+    ins.appendChild(credit);
+  }
 
   // Horizontal swipe gesture on .mob-dock-body -> switch Controls <-> Formula <-> Presets
   // Strictly ignores interactions starting on sliders, seg pills, EM bar, or scrubbable equations!
