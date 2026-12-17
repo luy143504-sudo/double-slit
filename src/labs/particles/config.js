@@ -120,11 +120,11 @@ export const PART_I18N_EN = {
   p1RoPeak: 'Total Energy',
   p1RoSpeed: 'β Speed',
   p1RoSpecType: 'Distribution',
-  p1DynScat: 'Most α pass straight through; rare large deflections prove a small, dense + nucleus · Drag b',
-  p1DynPlum: 'Plum pudding model predicted < 1° deflection — Rutherford backscattering > 90° disproved it',
-  p1DynDec: 'Nucleon number A & proton number/charge Z are strictly conserved · γ changes neither',
-  p1DynSpec: 'Constant E_total shared by β⁻ & ν̄ₑ — varying β⁻ speeds · Drag plot',
-  p1DynSpecP: 'Constant E_total shared by β⁺ & νₑ — varying β⁺ speeds · Drag plot',
+  p1DynScat: 'Large α deflections prove dense + nucleus · Drag b',
+  p1DynPlum: 'Plum pudding <1° vs >90° backscattering',
+  p1DynDec: 'A & Z conserved · γ changes neither',
+  p1DynSpec: 'Constant E_tot shared by β⁻ & ν̄ₑ · Drag plot',
+  p1DynSpecP: 'Constant E_tot shared by β⁺ & νₑ · Drag plot',
   p2BtnBar: 'Baryon (qqq)',
   p2BtnMes: 'Meson (q q̄)',
   p2BtnBm: 'β⁻ (d → u)',
@@ -151,10 +151,10 @@ export const PART_I18N_EN = {
   p2RoRule: 'Strong Force',
   p2RoProps: 'Syllabus Scope',
   p2RoFund: 'Fundamental?',
-  p2DynBuild: 'Click any quark orb on canvas or adjust sliders · Combine u, d, s & antiquarks',
-  p2DynBetaM: 'β⁻ decay: neutron (udd) → proton (uud) via d → u + β⁻ + ν̄ₑ · Charge conserved',
-  p2DynBetaP: 'β⁺ decay: proton (uud) → neutron (udd) via u → d + β⁺ + νₑ · Charge conserved',
-  p2DynTable: 'Click any card to inspect quark charges or lepton/hadron rules'
+  p2DynBuild: 'Click quark orbs or sliders · Combine u, d, s',
+  p2DynBetaM: 'β⁻: udd → uud (d → u + β⁻ + ν̄ₑ)',
+  p2DynBetaP: 'β⁺: uud → udd (u → d + β⁺ + νₑ)',
+  p2DynTable: 'Click card for quark charge or lepton rules'
 };
 
 export const PART_I18N_ZH = {
@@ -193,11 +193,11 @@ export const PART_I18N_ZH = {
   p1RoPeak: '释放总能量',
   p1RoSpeed: 'β 相对速率',
   p1RoSpecType: '能谱类型',
-  p1DynScat: '绝大多数直穿（原子极空旷），极少数大角度弹回（小而致密的正电核）· 可上下拖动 b',
-  p1DynPlum: '汤姆孙枣糕模型预言偏转角 < 1°，卢瑟福 > 90° 大角度反散射彻底推翻了它',
-  p1DynDec: '任何核衰变前后核子数 A 与质子/电荷数 Z 严格守恒 · γ 辐射不改变 A 与 Z',
-  p1DynSpec: '每次衰变释放总能恒定，β⁻ 与反中微子 ν̄ₑ 随机分摊能量导致速率各异 · 可拖动图像',
-  p1DynSpecP: 'β⁺ 衰变总能恒定，由 β⁺ 与中微子 νₑ 共同分摊：E_β 越高，速率越快、E_ν 越小',
+  p1DynScat: 'α 大角反散射证正电核 · 可上下拖瞄准距 b',
+  p1DynPlum: '枣糕预言 <1° vs 卢瑟福 >90° 大角散射证伪',
+  p1DynDec: '核衰变 A 与 Z 严格守恒 · γ 不改变 A 与 Z',
+  p1DynSpec: '总能恒定由 β⁻ 与 ν̄ₑ 分摊导致速率各异 · 拖图',
+  p1DynSpecP: '总能恒定由 β⁺ 与 νₑ 分摊：Eβ 越高速率越快',
   p2BtnBar: '重子 (qqq)',
   p2BtnMes: '介子 (q q̄)',
   p2BtnBm: 'β⁻ (d → u)',
@@ -224,10 +224,10 @@ export const PART_I18N_ZH = {
   p2RoRule: '强相互作用',
   p2RoProps: '9702 考纲范围',
   p2RoFund: '是否基本粒子',
-  p2DynBuild: '点击画布中任意夸克球或拖动滑块切换 u / d / s，实时验证分数电荷叠加',
-  p2DynBetaM: 'β⁻ 衰变本质：中子(udd) 中一个 d → u，变为质子(uud) 并放出 β⁻ 与反中微子 ν̄ₑ',
-  p2DynBetaP: 'β⁺ 衰变本质：质子(uud) 中一个 u → d，变为中子(udd) 并放出 β⁺ 与中微子 νₑ',
-  p2DynTable: '点击任意粒子卡片查看 9702 AS 夸克电荷或轻子/强子考点属性'
+  p2DynBuild: '点画布夸克球或滑块切换 u/d/s · 验证电荷叠加',
+  p2DynBetaM: 'β⁻：udd → uud (d → u + β⁻ + ν̄ₑ)',
+  p2DynBetaP: 'β⁺：uud → udd (u → d + β⁺ + νₑ)',
+  p2DynTable: '点击卡片查看 9702 夸克电荷与基本粒子属性'
 };
 
 export const PART_PRESETS = {

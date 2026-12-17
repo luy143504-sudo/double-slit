@@ -54,9 +54,36 @@ export function calcBuoyancy(rhoFluid, rhoObj, blockH, area) {
 let geomK4 = { tankRect: null, plotRect: null, waterTopY: 0, waterBotY: 0 };
 let dragK4 = null;
 
+function fluidRgbByDensity(rho) {
+  const stops = [
+    [600, [251, 191, 36]],
+    [800, [245, 158, 11]],
+    [1000, [56, 189, 248]],
+    [1250, [20, 184, 166]],
+    [1600, [37, 99, 235]],
+    [2000, [99, 102, 241]]
+  ];
+  const r = Math.max(600, Math.min(2000, rho));
+  let rgb = stops[stops.length - 1][1];
+  for (let i = 0; i < stops.length - 1; i++) {
+    const [r0, c0] = stops[i], [r1, c1] = stops[i + 1];
+    if (r <= r1) {
+      const t = (r - r0) / (r1 - r0);
+      rgb = [
+        Math.round(c0[0] + (c1[0] - c0[0]) * t),
+        Math.round(c0[1] + (c1[1] - c0[1]) * t),
+        Math.round(c0[2] + (c1[2] - c0[2]) * t)
+      ];
+      break;
+    }
+  }
+  const densT = (r - 600) / 1400;
+  return { rC: rgb.join(','), densT };
+}
+
 function drawFluidTank(c, rect, surfaceY, rho, phase, colRgb) {
-  // Subtle color shift by fluid density (Oil warm gold -> Water sky blue -> Brine deep teal)
-  const rC = rho < 900 ? '245,158,11' : (rho > 1150 ? '20,184,166' : colRgb);
+  // Continuous density-interpolated fluid colour (600 -> 2000 kg/m^3)
+  const { rC, densT } = fluidRgbByDensity(rho);
 
   c.save();
   // Outer glass vessel
@@ -75,9 +102,9 @@ function drawFluidTank(c, rect, surfaceY, rho, phase, colRgb) {
   c.clip();
 
   const fg = c.createLinearGradient(0, surfaceY, 0, rect.y + rect.h);
-  fg.addColorStop(0, `rgba(${rC},.30)`);
-  fg.addColorStop(0.55, `rgba(${rC},.18)`);
-  fg.addColorStop(1, `rgba(${rC},.34)`);
+  fg.addColorStop(0, `rgba(${rC},${(0.25 + 0.12 * densT).toFixed(3)})`);
+  fg.addColorStop(0.55, `rgba(${rC},${(0.16 + 0.08 * densT).toFixed(3)})`);
+  fg.addColorStop(1, `rgba(${rC},${(0.30 + 0.16 * densT).toFixed(3)})`);
   c.fillStyle = fg;
   c.beginPath();
   c.moveTo(rect.x, rect.y + rect.h);
@@ -337,7 +364,7 @@ export function dk4(dt = 0) {
     geomK4.tankRect = tankRect;
 
     const surfaceY = tankRect.y + 28;
-    const { hSpan } = drawFluidTank(c, tankRect, surfaceY, rho, modState.phase, p.accRgb);
+    const { hSpan, rC } = drawFluidTank(c, tankRect, surfaceY, rho, modState.phase, p.accRgb);
     geomK4.waterTopY = surfaceY;
     geomK4.waterBotY = surfaceY + hSpan;
 
@@ -473,7 +500,7 @@ export function dk4(dt = 0) {
   geomK4.tankRect = tankRect;
 
   const surfaceY = tankRect.y + 28;
-  const { hSpan } = drawFluidTank(c, tankRect, surfaceY, rho, modState.phase, p.accRgb);
+  const { hSpan, rC } = drawFluidTank(c, tankRect, surfaceY, rho, modState.phase, p.accRgb);
   geomK4.waterTopY = surfaceY;
   geomK4.waterBotY = surfaceY + hSpan;
 
@@ -490,7 +517,7 @@ export function dk4(dt = 0) {
       anchor: 'right', fontSize: 8.2, h: 14, bg: 'rgba(13,15,20,.82)'
     });
   } else {
-    drawTagPill(c, tankRect.x + tankRect.w - 8, tankRect.y + 13, `ρ = ${Math.round(rho)} kg/m³`, '#38bdf8', {
+    drawTagPill(c, tankRect.x + tankRect.w - 8, tankRect.y + 13, `ρ = ${Math.round(rho)} kg/m³`, `rgb(${rC})`, {
       anchor: 'right', fontSize: 8.5, h: 14, bg: 'rgba(13,15,20,.82)'
     });
   }
