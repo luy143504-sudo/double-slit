@@ -26,6 +26,7 @@ double-slit/
 ├── index.html                    # 精简应用外壳：CSP & Referrer 安全策略、顶栏品牌切换器、舞台容器与 Snell SVG 滤镜
 ├── Open_Physics_Studio.app/      # macOS 原生静默启动器（绕开 Terminal/Oh My Zsh，no-store HTTP）
 ├── Open_Physics_Studio.command   # Terminal 版 macOS 双击启动器（自动分配 8097+ 空闲端口）
+├── assets/                       # 站点图标与静态媒体资源（tall-nut.png / tall-nut.ico）
 ├── LICENSE                       # MIT 开源协议（Copyright (c) 2026 ziang & qwq）
 ├── README.md                     # GitHub 项目主页说明（四单元全景、交互速查、快速运行与结构）
 ├── PROJECT_WHITEPAPER.md         # 本项目技术白皮书（v8.0 全同步）
@@ -68,7 +69,12 @@ double-slit/
 - **v6.3–v6.5（Electricity Topic 9–10 全 6 节完结）**：依次上线 `9.1` 电流与漂移速度、`9.2` 电势差与功率、`9.3` 电阻/I–V/电阻率/LDR/NTC、`10.1` 电动势与内阻、`10.2` 基尔霍夫双回路与串并联推导、`10.3` 分压电路与电位计零偏法，配套标准 IEC 电路绘图库 `circuit-kit.js` 与 `no-store` 本地服务。
 - **v6.6–v6.7（对称跨单元传送胶囊 + visionOS 烟熏玻璃视图条 + Safari 兼容性加固）**：顶栏增设跨单元传送胶囊，重构画布底部视图条为 visionOS 烟熏透明浮岛与微光状态点，根除 Safari 嵌套 `backdrop-filter` 穿孔白块与跨单元预设串台 Bug，补全 `roundRect` Polyfill 与标准 `mask` 配对。
 - **v6.8（Particle Physics Topic 11 全 2 节完结 · 线上基线 `32b860f`）**：上线 `11.1` α 金箔散射 / 核衰变配平 / α 离散与 β 连续能谱、`11.2` 强子夸克拼装器 / β 夸克味变 / 基本粒子考纲图鉴，并串联 `Waves ↔ Electricity ↔ Particles` 三单元直达链路。
-- **v6.12（移动端 iOS 原生单屏工作台 App-Shell 重构与全机型/跨浏览器兼容）**：彻底废弃旧版「多层顶栏 + 悬浮抽屉截断公式卡」结构，重构为 `100dvh`（含 `--app-vh` 旧浏览器回退与安全区 `viewport-fit=cover`）零整页滚动单屏工作台——单行极简顶栏 + 四单元 21 实验底部选课面板（Lab Picker）、顶部零截断 62 视图短标签栏、高净空画布（`287px` / 专注模式 `651px`、`touch-action: none` 防误滚）、单行 4 格精密 HUD 与底部三段工作舱（`调参 [含四向联动迷你公式条] | 公式 [含完整提示] | 预设`），完整通过 `320×568`、`360×640`、`390×844`、`430×932` 及横屏多尺寸自动化回归。
+- **v6.9–v6.11（Mechanics Topics 1–6 全 6 节完结 + 瑞士极简公式重构）**：依次上线 `2.1` 运动学与抛体、`3.1` 气垫导轨/风洞终端速度/缓冲冲量、`4.1` 力矩力偶与三力矢量三角、`4.3` 流体静压强与浮力、`5.1` 功/能/功率、`6.1` 胡克定律与杨氏模量（全 AS 21 节 0 残余蓝图），并完成全站 `.eq-math` / `.eq-sub-grid` 瑞士分栏公式视觉升级。
+- **v6.12（移动端 iOS 原生单屏工作台 App-Shell 重构与全机型/跨浏览器兼容）**：彻底废弃旧版「多层顶栏 + 悬浮抽屉截断公式卡」结构，重构为 `100dvh`（含 `--app-vh` 旧浏览器回退与安全区 `viewport-fit=cover`）零整页滚动单屏工作台——单行极简顶栏 + 四单元 21 实验底部选课面板（Lab Picker）、顶部零截断视图短标签栏、高净空画布（`287px` / 专注模式 `651px`、`touch-action: none` 防误滚）、单行 4 格精密 HUD 与底部三段工作舱（`调参 [含四向联动迷你公式条] | 公式 [含完整提示] | 预设`），完整通过 `320×568`、`360×640`、`390×844`、`430×932` 及横屏多尺寸自动化回归。
+- **v7.1–v7.4（「Atelier · 精密工坊」皮肤体系、灵动岛 v2 与老画布工业硬件统一）**：上线 5 套大师级工坊皮肤（Ceramic / Obsidian / Braun / Phosphor / Blueprint）、陀螺仪与光标动态液态玻璃光场、物理状态灵动岛 v2（稳态/临界自动识别 + 声呐脉冲）、程序化拟物机械微声效、平板自适应 Tab 居中、移动端双击画布专注与底栏拖拽切页，全站取消 Reference Trace 按钮并统一电路与早期波动画布工业级硬件质感。
+- **v7.5–v7.6（深度物理模型升级：11.1 β+ν 能量分配 · 8.1 定 λ 共振管 · 8.3 开口宽 b 与单缝）**：`11.1` 新增恒定总衰变能 $\beta+\bar{\nu}_e/\nu_e$ 实时速率发射道与等高堆叠柱；`8.1` 新增第 4 视图「定 $\lambda$ 共振管」扫频验证 $\Delta L = \lambda/2$；`4.1` 修正竖直力方向；`8.3` 新增开口宽 `b` 包络、单缝衍射对比与精简右半平面波前。
+- **v7.7（品牌署名、CSP 内容安全策略与 MIT 开源协议）**：跨端植入 `Crafted by ziang & qwq` GitHub 署名胶囊，在 `index.html` 部署 `Content-Security-Policy` 与 `Referrer-Policy`，并在根目录新增 MIT `LICENSE`。
+- **v8.0（Classroom Edition 课堂正式版 · 当前版本）**：重构 `7.5` 为固定黄金 2.5D 精密光学导轨 + 端面矢量投影仪 + 可调第三片偏振角 $\theta_2$；`4.3` 升级流体密度 `600–2000 kg/m³` 连续 RGB 渐变水色；完成全站 472 态中英文灵动岛零截断/零碰撞审计，并接入 `assets/tall-nut` 站点图标。
 
 ---
 

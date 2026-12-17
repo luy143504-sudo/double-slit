@@ -131,6 +131,7 @@ double-slit/
 ├── index.html                   # Slim HTML entry shell, Brand Pill Popover & Snell SVG filters
 ├── Open_Physics_Studio.app/     # Native macOS Finder double-click launcher (silent, no-store HTTP)
 ├── Open_Physics_Studio.command  # Terminal-based macOS double-click launcher alternative
+├── assets/                      # Site favicon & static icons (tall-nut.png / tall-nut.ico)
 ├── styles/                      # Modular CSS (tokens, liquid-glass, layout, controls, mobile)
 ├── src/
 │   ├── main.js                  # App bootstrap, 4-unit registration & 60fps render loop
