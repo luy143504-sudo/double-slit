@@ -15,10 +15,18 @@ import { ev, frac, op, fn, eqBlock } from '../../ui/equations.js';
 import { bindDrag1 } from './progressive.js';
 import { resetDopplerState } from './doppler.js';
 import { bindDrag3, buildEMBar } from './polarisation.js';
-import { bindDrag4 } from './stationary.js';
+import { bindDrag4, evalResonance, resetResSweep, recordResSweep, seedResSweepRange } from './stationary.js';
 import { bindDrag5 } from './diffraction.js';
 import { bindDrag6, d6Cache, d6Geom } from './double-slit.js';
 import { bindDrag7 } from './grating.js';
+
+export function syncM4Controls() {
+  const isRes = S.view4 === 'res';
+  document.querySelectorAll('.m4-harm').forEach(el => el.classList.toggle('hidden', isRes));
+  document.querySelectorAll('.m4-res').forEach(el => el.classList.toggle('hidden', !isRes));
+  if ($('s4lam')) { $('s4lam').value = String(S.lam4); paintSlider($('s4lam')); }
+  if ($('s4lres')) { $('s4lres').value = String(S.l4Res); paintSlider($('s4lres')); }
+}
 
 export function syncM1Controls() {
   const isCro = S.m1Mode === 'cro';
@@ -108,30 +116,65 @@ export function upd(targetMod = null) {
 
   // m4
   if (run('m4')) {
-  setOdoVal($('v4n'), String(S.n4));
-  setOdoVal($('v4l'), String(S.l4), 'cm');
-  let lam4, nd4, an4;
-  if (S.m4Mode === 'closed') {
-    const odd = 2 * S.n4 - 1;
-    lam4 = 4 * S.l4 / odd;
-    nd4 = S.n4;
-    an4 = S.n4;
-  } else if (S.m4Mode === 'open') {
-    lam4 = 2 * S.l4 / S.n4;
-    nd4 = S.n4;
-    an4 = S.n4 + 1;
-  } else {
-    lam4 = 2 * S.l4 / S.n4;
-    nd4 = S.n4 + 1;
-    an4 = S.n4;
+  if (S.resPresetSweep) {
+    const [a, b] = S.resPresetSweep;
+    S.resPresetSweep = null;
+    seedResSweepRange(a, b, S.lam4, S.m4Mode, S.l4Res);
   }
-  $('f4res').innerHTML = eqKV(lang === 'zh'
-    ? [['波长 λ', `${lam4.toFixed(1)} cm`], ['波节距 (λ/2)', `${(lam4 / 2).toFixed(1)} cm`]]
-    : [['λ', `${lam4.toFixed(1)} cm`], ['N–N (λ/2)', `${(lam4 / 2).toFixed(1)} cm`]]);
-  setOdoVal($('r4l'), lam4.toFixed(1), 'cm');
-  setOdoVal($('r4ns'), (lam4 / 2).toFixed(1), 'cm');
-  setOdoVal($('r4nd'), String(nd4));
-  setOdoVal($('r4an'), String(an4));
+  if (S.view4 === 'res') {
+    setOdoVal($('v4lam'), String(S.lam4), 'cm');
+    setOdoVal($('v4lres'), S.l4Res.toFixed(1), 'cm');
+    recordResSweep(S.l4Res, S.lam4, S.m4Mode, true, false);
+    const res4 = evalResonance(S.l4Res, S.lam4, S.m4Mode);
+    if ($('l4r1')) $('l4r1').textContent = T('m4RoLRes');
+    if ($('l4r2')) $('l4r2').textContent = T('m4RoLamFix');
+    if ($('l4r3')) $('l4r3').textContent = T('m4RoState');
+    if ($('l4r4')) $('l4r4').textContent = T('m4RoDl');
+    setOdoVal($('r4l'), S.l4Res.toFixed(1), 'cm');
+    setOdoVal($('r4ns'), String(S.lam4), 'cm');
+    if (res4.isResonant) {
+      const ordEn = res4.k === 1 ? '1st' : res4.k === 2 ? '2nd' : res4.k === 3 ? '3rd' : `${res4.k}th`;
+      setPlainVal($('r4nd'), lang === 'zh' ? `第${res4.k}峰 (${res4.term})` : `${ordEn} (${res4.term})`);
+      if ($('r4nd')) $('r4nd').style.color = '#34d399';
+    } else {
+      setPlainVal($('r4nd'), T('m4ResOff'));
+      if ($('r4nd')) $('r4nd').style.color = '#94a3b8';
+    }
+    setOdoVal($('r4an'), (S.lam4 / 2).toFixed(1), 'cm');
+    $('f4res').innerHTML = eqKV(lang === 'zh'
+      ? [['L / λ', (S.l4Res / S.lam4).toFixed(2)], ['共振响度', `${Math.round(res4.R * 100)}%`]]
+      : [['L / λ', (S.l4Res / S.lam4).toFixed(2)], ['Loudness', `${Math.round(res4.R * 100)}%`]]);
+  } else {
+    if ($('l4r1')) $('l4r1').textContent = T('m4RoL');
+    if ($('l4r2')) $('l4r2').textContent = T('m4RoNs');
+    if ($('l4r3')) $('l4r3').textContent = T('m4RoNd');
+    if ($('l4r4')) $('l4r4').textContent = T('m4RoAn');
+    if ($('r4nd')) $('r4nd').style.color = '';
+    setOdoVal($('v4n'), String(S.n4));
+    setOdoVal($('v4l'), String(S.l4), 'cm');
+    let lam4, nd4, an4;
+    if (S.m4Mode === 'closed') {
+      const odd = 2 * S.n4 - 1;
+      lam4 = 4 * S.l4 / odd;
+      nd4 = S.n4;
+      an4 = S.n4;
+    } else if (S.m4Mode === 'open') {
+      lam4 = 2 * S.l4 / S.n4;
+      nd4 = S.n4;
+      an4 = S.n4 + 1;
+    } else {
+      lam4 = 2 * S.l4 / S.n4;
+      nd4 = S.n4 + 1;
+      an4 = S.n4;
+    }
+    $('f4res').innerHTML = eqKV(lang === 'zh'
+      ? [['波长 λ', `${lam4.toFixed(1)} cm`], ['波节距 (λ/2)', `${(lam4 / 2).toFixed(1)} cm`]]
+      : [['λ', `${lam4.toFixed(1)} cm`], ['N–N (λ/2)', `${(lam4 / 2).toFixed(1)} cm`]]);
+    setOdoVal($('r4l'), lam4.toFixed(1), 'cm');
+    setOdoVal($('r4ns'), (lam4 / 2).toFixed(1), 'cm');
+    setOdoVal($('r4nd'), String(nd4));
+    setOdoVal($('r4an'), String(an4));
+  }
   }
 
   // m5
@@ -286,21 +329,31 @@ export function renderWavesEquations() {
         { compact: true }
       );
 
-  $('f4math').innerHTML = S.m4Mode === 'closed'
-    ? eqBlock(
-        `${ev('L', 'L', 's4l')}${op('=')}(2${ev('n', 'n', 's4n')}${op('−')}1)${frac('λ', '4')}`,
-        [
-          `N–N${op('=')}${frac('λ', '2')}`,
-          `N–A${op('=')}${frac('λ', '4')}`
-        ]
-      )
-    : eqBlock(
-        `${ev('L', 'L', 's4l')}${op('=')}${ev('n', 'n', 's4n')}${frac('λ', '2')}`,
-        [
-          `N–N${op('=')}${frac('λ', '2')}`,
-          `A–A${op('=')}${frac('λ', '2')}`
-        ]
-      );
+  $('f4math').innerHTML = S.view4 === 'res'
+    ? (S.m4Mode === 'closed'
+        ? eqBlock(
+            `${ev('L', 'L', 's4lres')}${op('=')}(2k${op('−')}1)${frac(ev('λ', 'lam', 's4lam'), '4')}`,
+            [`ΔL${op('=')}${frac(ev('λ', 'lam', 's4lam'), '2')}`, { html: 'k = 1, 2, 3…', note: true }]
+          )
+        : eqBlock(
+            `${ev('L', 'L', 's4lres')}${op('=')}k${frac(ev('λ', 'lam', 's4lam'), '2')}`,
+            [`ΔL${op('=')}${frac(ev('λ', 'lam', 's4lam'), '2')}`, { html: 'k = 1, 2, 3…', note: true }]
+          ))
+    : (S.m4Mode === 'closed'
+        ? eqBlock(
+            `${ev('L', 'L', 's4l')}${op('=')}(2${ev('n', 'n', 's4n')}${op('−')}1)${frac('λ', '4')}`,
+            [
+              `N–N${op('=')}${frac('λ', '2')}`,
+              `N–A${op('=')}${frac('λ', '4')}`
+            ]
+          )
+        : eqBlock(
+            `${ev('L', 'L', 's4l')}${op('=')}${ev('n', 'n', 's4n')}${frac('λ', '2')}`,
+            [
+              `N–N${op('=')}${frac('λ', '2')}`,
+              `A–A${op('=')}${frac('λ', '2')}`
+            ]
+          ));
 
   $('f5math').innerHTML = eqBlock(
     `${frac(ev('w', 'w', 's5w'), ev('λ', 'lam', 's5l'))}${op('≈')}1`,
@@ -362,7 +415,20 @@ export function refreshWavesDynDefault(mod) {
       else setDynPill('m3', S.view3 === 'curve' ? T('m3HintC') : T('m3Hint'), false);
     }
   } else if (mod === 'm4') {
-    setDynPill('m4', S.view4 === 'graph' ? T('m4HintG') : S.view4 === 'phase' ? T('m4HintP') : T('m4Hint'), false);
+    if (S.view4 === 'res') {
+      const res4 = evalResonance(S.l4Res, S.lam4, S.m4Mode);
+      if (res4.isResonant) {
+        const ordEn = res4.k === 1 ? '1st' : res4.k === 2 ? '2nd' : res4.k === 3 ? '3rd' : `${res4.k}th`;
+        setDynPill('m4', lang === 'zh'
+          ? `共振锁定 · 第 ${res4.k} 共振 (${res4.term}) · L = ${res4.Lnear.toFixed(1)} cm`
+          : `Resonance locked · ${ordEn} (${res4.term}) · L = ${res4.Lnear.toFixed(1)} cm`,
+          true, false, 0, { tone: 'resonance', badge: lang === 'zh' ? '稳态' : 'LOCK' });
+      } else {
+        setDynPill('m4', T('m4HintRes'), false, false, 0, { tone: null, badge: '' });
+      }
+    } else {
+      setDynPill('m4', S.view4 === 'graph' ? T('m4HintG') : S.view4 === 'phase' ? T('m4HintP') : T('m4Hint'), false);
+    }
   } else if (mod === 'm5') {
     if (S.view5 === 'compare') { setDynPill('m5', T('m5HintC'), false); return; }
     if (S.view5 === 'edge') { setDynPill('m5', T('m5HintE'), false); return; }
@@ -382,7 +448,7 @@ export function stepWavesSprings(dt) {
   stepSpring('v01', S.v01, dt, 16); stepSpring('tb1', S.tb1, dt, 15); stepSpring('yg1', S.yg1, dt, 15);
   stepSpring('fs2', S.fs2, dt, 14); stepSpring('vs2', S.vs2, dt, 14); stepSpring('v2', S.v2, dt, 14);
   stepSpring('a3', S.a3, dt, 13); stepSpring('m3Three', S.m3Mode === 'three' ? 1 : 0, dt, 12);
-  stepSpring('n4', S.n4, dt, 11); stepSpring('l4', S.l4, dt, 14); stepSpring('pluck4', 0, dt, 5.5);
+  stepSpring('n4', S.n4, dt, 11); stepSpring('l4', S.l4, dt, 14); stepSpring('lam4', S.lam4, dt, 15); stepSpring('l4Res', S.l4Res, dt, 18); stepSpring('pluck4', 0, dt, 5.5);
   stepSpring('x4', S.x4, dt, 18); stepSpring('y4', S.y4, dt, 18);
   stepSpring('w5', S.w5, dt, 14); stepSpring('l5', S.l5, dt, 14);
   stepSpring('l6', S.l6, dt, 16); stepSpring('a6', S.a6, dt, 15); stepSpring('D6', S.D6, dt, 15);
@@ -465,8 +531,30 @@ export function bindWavesControls() {
   bindViews('v2Modes', 'view2');
   bindModes('m3Modes', 'm3Mode', mode => { if ($('l3aText')) $('l3aText').textContent = mode === 'two' ? T('m3LblA2') : T('m3LblA3'); });
   bindViews('v3Modes', 'view3');
-  bindModes('m4Modes', 'm4Mode');
-  bindViews('v4Modes', 'view4');
+  let m4ResVisited = false;
+  bindModes('m4Modes', 'm4Mode', mode => {
+    if (S.view4 === 'res' && !APP.presetBatching) resetResSweep(S.l4Res, S.lam4, mode);
+  });
+  bindViews('v4Modes', 'view4', v => {
+    if (v === 'res') {
+      if (!APP.presetBatching && !m4ResVisited) {
+        if (S.m4Mode === 'string') {
+          const closedBtn = $('m4Modes')?.querySelector('button[data-mode="closed"]');
+          if (closedBtn) {
+            $('m4Modes').querySelectorAll('button[data-mode]').forEach(b => b.classList.remove('active'));
+            closedBtn.classList.add('active');
+            S.m4Mode = 'closed';
+            syncSegThumb($('m4Modes'), false);
+          }
+        }
+        S.sup4 = false;
+        if ($('chk4sup')) $('chk4sup').checked = false;
+      }
+      m4ResVisited = true;
+      if (!APP.presetBatching) resetResSweep(S.l4Res, S.lam4, S.m4Mode);
+    }
+    syncM4Controls();
+  });
   bindViews('v5Modes', 'view5');
   bindViews('v6Modes', 'view6', v => {
     document.querySelectorAll('.m6-super').forEach(el => el.classList.toggle('hidden', v !== 'super'));
@@ -479,7 +567,7 @@ export function bindWavesControls() {
   if ($('chk4sup')) $('chk4sup').onchange = e => { S.sup4 = e.target.checked; SFX.tick(840); drawActive(0); };
   if ($('chk6coh')) $('chk6coh').onchange = e => { S.coh6 = e.target.checked; SFX.tick(840); upd('m6'); drawActive(0); };
 
-  function bind(id, key, parse = parseFloat) {
+  function bind(id, key, parse = parseFloat, onAfter = null) {
     const el = $(id);
     if (!el) return;
     el.oninput = () => {
@@ -502,6 +590,7 @@ export function bindWavesControls() {
         SFX.tick(780 + ((val - parseFloat(el.min)) / (parseFloat(el.max) - parseFloat(el.min) || 1)) * 260);
       }
       S[key] = val;
+      if (onAfter) onAfter(val);
       hooks.clearPresetActive?.(APP.activeMod);
       highlightLinkedHud(id, el.closest('.ctrl')?.classList.contains('dragging') ? 0 : 600);
       paintSlider(el);
@@ -516,6 +605,8 @@ export function bindWavesControls() {
   bind('s2fs', 'fs2', parseInt); bind('s2vs', 'vs2', parseInt); bind('s2v', 'v2', parseInt);
   bind('s3a', 'a3', parseInt);
   bind('s4n', 'n4', parseInt); bind('s4l', 'l4', parseInt);
+  bind('s4lam', 'lam4', parseInt, () => { if (S.view4 === 'res') resetResSweep(S.l4Res, S.lam4, S.m4Mode); });
+  bind('s4lres', 'l4Res', parseFloat, () => { if (S.view4 === 'res') recordResSweep(S.l4Res, S.lam4, S.m4Mode, true, true); });
   bind('s5w', 'w5'); bind('s5l', 'l5');
   bind('s6l', 'l6', parseInt); bind('s6a', 'a6'); bind('s6D', 'D6'); bind('s6ar', 'ar6');
   bind('s7N', 'N7', parseInt); bind('s7l', 'l7', parseInt); bind('s7D', 'D7');
@@ -535,6 +626,7 @@ export function bindWavesControls() {
     if (el) el.onclick = () => {
       M[mod].t = 0;
       if (mod === 'm1') M.m1.phase = 0;
+      if (mod === 'm4' && S.view4 === 'res') resetResSweep(S.l4Res, S.lam4, S.m4Mode);
       SFX.tick(720);
       if (mod === 'm2') resetDopplerState(S.m2Mode);
       drawActive(0);
@@ -560,6 +652,7 @@ export function bindWavesControls() {
   bindGhost('b6g', 'm6', () => ({ l6: S.l6, a6: S.a6, D6: S.D6, ar6: S.ar6, probeY6: S.probeY6 }));
 
   if ($('s3a')) $('s3a').value = String(S.a3);
+  syncM4Controls();
   paintAllSliders();
 
   bindDrag1();

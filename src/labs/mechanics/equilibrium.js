@@ -649,10 +649,11 @@ export function dk3(dt = 0) {
   geomK3.f2X = p2x;
   const f2Len = Math.max(26, Math.min(68, 18 + f2 * 1.55));
   const fRad = (curAng * Math.PI) / 180;
-  // Angle curAng is angle between beam and downward force F2 (90° = straight down)
-  const dirAng = modState.tilt + fRad;
+  // Vertical mode (90°): always strictly straight down; Angled mode: angle θ measured from beam
+  const dirAng = useAng ? (modState.tilt + fRad) : Math.PI * 0.5;
+  const f2StartY = useAng ? (p2y + 2) : (p2y + 4);
   const f2EndX = p2x + Math.cos(dirAng) * f2Len;
-  const f2EndY = p2y + Math.sin(dirAng) * f2Len;
+  const f2EndY = f2StartY + Math.sin(dirAng) * f2Len;
 
   fillGlowDot(c, p2x, p2y, 4.4, '#fbbf24', 0.30, '#fbbf24', 1.8);
 
@@ -702,7 +703,7 @@ export function dk3(dt = 0) {
     c.restore();
   }
 
-  drawVectorArrow(c, p2x, p2y + 2, f2EndX, f2EndY, '#fbbf24', `F₂=${f2.toFixed(0)}N`, {
+  drawVectorArrow(c, p2x, f2StartY, f2EndX, f2EndY, '#fbbf24', `F₂=${f2.toFixed(0)}N`, {
     lw: 2.6, labelPos: 'right', pad: 8, bounds: benchRect, border: 'rgba(251,191,36,.45)'
   });
   drawTagPill(c, (pivX + p2x) * 0.5, (pivY + p2y) * 0.5 - 15, `d₂=${d2.toFixed(2)}m`, '#fbbf24', {

@@ -18,7 +18,7 @@
 
 ## ✨ Highlights / 核心亮点
 
-- **Strict CIE AS Physics (9702, 2025–2027) Alignment** — **21 live interactive labs, 62 syllabus sub-views, and 84 bilingual choreographed exam presets** covering **100% of AS Topics 1–11 across all 4 units (zero blueprints remaining)**, with official IEC/9702 notation (e.g., $\lambda = ax/D$ strictly distinguished from $d\sin\theta = n\lambda$, machined rectangular IEC resistors, zero out-of-syllabus A2 clutter).
+- **Strict CIE AS Physics (9702, 2025–2027) Alignment** — **21 live interactive labs, 63 syllabus sub-views, and 84 bilingual choreographed exam presets** covering **100% of AS Topics 1–11 across all 4 units (zero blueprints remaining)**, with official IEC/9702 notation (e.g., $\lambda = ax/D$ strictly distinguished from $d\sin\theta = n\lambda$, machined rectangular IEC resistors, zero out-of-syllabus A2 clutter).
 - **5 Master Studio Skins & Dynamic Glass Light Field (`v7.4`)** — Switch instantaneously between **Ceramic Paper** (light), **Obsidian** (dark), **Braun / TE** (matte titanium + signal orange), **Phosphor CRT** (P31 oscilloscope green + subtle CRT scanlines), and **Blueprint** (Klein cyanotype drafting grid) via the `⌘K` popover footer or mobile `⋯` menu, paired with a cursor & gyroscope specular light field across Liquid Glass surfaces and ambient orbs.
 - **Physics Dynamic Island & Foley Mechanical Audio (`v7.4`)** — Solid instrument-black top-center Dynamic Island (zero `backdrop-filter`) automatically morphs with sonar pulse beacons, live 3-bar harmonic indicators, countdown hairlines, and `LOCK / LIMIT / PRESET / FOCUS` badges; optional procedural Web Audio delivers mechanical ticks, brass detents, Leica-style toggle clicks, harmonic chimes, and Android micro-haptics.
 - **Seamless Cross-Device Navigation & Direct Manipulation** — Switch units via `⌘K` or topbar portal pills (`Mechanics ↔ Waves ↔ Electricity ↔ Particles`), enjoy automatic tablet (`641–1180px`) active-tab centering with edge fades when tabs overflow, 4-way linkage (sliders ↔ serif Hero equation ↔ telemetry HUD ↔ canvas), and direct canvas dragging across all 21 labs.
@@ -29,14 +29,14 @@
 
 ## 📚 Syllabus Coverage / 四单元考纲全景
 
-### 1. Waves & Superposition (`#waves` · Topic 7–8 · 7 Live Labs · 20 Views · 28 Presets · Complete)
+### 1. Waves & Superposition (`#waves` · Topic 7–8 · 7 Live Labs · 21 Views · 28 Presets · Complete)
 
 | Syllabus | Topic | Sub-Views | Official Formula & Key Concepts |
 | :--- | :--- | :--- | :--- |
 | **7.1–7.2** | **Progressive Waves, Intensity & CRO** | `y–x Wave` (incl. aligned longitudinal C/R) · `y–t Time (P & Q)` · `I = P/A Intensity` · CRO `Live Trace` & `Grid Calipers` | $v = f\lambda$, $T = 1/f$, $I = \frac{P}{4\pi r^2} \propto A^2$, $\Delta\phi = \frac{2\pi\Delta x}{\lambda}$, CRO time-base & y-gain |
 | **7.3** | **Doppler Effect (Sound)** | `Wavefronts` · `Graphs (fₒ–t & fₒ–vₛ)` | Moving sound source & stationary observer: $f_o = f_s \frac{v}{v \pm v_s}$ |
 | **7.4–7.5** | **EM Spectrum & Polarisation** | 7-Band EM Ribbon · `3D Optical Bench` · `Malus Graphs (I & A)` | $400\text{--}700\text{ nm}$ visible, $c = 3.0\times 10^8\text{ m s}^{-1}$, $I = I_0\cos^2\theta$ vs $A = A_0\lvert\cos\theta\rvert$ |
-| **8.1** | **Stationary Waves** | `Apparatus` (String / Closed / Open / Microwaves) · `Graphical (0–3T/4)` · `Phase & y–t (X, Y)` | Counter-propagating superposition proof, node spacing $\lambda/2$, $0^\circ$ vs $180^\circ$ phase |
+| **8.1** | **Stationary Waves** | `Apparatus` (String / Closed / Open / Microwaves) · `Graphical (0–3T/4)` · `Phase & y–t` · `Fixed-λ Resonance` | Counter-propagating superposition proof, node spacing $\lambda/2$, $0^\circ$ vs $180^\circ$ phase, fixed-$\lambda$ variable-$L$ resonance tube sweep ($\Delta L = \lambda/2$, no end correction) |
 | **8.2** | **Diffraction** | `Single Gap` · `w≈λ vs w≫λ` · `Obstacle Edge` | Qualitative gap & edge spreading; wave speed, $f$, and $\lambda$ unchanged |
 | **8.3** | **Two-Source Interference** | `Optical Bench` · `Superposition at P (y–t)` · `Two-Source Wavefronts` | Coherence, $\Delta r = n\lambda$ / $(n+\frac{1}{2})\lambda$, Young's double-slit $\lambda = \frac{ax}{D}$, 5-fringe span $4x$ |
 | **8.4** | **Diffraction Grating** | `Angular Protractor` · `Flat Screen Lab (2y, D)` | $d = \frac{1}{N\times 10^3}$, $d\sin\theta = n\lambda$, $n_{\max} = \lfloor d/\lambda \rfloor$, flat-screen $\tan\theta = y/D$, white-light spectra |
@@ -56,7 +56,7 @@
 
 | Syllabus | Topic | Sub-Views | Official Formula & Key Concepts |
 | :--- | :--- | :--- | :--- |
-| **11.1** | **Atoms, Nuclei & Radiation** | `α Gold-Foil Scattering` · `Decay Balancer` · `α vs β Spectra` | Coulomb large-angle deflection vs plum-pudding, $\alpha/\beta^-/\beta^+/\gamma$ ($A, Z$ conservation), continuous β spectrum proving neutrino |
+| **11.1** | **Atoms, Nuclei & Radiation** | `α Gold-Foil Scattering` · `Decay Balancer` · `α vs β / β⁻+ν̄ₑ / β⁺+νₑ` | Coulomb large-angle deflection vs plum-pudding, $\alpha/\beta^-/\beta^+/\gamma$ ($A, Z$ conservation), constant-total $E_\beta + E_{\bar{\nu}/\nu}$ energy sharing & β speed variation |
 | **11.2** | **Fundamental Particles & Quarks** | `Hadron Quark Builder` · `β Flavour Change` · `Particle Table` | 6 quark flavours & antiquark charges, proton $uud$ / neutron $udd$ / mesons $q\bar{q}$, $d \leftrightarrow u$ β decay, fundamental leptons |
 
 ### 4. Mechanics & Materials (`#mechanics` · Topic 1–6 · 6 Live Labs · 18 Views · 24 Presets · Complete)
@@ -137,7 +137,7 @@ double-slit/
 │   ├── ui/                      # Liquid Glass optics/pills, sliders, equations, presets, nav switcher, mobile sheet, panel builder
 │   ├── render/                  # Canvas palette, instruments, IEC circuit-kit, graph-kit & mechanics-kit (zero shadowBlur)
 │   └── labs/
-│       ├── waves/               # Topic 7 & 8 (7 live labs · 20 views · 28 presets · complete)
+│       ├── waves/               # Topic 7 & 8 (7 live labs · 21 views · 28 presets · complete)
 │       ├── electricity/         # Topic 9 & 10 (6 live labs · 18 views · 24 presets · complete)
 │       ├── particles/           # Topic 11 (2 live labs · 6 views · 8 presets · complete)
 │       └── mechanics/           # Topic 1–6 (6 live labs · 18 views · 24 presets · complete)
@@ -145,11 +145,11 @@ double-slit/
 │   └── qa.mjs                   # Zero-dependency static + Headless Chrome CDP full regression suite
 ├── legacy/                      # Archived Streamlit companion (app.py & requirements.txt)
 ├── README.md                    # Project overview, syllabus matrix & quick start
-└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (v7.4 architecture, physics & QA logs)
+└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (v7.5 architecture, physics & QA logs)
 ```
 
 ---
 
 ## 📖 Documentation
 
-For the full version history (`v0.x–v7.4`), syllabus guardrails across all 4 units, mathematical models, 5 Studio Skins, Liquid Glass & Dynamic Island v2 architecture, Safari compatibility fixes, and end-to-end QA logs, see **[PROJECT_WHITEPAPER.md](./PROJECT_WHITEPAPER.md)**.
+For the full version history (`v0.x–v7.5`), syllabus guardrails across all 4 units, mathematical models, 5 Studio Skins, Liquid Glass & Dynamic Island v2 architecture, Safari compatibility fixes, and end-to-end QA logs, see **[PROJECT_WHITEPAPER.md](./PROJECT_WHITEPAPER.md)**.

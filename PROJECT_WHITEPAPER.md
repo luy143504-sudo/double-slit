@@ -4,7 +4,7 @@
 > **适用考纲**：Cambridge International AS & A Level Physics (9702) 2025–2027 Syllabus — Topics 1–11（Waves & Superposition · Electricity & D.C. Circuits · Particle Physics · Mechanics & Materials）  
 > **在线体验（GitHub Pages）**：<https://ziangqwq.github.io/double-slit/>  
 > **上游仓库**：<https://github.com/luy143504-sudo/double-slit>  
-> **文档定位**：本文档与当前代码库（`feat/modular-studio` · `v6.11`）保持 100% 同步，系统阐述多学科架构定位、CIE 9702 全考纲覆盖与超纲红线、四大单元 **21 个全实操交互实验室（62 个考纲子视图、84 组双语预设、0 残余蓝图）** 的物理模型、Apple iOS 26 液态玻璃光学与 visionOS 烟熏玻璃视图栏架构、本地零构建运行与端到端 Chrome CDP 自动化回归基线。
+> **文档定位**：本文档与当前代码库（`feat/mechanics-as-complete` · `v7.5`）保持 100% 同步，系统阐述多学科架构定位、CIE 9702 全考纲覆盖与超纲红线、四大单元 **21 个全实操交互实验室（63 个考纲子视图、84 组双语预设、0 残余蓝图）** 的物理模型、Apple iOS 26 液态玻璃光学与 visionOS 烟熏玻璃视图栏架构、本地零构建运行与端到端 Chrome CDP 自动化回归基线。
 
 ---
 
@@ -13,7 +13,7 @@
 **CIE AS Physics (9702) Interactive Studio（double-slit）** 是一个严格对标 **剑桥国际 AS 物理（9702）2025–2027 考纲 Topics 1–11** 的零构建、原生 ES Modules 交互式数字物理实验室。项目将 AS 物理核心考点转化为高帧率客户端实时仿真实验，帮助学生与教师直观打通「物理图景—图象判读—官方公式—Paper 3 测量误差」完整链路。
 
 仓库采用**主平台 + 归档原型双轨统一规范架构**：
-1. **主平台 — 零构建原生 ES Modules 多学科 Web 物理工作室（`index.html` + `styles/` + `src/`）**：无需任何打包工具或后端服务，通过 GitHub Pages 或 macOS 静默启动器（`Open_Physics_Studio.app`）即可在桌面与移动端（`390px+`）即开即用；当前已全量上线 **4 大单元、21 个实操交互实验室、62 个考纲子视图、84 组全双语一键经典预设（全 AS Topics 1–11 零蓝图残余）**，内置 `⌘K` 品牌胶囊切换器与四单元顶栏直达传送胶囊（`Mechanics ↔ Waves ↔ Electricity ↔ Particles`）、实时 `EN / 中文` 双语切换、暖陶瓷纸面 / 暗色墨黑双主题配统一仪器黑舞台、四向联动（滑块 ↔ 活公式 ↔ 底部 HUD ↔ 画布）、Ghost 参考虚线对比、`390px` 紧凑可拖底部抽屉，以及 Apple iOS 26 液态玻璃光学与水珠弹簧引擎。
+1. **主平台 — 零构建原生 ES Modules 多学科 Web 物理工作室（`index.html` + `styles/` + `src/`）**：无需任何打包工具或后端服务，通过 GitHub Pages 或 macOS 静默启动器（`Open_Physics_Studio.app`）即可在桌面与移动端（`390px+`）即开即用；当前已全量上线 **4 大单元、21 个实操交互实验室、63 个考纲子视图、84 组全双语一键经典预设（全 AS Topics 1–11 零蓝图残余）**，内置 `⌘K` 品牌胶囊切换器与四单元顶栏直达传送胶囊（`Mechanics ↔ Waves ↔ Electricity ↔ Particles`）、实时 `EN / 中文` 双语切换、暖陶瓷纸面 / 暗色墨黑双主题配统一仪器黑舞台、四向联动（滑块 ↔ 活公式 ↔ 底部 HUD ↔ 画布）、Ghost 参考虚线对比、`390px` 紧凑可拖底部抽屉，以及 Apple iOS 26 液态玻璃光学与水珠弹簧引擎。
 2. **归档辅助原型 — Python / Streamlit 双缝干涉脚本（`legacy/app.py` + `legacy/requirements.txt`）**：基于 `NumPy` 与 `Matplotlib` 提供 8.3 杨氏双缝干涉的高分辨率单色光条纹与 $I(y)$ 对齐曲线，公式符号已统一为 CIE 9702 官方标准 $\lambda = \frac{ax}{D}$。
 
 ---
@@ -75,15 +75,15 @@ double-slit/
 
 ### 3.1 四单元交付进度与全考纲覆盖对照表
 
-#### 交付进度速览（截至 `v6.11`）
+#### 交付进度速览（截至 `v7.5`）
 
-| 单元 | Hash 路由 | 线上状态（`v6.8` · `32b860f`） | 本地状态（`v6.11`） | 已上线实操 / 子视图 / 预设 | 待建蓝图 |
+| 单元 | Hash 路由 | 线上状态（`v7.4` · `7f258d7`） | 本地状态（`v7.5`） | 已上线实操 / 子视图 / 预设 | 待建蓝图 |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| **Waves & Superposition** (T7–8) | `#waves` | 已上线 · 完结 | 已上线 · 完结 | 7 节 · 20 视图 · 28 预设 | 无 |
+| **Waves & Superposition** (T7–8) | `#waves` | 已上线 · 完结 | 已上线 · 新增定 $\lambda$ 共振管 | 7 节 · 21 视图 · 28 预设 | 无 |
 | **Electricity & D.C. Circuits** (T9–10) | `#electricity` | 已上线 · 完结 | 已上线 · 完结 | 6 节 · 18 视图 · 24 预设 | 无 |
-| **Particle Physics** (T11) | `#particles` | 已上线 · 完结 | 已上线 · 完结 | 2 节 · 6 视图 · 8 预设 | 无 |
-| **Mechanics & Materials** (T1–6) | `#mechanics` | 6 组蓝图 | **全 6 节完结（`2.1–6.1`）** | 6 节 · 18 视图 · 24 预设 | **无** |
-| **全站合计** | 4 单元直达互跳 | 15 节实操线上运行 | **21 节全实操通过 QA** | **21 节 · 62 视图 · 84 预设** | **0（AS 完结）** |
+| **Particle Physics** (T11) | `#particles` | 已上线 · 完结 | 已上线 · 升级 $\beta+\nu$ 共享能量 | 2 节 · 6 视图 · 8 预设 | 无 |
+| **Mechanics & Materials** (T1–6) | `#mechanics` | 已上线 · 完结 | 已上线 · 修正 4.1 竖直力方向 | 6 节 · 18 视图 · 24 预设 | 无 |
+| **全站合计** | 4 单元直达互跳 | 21 节实操线上运行 | **21 节全实操通过 QA** | **21 节 · 63 视图 · 84 预设** | **0（AS 完结）** |
 
 #### 全考纲小节映射表（Topics 1–11）
 
@@ -92,7 +92,7 @@ double-slit/
 | **Waves** | **7.1–7.2** | Progressive waves & CRO | `#m1` | `y–x Wave`（含纵波 C/R）、`y–t (P & Q)`、`I = P/A`、CRO `Live` / `Grid Calipers` | $v = f\lambda$、$T = 1/f$、$\Delta\phi = \frac{2\pi\Delta x}{\lambda}$、$I = \frac{P}{4\pi r^2} \propto A^2$、CRO $T / V_0$ |
 | **Waves** | **7.3** | Doppler effect (sound) | `#m2` | `Wavefronts`、`Graphs (fₒ–t & fₒ–vₛ)` | **运动声源 + 静止观察者**：$f_o = f_s \frac{v}{v \pm v_s}$ |
 | **Waves** | **7.4–7.5** | EM spectrum & Polarisation | `#m3` | 7 波段交互条、`3D Optical Bench`、`Malus Graphs (I & A)` | $400\text{--}700\text{ nm}$、$c = 3.0\times 10^8\text{ m s}^{-1}$、$I = I_0\cos^2\theta$、$A = A_0\lvert\cos\theta\rvert$ |
-| **Waves** | **8.1** | Stationary waves | `#m4` | `Apparatus`、`Graphical (0–3T/4)`、`Phase & y–t (X, Y)` | 反向行波叠加、弦/闭口管/开口管/微波反射、同环 $0^\circ$ / 跨节 $180^\circ$ |
+| **Waves** | **8.1** | Stationary waves | `#m4` | `Apparatus`、`Graphical (0–3T/4)`、`Phase & y–t`、`Fixed-λ Resonance` | 反向行波叠加、弦/闭口管/开口管/微波反射、同环 $0^\circ$ / 跨节 $180^\circ$、定 $\lambda$ 调管长共振扫频 |
 | **Waves** | **8.2** | Diffraction | `#m5` | `Single Gap`、`w≈λ vs w≫λ`、`Obstacle Edge` | 定性 $w/\lambda$ 扩散与障碍物边缘绕射，$v, f, \lambda$ 均不变 |
 | **Waves** | **8.3** | Two-source interference | `#m6` | `Optical Bench`、`Superposition at P (y–t)`、`Two-Source Wavefronts` | 相干性、$\Delta r = n\lambda$ / $(n+\frac{1}{2})\lambda$、杨氏双缝 $\lambda = \frac{ax}{D}$、5 条纹 $4x$ |
 | **Waves** | **8.4** | The diffraction grating | `#m7` | `Angular Protractor`、`Flat Screen Lab (2y, D)` | $d = \frac{1}{N\times 10^3}$、$d\sin\theta = n\lambda$、$n_{\max} = \lfloor d/\lambda \rfloor$、$\tan\theta = y/D$、白光光谱 |
@@ -144,7 +144,7 @@ flowchart TD
 
 ## 4. 四大单元物理实验模块详解
 
-### 4.1 Waves & Superposition（Topic 7–8 · 7 大实操 · 20 子视图 · 28 预设 · 已完结）
+### 4.1 Waves & Superposition（Topic 7–8 · 7 大实操 · 21 子视图 · 28 预设 · 已完结）
 
 ### 模块 1：7.1–7.2 Progressive Waves, Intensity & CRO（`#m1` / `c1`）
 - **顶部模式**：`Transverse`（横波）、`Longitudinal`（纵波）、`CRO`（荧光绿网格示波器，自动切换光学暗房）。
@@ -172,11 +172,12 @@ flowchart TD
 
 ### 模块 4：8.1 Stationary Waves（`#m4` / `c4`）
 - **4 种官方实验装置（2×2 分段网格）**：`String`（N—N）、`Closed Pipe`（N—A，仅奇次谐波）、`Open Pipe`（A—A）、`Microwaves`（发射器 + 金属反射板），配 `Show 2 travelling waves` 独立 iOS 玻璃开关。
-- **3 个子视图**：
+- **4 个子视图**：
   1. `Apparatus`：实时驻波与两列反向行波叠加动画，支持**点击波形拨弦共振（含音效）**以及**直接拖动右端边界改变长度 $L$**。
   2. `Graphical (0–3T/4)`：严格呈现考纲 8.1(3) 在 $t = 0, T/4, T/2, 3T/4$ 四个时刻的两列反向行波与合波叠加四行对照图，附波节辅助虚线。
-  3. `Phase & y–t (X, Y)`：驻波上内置可**直接拖拽的双探针 `X`、`Y`**，下方同步绘制两者 $y\text{–}t$ 时间曲线，直观验证同波腹环内同相（$0^\circ$）、跨波节反相（$180^\circ$）。
-- **4 组一键预设**：`String n = 3`、`Closed Pipe f₁`、`Open Pipe Phase`、`Microwave Nodes`。
+  3. `Phase & y–t`：驻波上内置可**直接拖拽的双探针 `X`、`Y`**，下方同步绘制两者 $y\text{–}t$ 时间曲线，直观验证同波腹环内同相（$0^\circ$）、跨波节反相（$180^\circ$）。
+  4. `Fixed-λ Resonance`（定 $\lambda$ 共振管）：锁定固定波长 $\lambda$（上方附恒定 $\lambda$ 参考标尺），连续调节管长 $L$（`5–120 cm`）并支持**直接拖拽活塞与扫频曲线**；非共振管长呈现微弱失配抖动，仅当命中共振条件（闭口管 $L = \frac{(2k-1)\lambda}{4}$；开口管/弦/微波 $L = \frac{k\lambda}{2}$，严格不计管口修正 $e$）时亮起高振幅驻波 `N`/`A` 与共振拨弦音效，下方 1:1 对齐的**扫频共振曲线（振幅 $R$ vs $L$）**实时绘峰并自动标注相邻共振差卡尺 $\Delta L = L_2 - L_1 = \lambda / 2$。
+- **4 组一键预设**：`String n = 3`、`Closed Pipe f₁`、`Open Pipe Phase`、`Resonance Tube (Fixed λ)`。
 
 ### 模块 5：8.2 Diffraction — Ripple Tank（`#m5` / `c5`）
 - **3 个子视图**：
@@ -208,7 +209,7 @@ flowchart TD
 - **10.3 Potential Dividers & Potentiometer（`#e6`）**：定值/滑线双模式分压台、LDR/NTC 传感分压（一键互换上/下槽位与 `0.5 V_in` 阈值线）、电位计与零偏检流计（平衡点 $I_G = 0$ 触发 `SFX.detent()` 机械段落音 + 比值法 $V_1/V_2 = L_1/L_2$）；4 组预设 + `#be6g` Ghost。
 
 ### 4.3 Particle Physics（Topic 11 · 2 大实操 · 6 子视图 · 8 预设 · 已完结）
-- **11.1 Atoms, Nuclei & Radiation（`#p1`）**：α 粒子金箔库仑双曲线散射仪（平行束 / 单粒子偏转角 + $b$ 拖拽 / 对比汤姆孙枣糕模型）、核素与 $\alpha/\beta^-/\beta^+/\gamma$ 衰变 $A,Z$ 守恒配平台、固定 `0–10 MeV` α 离散峰 vs β 连续能谱（拖拽 $E_\beta + E_\nu = E_{\max}$ 论证中微子存在）；4 组预设 + `#bp1g` Ghost。
+- **11.1 Atoms, Nuclei & Radiation（`#p1`）**：α 粒子金箔库仑双曲线散射仪（平行束 / 单粒子偏转角 + $b$ 拖拽 / 对比汤姆孙枣糕模型）、核素与 $\alpha/\beta^-/\beta^+/\gamma$ 衰变 $A,Z$ 守恒配平台、恒定总能 $\beta$ 与中微子/反中微子能量分配与速率对比工坊（顶栏实时按采样能谱发射快慢各异的 $\beta^\pm$ 与 $\bar{\nu}_e/\nu_e$、左图固定 `0–10 MeV` 连续对称分布与轴上双色互补分割条、右图 `#1–#7 + 当前` 等高堆叠柱齐平 $E_{\text{total}}$ 恒定顶线 + 速率指示）；4 组预设。
 - **11.2 Fundamental Particles & Quarks（`#p2`）**：重子（$qqq$）/ 介子（$q\bar{q}$）点击拼装器（自动识别质子 $uud$、中子 $udd$、$\pi / K$ 并校验分数电荷之和）、$\beta^- / \beta^+$ 夸克味变动态演化（$d \leftrightarrow u$）、6 张可点击基本粒子与强子考纲图鉴；4 组预设 + `#bp2g` Ghost。
 
 ### 4.4 Mechanics & Materials（Topic 1–6 · 第一/二批本地完成 · 4 实操 + 2 蓝图）
@@ -499,3 +500,24 @@ flowchart TD
   - **电路组件库（[src/render/circuit-kit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/render/circuit-kit.js)、[src/labs/electricity/kirchhoff.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/electricity/kirchhoff.js)）**：全站 IEC 矩形电阻升级为哑光陶瓷渐变本体 + 金属端帽倒角 + 顶部高光棱，接线点升级为带内孔高光的精密金属接线柱，电流/电压表升级为双圈金属仪表表盘；`10.2` 基尔霍夫底部守恒汇总条增加窄屏精简格式，移动端 `390px` 零截断；
   - **早期波动画布（[double-slit.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/double-slit.js)、[stationary.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/stationary.js)、[doppler.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/doppler.js)、[progressive.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/progressive.js)）**：`8.3` 升级氦氖激光器金属筒、拉丝钢双缝板、毫米刻度光具座导轨与滚花滑块；`8.1` 升级带底座法兰的振动桥柱、黄铜弦枕、滚花拖柄与玻璃共鸣管壁；`7.3` 升级声源发射舱与精密麦克风探头；`7.1` CRO 升级 Tektronix 风格嵌入式示波器金属外框、四角校准螺丝与 `CH1 / TB / TRIG AUTO` 状态抬头；
 - **验收**：[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`），并经桌面 `1366×880`、平板 `758×770` 与手机 `390×844` 实拍核验。
+
+### 8.22 Topic 11.1 恒定总衰变能 $\beta$ 与(反)中微子共享能量及速率差异升级（`v7.5`）
+- **三模式对称考纲重构（[src/labs/particles/config.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/particles/config.js)、[src/labs/particles/controls.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/particles/controls.js)）**：
+  - 将 `11.1` 视图 3 顶部三模式升级为 `α vs β | β⁻ + ν̄ₑ | β⁺ + νₑ`，在展示 $\alpha$ 离散峰与 $\beta$ 连续能谱对比的同时，完整区分 $\beta^-$ 释放**反中微子 $\bar{\nu}_e$** 与 $\beta^+$ 释放**中微子 $\nu_e$**；同步切换活公式（$E_{\text{total}} = E_{\beta^\pm} + E_{\bar{\nu}/\nu}$）、底部 4 格 HUD（新增 `β 相对速率 Slow / Med / Fast`）及对应双语预设；
+- **三联联动画布可视化（[src/labs/particles/nuclei.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/particles/nuclei.js) · 零 `shadowBlur`）**：
+  1. **顶部实时 $\beta$ 速率发射道（`drawEmitterLane`）**：按 $\beta$ 连续能谱真实概率拒绝采样发射 $\beta^\pm$（飞行速度与尾迹长度随 $\sqrt{E_\beta}$ 明显快慢有别）与伴飞 $\bar{\nu}_e/\nu_e$，直观建立「$E_\beta$ 不同 ⇒ 粒子发射速率不同」物理图像；
+  2. **左侧对称连续分布图（`drawSpectrumPlot` · 固定 `0–10 MeV`）**：同屏叠绘 $\beta$ 实线分布与中微子互补虚线分布 $N(E_{\text{total}}-E)$，横轴贴合双色互补分割条直观标定 $E_\beta + E_{\bar{\nu}/\nu} = E_{\text{total}}$，支持直接拖动探针；
+  3. **右侧恒定总能等高堆叠柱（`drawStackedBarsPanel` · `#1–#7 + 当前`）**：每发衰变柱底段绘制 $E_\beta$（青/玫红）、顶段堆叠中微子分担的 $E_{\bar{\nu}}/E_\nu$（紫），全部柱顶严格齐平金色水平虚线 **$E_{\text{total}} = \text{const}$**，柱底附 1–3 级速率箭标（`› / ›› / ›››`）；移动端 `390×844` 自动切换单栏高净空布局且同样支持横向拖拽微调；
+- **验收**：经 Desktop `1366×880` 三模式 + Mobile `390×844` Headless Chrome 实拍核验，同步校准曲线归一化峰值 `0.2862/0.315` 消除顶部削平，并运行 [scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`）。
+
+### 8.23 Topic 8.1 定波长 $\lambda$ 可变管长共振管与 4.1 竖直力校准（`v7.5`）
+- **第 4 子视图与模式架构（[src/labs/waves/{config,template,controls,stationary}.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/stationary.js)、[src/ui/mobile-sheet.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/mobile-sheet.js)）**：
+  - 在 `8.1` 底部视图条新增 `Fixed-λ Resonance`（`定 λ 共振管`，手机端短标签 `定λ共振`），完全保留原有 3 个固定谐波视图，并在首次切换时默认进入经典 `Closed Pipe`（亦支持切换 `Open Pipe` / `String` / `Microwaves` 对比 $\frac{(2k-1)\lambda}{4}$ 与 $\frac{k\lambda}{2}$）；
+  - 参数区自动将 `Harmonic n` 切换为 `Fixed λ (20–80 cm)`，并将管长扩展为精细连续调节 `L (5–120 cm, step 0.5 cm)`，严格遵守 CIE 9702 AS 考纲**零管口末端修正 $e$**；
+- **1:1 垂直对齐双区画布（零 `shadowBlur` · 固定坐标轴 · 动画净化）**：
+  1. **上半区玻璃共振管**：全轨道固定 `0–120 cm` 比例尺（顶部配有 `Fixed λ (const)` 参考标尺，拖动活塞时波长像素尺度恒定不变）；改用直驱目标波长 `S.lam4` 消除拖动 `Fixed λ` 穿越中间假共振的“幽灵闪烁”，默认关闭 `Show 2 travelling waves`（手动开启时按 `Awave × 0.5` 等比缩放不反客为主），非共振态平滑过渡为低幅失配弱波，命中共振管长 $L_k$ 瞬间点亮驻波包络、`N / A` 标记、右侧响度柱满格、翡翠 `LOCK` 灵动岛与共振泛音；
+  2. **下半区扫频探索共振曲线（振幅 $R$ vs 管长 $L$ · 固定 `0–120 cm` × `0–100%`）**：重置或更改 $\lambda$ 后不画 `±1 cm` 残留蓝柱（仅保留垂直对齐虚线与当前光标圆点），仅在实际拖动活塞或 `L` 扫过 $\ge 1.5\text{ cm}$ 区间时描出曲线并自动“钉出”发现的共振峰（$L_1, L_2, L_3 \dots$），集齐相邻两峰即弹出金色卡尺直观验证 Paper 3 核心实验结论 **$\Delta L = L_2 - L_1 = \lambda / 2$**；
+  3. **灵动岛稳态精准判别**：非共振提示显式绑定中性状态 `{ tone: null, badge: '' }`，避免 `"resonance peaks"` 文案误触发 `LOCK` 徽标与声波条；
+- **Topic 4.1 杠杆平衡竖直力修正（[src/labs/mechanics/equilibrium.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/mechanics/equilibrium.js)）**：
+  - 修复 `4.1`（`Vertical (90°)` 模式）下右侧力 $F_2$ 随杠杆倾角 `tilt` 偏转的错误：竖直模式下 $F_2$ 与左侧 $F_1$ 一样保持严格竖直向下（`Math.PI / 2`）；而在 `Angled (F d sin θ)` 模式下保留 $\theta$ 相对杠杆的几何定义（$d_\perp = d_2 \sin\theta$）；
+- **验收**：经 Desktop `1366×880`（未共振 / 调波长 `58 cm` 净化态 / 闭口管共振 / 开口管共振 / `4.1` 倾斜竖直力）与 Mobile `390×844` 实拍目视核验通过，[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增桌面 `8.1` 定 $\lambda$ 共振管断言及 `320×568` 四视图零截断检验，全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`）。

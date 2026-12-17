@@ -245,14 +245,15 @@ export const WAVES_HTML = `
           <span class="seg-thumb" aria-hidden="true"></span>
           <button class="active" data-view="live" data-i18n="v4Live">Apparatus</button>
           <button data-view="graph" data-i18n="v4Graph">Graphical (0–3T/4)</button>
-          <button data-view="phase" data-i18n="v4Phase">Phase &amp; y–t (X, Y)</button>
+          <button data-view="phase" data-i18n="v4Phase">Phase &amp; y–t</button>
+          <button data-view="res" data-i18n="v4Res">Fixed-λ Resonance</button>
         </div>
       </div>
       <div class="hud-strip">
-        <div class="hud-item lead"><div class="hud-label" data-i18n="m4RoL">Wavelength λ</div><b id="r4l">120.0 cm</b></div>
-        <div class="hud-item"><div class="hud-label" data-i18n="m4RoNs">Node spacing (λ/2)</div><b id="r4ns">60.0 cm</b></div>
-        <div class="hud-item"><div class="hud-label" data-i18n="m4RoNd">Nodes (N)</div><b id="r4nd">2</b></div>
-        <div class="hud-item"><div class="hud-label" data-i18n="m4RoAn">Antinodes (A)</div><b id="r4an">1</b></div>
+        <div class="hud-item lead"><div class="hud-label" id="l4r1" data-i18n="m4RoL">Wavelength λ</div><b id="r4l">120.0 cm</b></div>
+        <div class="hud-item"><div class="hud-label" id="l4r2" data-i18n="m4RoNs">Node spacing (λ/2)</div><b id="r4ns">60.0 cm</b></div>
+        <div class="hud-item"><div class="hud-label" id="l4r3" data-i18n="m4RoNd">Nodes (N)</div><b id="r4nd">2</b></div>
+        <div class="hud-item"><div class="hud-label" id="l4r4" data-i18n="m4RoAn">Antinodes (A)</div><b id="r4an">1</b></div>
       </div>
     </div>
 
@@ -269,13 +270,21 @@ export const WAVES_HTML = `
         <span class="ios-switch"><input type="checkbox" id="chk4sup" checked><span class="ios-track"></span><span class="ios-knob"></span></span>
       </label>
       <div class="controls">
-        <div class="ctrl" data-detents="1,2,3,4,5">
+        <div class="ctrl m4-harm" data-detents="1,2,3,4,5">
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m4LblN">Harmonic n</span><span class="ctrl-val" id="v4n">1</span></div>
           <div class="t-track"><input type="range" id="s4n" min="1" max="5" step="1" value="1"></div>
         </div>
-        <div class="ctrl" data-detents="40,60,80,100">
+        <div class="ctrl m4-harm" data-detents="40,60,80,100">
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m4LblL">Length L</span><span class="ctrl-val" id="v4l">60 cm</span></div>
           <div class="t-track"><input type="range" id="s4l" min="20" max="120" step="5" value="60"></div>
+        </div>
+        <div class="ctrl m4-res hidden" data-detents="20,40,60,80">
+          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m4LblLam">Fixed λ</span><span class="ctrl-val" id="v4lam">40 cm</span></div>
+          <div class="t-track"><input type="range" id="s4lam" min="20" max="80" step="2" value="40"></div>
+        </div>
+        <div class="ctrl m4-res hidden">
+          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m4LblLRes">Tube length L</span><span class="ctrl-val" id="v4lres">18.0 cm</span></div>
+          <div class="t-track"><input type="range" id="s4lres" min="5" max="120" step="0.5" value="18"></div>
         </div>
       </div>
       <div class="eq-section">
