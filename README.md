@@ -35,10 +35,10 @@
 | :--- | :--- | :--- | :--- |
 | **7.1–7.2** | **Progressive Waves, Intensity & CRO** | `y–x Wave` (incl. aligned longitudinal C/R) · `y–t Time (P & Q)` · `I = P/A Intensity` · CRO `Live Trace` & `Grid Calipers` | $v = f\lambda$, $T = 1/f$, $I = \frac{P}{4\pi r^2} \propto A^2$, $\Delta\phi = \frac{2\pi\Delta x}{\lambda}$, CRO time-base & y-gain |
 | **7.3** | **Doppler Effect (Sound)** | `Wavefronts` · `Graphs (fₒ–t & fₒ–vₛ)` | Moving sound source & stationary observer: $f_o = f_s \frac{v}{v \pm v_s}$ |
-| **7.4–7.5** | **EM Spectrum & Polarisation** | 7-Band EM Ribbon · `3D Optical Bench` · `Malus Graphs (I & A)` | $400\text{--}700\text{ nm}$ visible, $c = 3.0\times 10^8\text{ m s}^{-1}$, $I = I_0\cos^2\theta$ vs $A = A_0\lvert\cos\theta\rvert$ |
+| **7.4–7.5** | **EM Spectrum & Polarisation** | 7-Band EM Ribbon · Orbitable `3D Optical Bench` · `Malus Graphs (I & A)` | $400\text{--}700\text{ nm}$, $c = 3.0\times 10^8\text{ m s}^{-1}$, 6-plane unpolarised 3D beam $\rightarrow$ linear, $I = I_0\cos^2\theta$ |
 | **8.1** | **Stationary Waves** | `Apparatus` (String / Closed / Open / Microwaves) · `Graphical (0–3T/4)` · `Phase & y–t` · `Fixed-λ Resonance` | Counter-propagating superposition proof, node spacing $\lambda/2$, $0^\circ$ vs $180^\circ$ phase, fixed-$\lambda$ variable-$L$ resonance tube sweep ($\Delta L = \lambda/2$, no end correction) |
 | **8.2** | **Diffraction** | `Single Gap` · `w≈λ vs w≫λ` · `Obstacle Edge` | Qualitative gap & edge spreading; wave speed, $f$, and $\lambda$ unchanged |
-| **8.3** | **Two-Source Interference** | `Optical Bench` · `Superposition at P (y–t)` · `Two-Source Wavefronts` | Coherence, $\Delta r = n\lambda$ / $(n+\frac{1}{2})\lambda$, Young's double-slit $\lambda = \frac{ax}{D}$, 5-fringe span $4x$ |
+| **8.3** | **Two-Source Interference** | `Optical Bench` (Double vs Single-Slit) · `Superposition at P` · `Wavefronts` | Coherence, $\Delta r = n\lambda$ / $(n+\frac{1}{2})\lambda$, $\lambda = \frac{ax}{D}$, slit width $b$ envelope & diffraction spread, extension single-slit max ($2\times$ side width) |
 | **8.4** | **Diffraction Grating** | `Angular Protractor` · `Flat Screen Lab (2y, D)` | $d = \frac{1}{N\times 10^3}$, $d\sin\theta = n\lambda$, $n_{\max} = \lfloor d/\lambda \rfloor$, flat-screen $\tan\theta = y/D$, white-light spectra |
 
 ### 2. Electricity & D.C. Circuits (`#electricity` · Topic 9–10 · 6 Live Labs · 18 Views · 24 Presets · Complete)
@@ -145,11 +145,11 @@ double-slit/
 │   └── qa.mjs                   # Zero-dependency static + Headless Chrome CDP full regression suite
 ├── legacy/                      # Archived Streamlit companion (app.py & requirements.txt)
 ├── README.md                    # Project overview, syllabus matrix & quick start
-└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (v7.5 architecture, physics & QA logs)
+└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (v7.6 architecture, physics & QA logs)
 ```
 
 ---
 
 ## 📖 Documentation
 
-For the full version history (`v0.x–v7.5`), syllabus guardrails across all 4 units, mathematical models, 5 Studio Skins, Liquid Glass & Dynamic Island v2 architecture, Safari compatibility fixes, and end-to-end QA logs, see **[PROJECT_WHITEPAPER.md](./PROJECT_WHITEPAPER.md)**.
+For the full version history (`v0.x–v7.6`), syllabus guardrails across all 4 units, mathematical models, 5 Studio Skins, Liquid Glass & Dynamic Island v2 architecture, Safari compatibility fixes, and end-to-end QA logs, see **[PROJECT_WHITEPAPER.md](./PROJECT_WHITEPAPER.md)**.

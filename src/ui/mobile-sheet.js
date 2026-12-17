@@ -41,9 +41,9 @@ const MOB_VIEW_SHORT = {
   v5Gap: { en: 'Single Gap', zh: '单缝衍射' },
   v5Comp: { en: 'w≈λ vs ≫λ', zh: '缝宽对比' },
   v5Edge: { en: 'Edge', zh: '边缘绕射' },
-  v6Bench: { en: 'Opt. Bench', zh: '双缝光具' },
+  v6Bench: { en: 'Opt. Bench', zh: '光具座' },
   v6Super: { en: 'Point P', zh: 'P 点叠加' },
-  v6Ripple: { en: 'Wavefronts', zh: '双源波纹' },
+  v6Ripple: { en: 'Wavefronts', zh: '波前模型' },
   v7Angle: { en: 'Protractor', zh: '角度圆盘' },
   v7Screen: { en: 'Flat Screen', zh: '平面屏测距' },
   // Electricity (T9-10)

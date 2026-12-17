@@ -4,7 +4,7 @@
 > **适用考纲**：Cambridge International AS & A Level Physics (9702) 2025–2027 Syllabus — Topics 1–11（Waves & Superposition · Electricity & D.C. Circuits · Particle Physics · Mechanics & Materials）  
 > **在线体验（GitHub Pages）**：<https://ziangqwq.github.io/double-slit/>  
 > **上游仓库**：<https://github.com/luy143504-sudo/double-slit>  
-> **文档定位**：本文档与当前代码库（`feat/mechanics-as-complete` · `v7.5`）保持 100% 同步，系统阐述多学科架构定位、CIE 9702 全考纲覆盖与超纲红线、四大单元 **21 个全实操交互实验室（63 个考纲子视图、84 组双语预设、0 残余蓝图）** 的物理模型、Apple iOS 26 液态玻璃光学与 visionOS 烟熏玻璃视图栏架构、本地零构建运行与端到端 Chrome CDP 自动化回归基线。
+> **文档定位**：本文档与当前代码库（`feat/mechanics-as-complete` · `v7.6`）保持 100% 同步，系统阐述多学科架构定位、CIE 9702 全考纲覆盖与超纲红线、四大单元 **21 个全实操交互实验室（63 个考纲子视图、84 组双语预设、0 残余蓝图）** 的物理模型、Apple iOS 26 液态玻璃光学与 visionOS 烟熏玻璃视图栏架构、本地零构建运行与端到端 Chrome CDP 自动化回归基线。
 
 ---
 
@@ -75,11 +75,11 @@ double-slit/
 
 ### 3.1 四单元交付进度与全考纲覆盖对照表
 
-#### 交付进度速览（截至 `v7.5`）
+#### 交付进度速览（截至 `v7.6`）
 
-| 单元 | Hash 路由 | 线上状态（`v7.4` · `7f258d7`） | 本地状态（`v7.5`） | 已上线实操 / 子视图 / 预设 | 待建蓝图 |
+| 单元 | Hash 路由 | 线上状态（`v7.5` · `299a84c`） | 本地状态（`v7.6`） | 已上线实操 / 子视图 / 预设 | 待建蓝图 |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| **Waves & Superposition** (T7–8) | `#waves` | 已上线 · 完结 | 已上线 · 新增定 $\lambda$ 共振管 | 7 节 · 21 视图 · 28 预设 | 无 |
+| **Waves & Superposition** (T7–8) | `#waves` | 已上线 · 含定 $\lambda$ 共振管 | 已上线 · 升级 `7.5` 真 3D & `8.3` 单缝/开口 `b` | 7 节 · 21 视图 · 28 预设 | 无 |
 | **Electricity & D.C. Circuits** (T9–10) | `#electricity` | 已上线 · 完结 | 已上线 · 完结 | 6 节 · 18 视图 · 24 预设 | 无 |
 | **Particle Physics** (T11) | `#particles` | 已上线 · 完结 | 已上线 · 升级 $\beta+\nu$ 共享能量 | 2 节 · 6 视图 · 8 预设 | 无 |
 | **Mechanics & Materials** (T1–6) | `#mechanics` | 已上线 · 完结 | 已上线 · 修正 4.1 竖直力方向 | 6 节 · 18 视图 · 24 预设 | 无 |
@@ -91,10 +91,10 @@ double-slit/
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Waves** | **7.1–7.2** | Progressive waves & CRO | `#m1` | `y–x Wave`（含纵波 C/R）、`y–t (P & Q)`、`I = P/A`、CRO `Live` / `Grid Calipers` | $v = f\lambda$、$T = 1/f$、$\Delta\phi = \frac{2\pi\Delta x}{\lambda}$、$I = \frac{P}{4\pi r^2} \propto A^2$、CRO $T / V_0$ |
 | **Waves** | **7.3** | Doppler effect (sound) | `#m2` | `Wavefronts`、`Graphs (fₒ–t & fₒ–vₛ)` | **运动声源 + 静止观察者**：$f_o = f_s \frac{v}{v \pm v_s}$ |
-| **Waves** | **7.4–7.5** | EM spectrum & Polarisation | `#m3` | 7 波段交互条、`3D Optical Bench`、`Malus Graphs (I & A)` | $400\text{--}700\text{ nm}$、$c = 3.0\times 10^8\text{ m s}^{-1}$、$I = I_0\cos^2\theta$、$A = A_0\lvert\cos\theta\rvert$ |
+| **Waves** | **7.4–7.5** | EM spectrum & Polarisation | `#m3` | 7 波段交互条、可旋转真 `3D Optical Bench`、`Malus Graphs (I & A)` | $400\text{--}700\text{ nm}$、$c = 3.0\times 10^8\text{ m s}^{-1}$、多方向自然光→线偏振、$I = I_0\cos^2\theta$ |
 | **Waves** | **8.1** | Stationary waves | `#m4` | `Apparatus`、`Graphical (0–3T/4)`、`Phase & y–t`、`Fixed-λ Resonance` | 反向行波叠加、弦/闭口管/开口管/微波反射、同环 $0^\circ$ / 跨节 $180^\circ$、定 $\lambda$ 调管长共振扫频 |
 | **Waves** | **8.2** | Diffraction | `#m5` | `Single Gap`、`w≈λ vs w≫λ`、`Obstacle Edge` | 定性 $w/\lambda$ 扩散与障碍物边缘绕射，$v, f, \lambda$ 均不变 |
-| **Waves** | **8.3** | Two-source interference | `#m6` | `Optical Bench`、`Superposition at P (y–t)`、`Two-Source Wavefronts` | 相干性、$\Delta r = n\lambda$ / $(n+\frac{1}{2})\lambda$、杨氏双缝 $\lambda = \frac{ax}{D}$、5 条纹 $4x$ |
+| **Waves** | **8.3** | Two-source interference | `#m6` | `Optical Bench`（双缝/单缝对照）、`Superposition at P (y–t)`、`Wavefronts` | 相干性、$\Delta r = n\lambda$ / $(n+\frac{1}{2})\lambda$、$\lambda = \frac{ax}{D}$、开口宽 $b$ 包络与衍射张角、拓展单缝对比 |
 | **Waves** | **8.4** | The diffraction grating | `#m7` | `Angular Protractor`、`Flat Screen Lab (2y, D)` | $d = \frac{1}{N\times 10^3}$、$d\sin\theta = n\lambda$、$n_{\max} = \lfloor d/\lambda \rfloor$、$\tan\theta = y/D$、白光光谱 |
 | **Electricity** | **9.1** | Electric current & drift | `#e1` | `Microscopic Drift`、`Series Area Change`、`Q = It = Ne` | $Q = It$、电荷量子化 $Ne$、$I = Anvq$、串联变截面 $v_2/v_1 = A_1/A_2$ |
 | **Electricity** | **9.2** | p.d. & electrical power | `#e2` | `Energy V = W/Q`、`Series vs Parallel Power`、`P–V / P–I Curve` | $V = W/Q$、$P = VI = I^2R = V^2/R$、串联 $P\propto R$ vs 并联 $P\propto 1/R$ |
@@ -166,7 +166,7 @@ flowchart TD
 ### 模块 3：7.4 EM Spectrum & 7.5 Polarisation（`#m3` / `c3`）
 - **顶部 7.4 交互式电磁波谱栏（`#emBar`）**：点击 7 大波段切换环境折射主题色并查看自由空间波长数量级、真空光速 $c = 3.0\times 10^8\text{ m s}^{-1}$ 与典型应用。
 - **模式与 2 个子视图（光学暗房）**：支持 `2 Filters`（$I = I_0\cos^2\theta$）与 `3 Filters (0°→θ→90°)`（$I = I_0\cos^2\theta\sin^2\theta$）：
-  1. `3D Optical Bench`：3D 透视液态玻璃偏振片与检偏片，支持**画布直接拖拽旋转检偏角 $\theta$**（带 $0^\circ/45^\circ/90^\circ/135^\circ/180^\circ$ 磁吸），并在检偏片上实时分解透射振幅 $A_\parallel = A_0\cos\theta$ 与阻挡分量 $A_\perp$。
+  1. `3D Optical Bench`：支持自由 3D 轨道旋转视角的透视液态玻璃光路，起偏器左侧以 **6 方位角（$0^\circ\text{--}150^\circ$）+ 端面星形截面 `✳`** 立体呈现四面八方自然光振动，穿透 `Polariser 0°` 后滤为单一竖直平面线偏振光（严格不引入超纲 $I_0/2$ 定量公式）；支持**拖拽玻璃片旋转检偏角 $\theta$**（带 $0^\circ/45^\circ/90^\circ/135^\circ/180^\circ$ 磁吸）与**拖拽空白区 3D 旋转视角（双击复位）**，实时分解透射振幅 $A_\parallel = A_0\cos\theta$ 与阻挡分量 $A_\perp$。
   2. `Malus Graphs (I & A)`：同屏对比光强曲线 $I/I_0 = \cos^2\theta$ 与振幅曲线 $A/A_0 = |\cos\theta|$，支持沿曲线直接横向拖改 $\theta$。
 - **4 组一键预设**：`Malus 45° (50%)`、`Crossed 90° (0%)`、`3-Filter 45° Peak`、`I vs A Curve`。
 
@@ -186,13 +186,13 @@ flowchart TD
   3. `Obstacle Edge`：平面波绕过锐利障碍物边缘进入几何阴影区的绕射波前，波长与波速保持不变。
 - **4 组一键预设**：`Max Spread w=λ`、`Narrow w < λ`、`Compare w≈λ/w≫λ`、`Obstacle Edge`。
 
-### 模块 6：8.3 Two-Source Interference — Young's Double-Slit（`#m6` / `c6`）
-- **官方符号与光学暗房**：严格遵循 $\lambda = \frac{ax}{D}$（$\lambda \in [400, 700]\text{ nm}$），读数栏提供 Paper 3 常用 `5-fringe span (4x)`。
+### 模块 6：8.3 Two-Source Interference — Young's Double-Slit & Single-Slit Comparison（`#m6` / `c6`）
+- **双模式对照与官方符号**：新增 `Double-Slit`（双缝干涉）与 `Single-Slit`（单缝衍射拓展对照）模式切换，并增设独立 **`Slit width b`（单缝开口宽）** 与双缝间距 $a$ 区分联动；双缝模式严格遵循 CIE 官方 $\lambda = \frac{ax}{D}$ 与 `5-fringe span (4x)`。
 - **3 个子视图**：
-  1. `Optical Bench`：离屏脏检查缓存渲染 2D 彩色干涉场 + 右侧一维光强曲线 $I(y)$；支持在画布上**直接拖动双缝间距 $a$、观察屏距离 $D$ 或悬停探测屏上任意点 `P`** 查看波程差 $\Delta r$ 与相长/相消状态。
-  2. `Superposition at P (y–t)`：实时演示到达 `P` 点的两列波 $y_1, y_2$ 及其矢量合波 $y_1 + y_2$；自动展开**相干波源开关（关闭后模拟随机相位漂移导致条纹消失）**与**振幅比 $A_2/A_1$ 滑块**。
-  3. `Two-Source Wavefronts`：双相干点波源圆形波前干涉（覆盖水波/声波/微波场景），精确描绘腹线（$n\lambda$）与节线（$(n+\frac{1}{2})\lambda$）双曲线族。
-- **4 组一键预设**：`He-Ne Red 630nm`、`Green 530nm Lab`、`Incoherent Test`、`2-Source Ripple`。
+  1. `Optical Bench`：双缝模式呈现等距干涉条纹与开口宽 $b$ 的虚线衍射包络调制；单缝模式直接对照宽大明亮中央主极大（$\approx 2\times$ 侧纹宽）与对称次级暗淡明纹；画布支持**直接拖动双缝 $a$ / 开口 $b$、观察屏 $D$ 或探测点 `P`**。
+  2. `Superposition at P (y–t)`：双缝模式展示两列相干波 $y_1, y_2$ 矢量叠加（配相干开关与振幅比）；单缝模式展示同一波前内 **5 列惠更斯子波的相位错位叠加**，直观对比「两列波叠加 vs 同一波前不同部分叠加」。
+  3. `Wavefronts`：左侧入射平面波撞击金属挡板开口，右侧半平面清晰渲染约 7–10 个完整波长的弧形波峰/波谷；开口 $b$ 实时控制衍射扇形张角 $\pm\theta_{\text{spread}}$，双缝腹线（$n\lambda$）与节线（$(n+\frac{1}{2})\lambda$）仅在双扇形重叠干涉区干净呈现。
+- **4 组一键预设**：`He-Ne Red 630nm`、`Single-Slit Diffraction`、`Incoherent Test`、`Wavefronts & Gap b`。
 
 ### 模块 7：8.4 The Diffraction Grating（`#m7` / `c7`）
 - **模式与 2 个子视图（光学暗房）**：支持 `Monochromatic`（单色激光）与 `White Light`（白光连续光谱）：
@@ -521,3 +521,13 @@ flowchart TD
 - **Topic 4.1 杠杆平衡竖直力修正（[src/labs/mechanics/equilibrium.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/mechanics/equilibrium.js)）**：
   - 修复 `4.1`（`Vertical (90°)` 模式）下右侧力 $F_2$ 随杠杆倾角 `tilt` 偏转的错误：竖直模式下 $F_2$ 与左侧 $F_1$ 一样保持严格竖直向下（`Math.PI / 2`）；而在 `Angled (F d sin θ)` 模式下保留 $\theta$ 相对杠杆的几何定义（$d_\perp = d_2 \sin\theta$）；
 - **验收**：经 Desktop `1366×880`（未共振 / 调波长 `58 cm` 净化态 / 闭口管共振 / 开口管共振 / `4.1` 倾斜竖直力）与 Mobile `390×844` 实拍目视核验通过，[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增桌面 `8.1` 定 $\lambda$ 共振管断言及 `320×568` 四视图零截断检验，全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`）。
+
+### 8.24 Topic 7.5 真 3D 可旋转偏振与 Topic 8.3 开口宽 `b` / 单缝对比 / 精简波前升级（`v7.6`）
+- **7.5 可旋转真 3D 偏振光路（[src/labs/waves/polarisation.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/polarisation.js)、[controls.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/controls.js)）**：
+  - 将固定伪斜视升级为带透视缩比的 `yaw + pitch` 3D 轨道相机（拖玻璃盘调 $\theta$、拖空白处自由旋转 3D 视角、双击/复位按钮回正）；
+  - 在 `Polariser 0°` 左侧按深度排序渲染 **6 方位角（$0^\circ\text{--}150^\circ$）立体振动波面 + 端面星形截面 `✳`**，穿透 `Polariser 0°` 后被滤波为唯一竖直平面（$0^\circ$）线偏振光，严格不引入超纲 $I_0/2$ 定量公式；
+- **8.3 开口宽 `b`、单缝衍射拓展对照与重构波前模型（[src/labs/waves/{config,template,controls,double-slit}.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/double-slit.js)、[src/ui/mobile-sheet.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/ui/mobile-sheet.js)）**：
+  1. **光具座与 `b` 包络调制**：新增 `Double-Slit | Single-Slit` 切换与 `Slit width b (0.05–0.35 mm)` 滑块（同步支持画布直接拖拽缝口），双缝下保持 CIE 官方 $\lambda = ax/D$ 条纹间距并叠加 `b` 控制的虚线衍射包络，单缝下醒目对照中央主极大（$\approx 2\times$ 侧纹宽）；
+  2. **P 点本质对比**：单缝模式下于视图 2 绘制来自同一单缝波前的 **5 列惠更斯子波相位错位叠加**，呼应教学对比图本质区别；
+  3. **右半平面精简波前**：`Wavefronts` 视图改为左侧平面波入射金属双缝/单缝挡板 + 仅在右侧半平面清晰扩散约 7–10 个波长的波峰/波谷弧线，缝宽 `b` 直接控制衍射张角 $\pm\theta_{\text{spread}}$ 与重叠干涉区域，仅渲染主级次腹/节线（`|k| ≤ 2`）告别满屏杂线；
+- **验收**：经 Desktop `1366×880`（`7.5` 默认与旋转视角、`8.3` 双缝/单缝光具座与波前模型）及 Mobile `390×844` 实拍目视核验，[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增 `ds83` 与 `mobM6` 断言全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`）。

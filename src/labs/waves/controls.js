@@ -14,11 +14,20 @@ import { setDynPill } from '../../ui/dyn-pill.js';
 import { ev, frac, op, fn, eqBlock } from '../../ui/equations.js';
 import { bindDrag1 } from './progressive.js';
 import { resetDopplerState } from './doppler.js';
-import { bindDrag3, buildEMBar } from './polarisation.js';
+import { bindDrag3, buildEMBar, resetCam3 } from './polarisation.js';
 import { bindDrag4, evalResonance, resetResSweep, recordResSweep, seedResSweepRange } from './stationary.js';
 import { bindDrag5 } from './diffraction.js';
-import { bindDrag6, d6Cache, d6Geom } from './double-slit.js';
+import { bindDrag6, d6Cache, d6Geom, evalSingleSlitAt } from './double-slit.js';
 import { bindDrag7 } from './grating.js';
+
+export function syncM6Controls() {
+  const isSng = S.m6Mode === 'single';
+  const v = S.view6;
+  document.querySelectorAll('.m6-dbl').forEach(el => el.classList.toggle('hidden', isSng));
+  document.querySelectorAll('.m6-b').forEach(el => el.classList.toggle('hidden', !isSng && v === 'super'));
+  document.querySelectorAll('.m6-bench').forEach(el => el.classList.toggle('hidden', v !== 'bench'));
+  document.querySelectorAll('.m6-super').forEach(el => el.classList.toggle('hidden', isSng || v !== 'super'));
+}
 
 export function syncM4Controls() {
   const isRes = S.view4 === 'res';
@@ -197,26 +206,48 @@ export function upd(targetMod = null) {
   if (run('m6')) {
   setOdoVal($('v6l'), String(S.l6), 'nm');
   setOdoVal($('v6a'), S.a6.toFixed(1), 'mm');
+  setOdoVal($('v6b'), S.b6.toFixed(2), 'mm');
   setOdoVal($('v6D'), S.D6.toFixed(1), 'm');
   setOdoVal($('v6ar'), S.ar6.toFixed(2));
-  const x_mm = S.l6 * 1e-9 * S.D6 / (S.a6 * 1e-3) * 1000;
-  setOdoVal($('r6x'), x_mm.toFixed(2), 'mm');
-  setOdoVal($('r6s'), (4 * x_mm).toFixed(2), 'mm');
-  $('f6res').innerHTML = eqKV([['x', `${x_mm.toFixed(2)} mm`], ['4x', `${(4 * x_mm).toFixed(2)} mm`]]);
   const py6 = d6Geom.topY + S.probeY6 * (d6Geom.botY - d6Geom.topY);
-  const r1 = Math.hypot(d6Geom.ex - d6Geom.sx, py6 - (d6Geom.sy - d6Geom.gap / 2));
-  const r2 = Math.hypot(d6Geom.ex - d6Geom.sx, py6 - (d6Geom.sy + d6Geom.gap / 2));
-  const drLam = Math.abs(r2 - r1) / d6Geom.lamPx;
-  const frac6 = drLam - Math.floor(drLam);
-  const distToInt = Math.min(frac6, 1 - frac6);
-  const distToHalf = Math.abs(frac6 - 0.5);
-  setOdoVal($('r6dr'), drLam.toFixed(2), `λ (${Math.round(drLam * 360)}°)`);
-  if (!S.coh6 && S.view6 === 'super') {
-    setPlainVal($('r6st'), T('m6StInc'));
-    $('r6st').style.color = '#94a3b8';
+  if (S.m6Mode === 'single') {
+    if ($('l6r1')) $('l6r1').textContent = T('m6RoCw');
+    if ($('l6r2')) $('l6r2').textContent = T('m6RoB');
+    if ($('l6r3')) $('l6r3').textContent = T('m6RoPos');
+    if ($('l6r4')) $('l6r4').textContent = T('m6RoRelI');
+    const wCen_mm = 2 * S.l6 * 1e-9 * S.D6 / (S.b6 * 1e-3) * 1000;
+    const { ratio, inten } = evalSingleSlitAt(py6, S.b6, S.l6, d6Geom.sx, d6Geom.ex, d6Geom.sy);
+    setOdoVal($('r6x'), wCen_mm.toFixed(1), 'mm');
+    setOdoVal($('r6s'), S.b6.toFixed(2), 'mm');
+    setOdoVal($('r6dr'), ratio.toFixed(2), 'y₁');
+    setOdoVal($('r6st'), Math.round(inten * 100).toString(), '%');
+    $('r6st').style.color = inten > 0.65 ? '#34d399' : inten < 0.06 ? '#ff6b6b' : '#f2e6d0';
+    $('f6res').innerHTML = eqKV(lang === 'zh'
+      ? [['中央亮纹宽', `${wCen_mm.toFixed(1)} mm`], ['I / I₀', `${(inten * 100).toFixed(0)}%`]]
+      : [['Central max', `${wCen_mm.toFixed(1)} mm`], ['I / I₀', `${(inten * 100).toFixed(0)}%`]]);
   } else {
-    setPlainVal($('r6st'), distToInt < 0.18 ? T('m6StC') : distToHalf < 0.18 ? T('m6StD') : T('m6StI'));
-    $('r6st').style.color = distToInt < 0.18 ? '#34d399' : distToHalf < 0.18 ? '#ff6b6b' : '#f2e6d0';
+    if ($('l6r1')) $('l6r1').textContent = T('m6RoX');
+    if ($('l6r2')) $('l6r2').textContent = T('m6RoS');
+    if ($('l6r3')) $('l6r3').textContent = T('m6RoDr');
+    if ($('l6r4')) $('l6r4').textContent = T('m6RoSt');
+    const x_mm = S.l6 * 1e-9 * S.D6 / (S.a6 * 1e-3) * 1000;
+    setOdoVal($('r6x'), x_mm.toFixed(2), 'mm');
+    setOdoVal($('r6s'), (4 * x_mm).toFixed(2), 'mm');
+    $('f6res').innerHTML = eqKV([['x', `${x_mm.toFixed(2)} mm`], ['4x', `${(4 * x_mm).toFixed(2)} mm`]]);
+    const r1 = Math.hypot(d6Geom.ex - d6Geom.sx, py6 - (d6Geom.sy - d6Geom.gap / 2));
+    const r2 = Math.hypot(d6Geom.ex - d6Geom.sx, py6 - (d6Geom.sy + d6Geom.gap / 2));
+    const drLam = Math.abs(r2 - r1) / d6Geom.lamPx;
+    const frac6 = drLam - Math.floor(drLam);
+    const distToInt = Math.min(frac6, 1 - frac6);
+    const distToHalf = Math.abs(frac6 - 0.5);
+    setOdoVal($('r6dr'), drLam.toFixed(2), `λ (${Math.round(drLam * 360)}°)`);
+    if (!S.coh6 && S.view6 === 'super') {
+      setPlainVal($('r6st'), T('m6StInc'));
+      $('r6st').style.color = '#94a3b8';
+    } else {
+      setPlainVal($('r6st'), distToInt < 0.18 ? T('m6StC') : distToHalf < 0.18 ? T('m6StD') : T('m6StI'));
+      $('r6st').style.color = distToInt < 0.18 ? '#34d399' : distToHalf < 0.18 ? '#ff6b6b' : '#f2e6d0';
+    }
   }
   }
 
@@ -360,18 +391,25 @@ export function renderWavesEquations() {
     [{ html: lang === 'zh' ? 'v, f, λ 保持不变' : 'v, f, λ unchanged', note: true }]
   );
 
-  $('f6math').innerHTML = S.view6 === 'super'
+  $('f6math').innerHTML = S.m6Mode === 'single'
     ? eqBlock(
-        `<span class="eq-sym">y</span>${op('=')}<span class="eq-sym">y<sub>1</sub></span>${op('+')}<span class="eq-sym">y<sub>2</sub></span>`,
-        [`<span class="eq-sym">Δφ</span>${op('=')}${frac('2πΔr', ev('λ', 'lam', 's6l'))}`]
-      )
-    : eqBlock(
-        `${ev('λ', 'lam', 's6l')}${op('=')}${frac(ev('a', 'a', 's6a') + ev('x', 'x', ''), ev('D', 'D', 's6D'))}`,
+        `<span class="eq-sym">w<sub>0</sub></span>${op('=')}${frac('2' + ev('λ', 'lam', 's6l') + ev('D', 'D', 's6D'), ev('b', 'b', 's6b'))}`,
         [
-          `<span class="eq-sym">Δr</span>${op('=')}nλ`,
-          `<span class="eq-sym">Δr</span>${op('=')}(n + ½)λ`
+          { html: lang === 'zh' ? '拓展对比：中央亮纹 ≈ 2× 侧纹宽' : 'Extension: Central ≈ 2× side', note: true, wide: true }
         ]
-      );
+      )
+    : (S.view6 === 'super'
+        ? eqBlock(
+            `<span class="eq-sym">y</span>${op('=')}<span class="eq-sym">y<sub>1</sub></span>${op('+')}<span class="eq-sym">y<sub>2</sub></span>`,
+            [`<span class="eq-sym">Δφ</span>${op('=')}${frac('2πΔr', ev('λ', 'lam', 's6l'))}`]
+          )
+        : eqBlock(
+            `${ev('λ', 'lam', 's6l')}${op('=')}${frac(ev('a', 'a', 's6a') + ev('x', 'x', ''), ev('D', 'D', 's6D'))}`,
+            [
+              `<span class="eq-sym">Δr</span>${op('=')}nλ`,
+              `<span class="eq-sym">Δr</span>${op('=')}(n + ½)λ`
+            ]
+          ));
 
   $('f7math').innerHTML = S.view7 === 'screen'
     ? eqBlock(
@@ -436,7 +474,11 @@ export function refreshWavesDynDefault(mod) {
     if (Math.abs(r - 1) < 0.12) setDynPill('m5', T('m5Snap'), true);
     else setDynPill('m5', T('m5Hint'), false);
   } else if (mod === 'm6') {
-    setDynPill('m6', S.view6 === 'super' ? T('m6HintS') : S.view6 === 'ripple' ? T('m6HintR') : T('m6Hint'), false);
+    if (S.m6Mode === 'single') {
+      setDynPill('m6', S.view6 === 'super' ? T('m6HintSupSng') : S.view6 === 'ripple' ? T('m6HintRipSng') : T('m6HintSng'), false);
+    } else {
+      setDynPill('m6', S.view6 === 'super' ? T('m6HintS') : S.view6 === 'ripple' ? T('m6HintR') : T('m6Hint'), false);
+    }
   } else if (mod === 'm7') {
     setDynPill('m7', S.view7 === 'screen' ? T('m7HintS') : T('m7Hint'), false);
   }
@@ -451,7 +493,7 @@ export function stepWavesSprings(dt) {
   stepSpring('n4', S.n4, dt, 11); stepSpring('l4', S.l4, dt, 14); stepSpring('lam4', S.lam4, dt, 15); stepSpring('l4Res', S.l4Res, dt, 18); stepSpring('pluck4', 0, dt, 5.5);
   stepSpring('x4', S.x4, dt, 18); stepSpring('y4', S.y4, dt, 18);
   stepSpring('w5', S.w5, dt, 14); stepSpring('l5', S.l5, dt, 14);
-  stepSpring('l6', S.l6, dt, 16); stepSpring('a6', S.a6, dt, 15); stepSpring('D6', S.D6, dt, 15);
+  stepSpring('l6', S.l6, dt, 16); stepSpring('a6', S.a6, dt, 15); stepSpring('b6', S.b6, dt, 15); stepSpring('D6', S.D6, dt, 15);
   stepSpring('probeY6', S.probeY6, dt, 24); stepSpring('ar6', S.ar6, dt, 16);
   stepSpring('N7', S.N7, dt, 13); stepSpring('l7', S.l7, dt, 15); stepSpring('D7', S.D7, dt, 15);
 }
@@ -556,9 +598,8 @@ export function bindWavesControls() {
     syncM4Controls();
   });
   bindViews('v5Modes', 'view5');
-  bindViews('v6Modes', 'view6', v => {
-    document.querySelectorAll('.m6-super').forEach(el => el.classList.toggle('hidden', v !== 'super'));
-  });
+  bindModes('m6Modes', 'm6Mode', () => syncM6Controls());
+  bindViews('v6Modes', 'view6', () => syncM6Controls());
   bindModes('m7Modes', 'm7Mode', mode => { $('c7wlCtrl')?.classList.toggle('hidden', mode === 'white'); });
   bindViews('v7Modes', 'view7', v => {
     document.querySelectorAll('.m7-scr').forEach(el => el.classList.toggle('hidden', v !== 'screen'));
@@ -608,7 +649,7 @@ export function bindWavesControls() {
   bind('s4lam', 'lam4', parseInt, () => { if (S.view4 === 'res') resetResSweep(S.l4Res, S.lam4, S.m4Mode); });
   bind('s4lres', 'l4Res', parseFloat, () => { if (S.view4 === 'res') recordResSweep(S.l4Res, S.lam4, S.m4Mode, true, true); });
   bind('s5w', 'w5'); bind('s5l', 'l5');
-  bind('s6l', 'l6', parseInt); bind('s6a', 'a6'); bind('s6D', 'D6'); bind('s6ar', 'ar6');
+  bind('s6l', 'l6', parseInt); bind('s6a', 'a6'); bind('s6b', 'b6'); bind('s6D', 'D6'); bind('s6ar', 'ar6');
   bind('s7N', 'N7', parseInt); bind('s7l', 'l7', parseInt); bind('s7D', 'D7');
 
   const toggle = (btn, mod) => {
@@ -626,6 +667,7 @@ export function bindWavesControls() {
     if (el) el.onclick = () => {
       M[mod].t = 0;
       if (mod === 'm1') M.m1.phase = 0;
+      if (mod === 'm3') resetCam3();
       if (mod === 'm4' && S.view4 === 'res') resetResSweep(S.l4Res, S.lam4, S.m4Mode);
       SFX.tick(720);
       if (mod === 'm2') resetDopplerState(S.m2Mode);
@@ -653,6 +695,7 @@ export function bindWavesControls() {
 
   if ($('s3a')) $('s3a').value = String(S.a3);
   syncM4Controls();
+  syncM6Controls();
   paintAllSliders();
 
   bindDrag1();
