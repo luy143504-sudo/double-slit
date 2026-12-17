@@ -30,13 +30,13 @@
 
 ## 📚 Syllabus Coverage / 四单元考纲全景
 
-### 1. Waves & Superposition (`#waves` · Topic 7–8 · 7 Live Labs · 21 Views · 28 Presets · Complete)
+### 1. Waves & Superposition (`#waves` · Topic 7–8 · 7 Live Labs · 22 Views · 28 Presets · Complete)
 
 | Syllabus | Topic | Sub-Views | Official Formula & Key Concepts |
 | :--- | :--- | :--- | :--- |
 | **7.1–7.2** | **Progressive Waves, Intensity & CRO** | `y–x Wave` (incl. aligned longitudinal C/R) · `y–t Time (P & Q)` · `I = P/A Intensity` · CRO `Live Trace` & `Grid Calipers` | $v = f\lambda$, $T = 1/f$, $I = \frac{P}{4\pi r^2} \propto A^2$, $\Delta\phi = \frac{2\pi\Delta x}{\lambda}$, CRO time-base & y-gain |
 | **7.3** | **Doppler Effect (Sound)** | `Wavefronts` · `Graphs (fₒ–t & fₒ–vₛ)` | Moving sound source & stationary observer: $f_o = f_s \frac{v}{v \pm v_s}$ |
-| **7.4–7.5** | **EM Spectrum & Polarisation** | 7-Band EM Ribbon · Orbitable `3D Optical Bench` · `Malus Graphs (I & A)` | $400\text{--}700\text{ nm}$, $c = 3.0\times 10^8\text{ m s}^{-1}$, 6-plane unpolarised 3D beam $\rightarrow$ linear, $I = I_0\cos^2\theta$ |
+| **7.4–7.5** | **EM Spectrum & Polarisation** | 7-Band EM Ribbon · `Optical Bench` (2.5D Rail) · `Vector Scope` · `Malus Graphs (I & A)` | $400\text{--}700\text{ nm}$, $c = 3.0\times 10^8\text{ m s}^{-1}$, CT-slice unpolarised $\rightarrow$ linear, 2- & adjustable 3-filter ($\theta_1, \theta_2$) Malus's Law $I = I_0\cos^2\theta$ |
 | **8.1** | **Stationary Waves** | `Apparatus` (String / Closed / Open / Microwaves) · `Graphical (0–3T/4)` · `Phase & y–t` · `Fixed-λ Resonance` | Counter-propagating superposition proof, node spacing $\lambda/2$, $0^\circ$ vs $180^\circ$ phase, fixed-$\lambda$ variable-$L$ resonance tube sweep ($\Delta L = \lambda/2$, no end correction) |
 | **8.2** | **Diffraction** | `Single Gap` · `w≈λ vs w≫λ` · `Obstacle Edge` | Qualitative gap & edge spreading; wave speed, $f$, and $\lambda$ unchanged |
 | **8.3** | **Two-Source Interference** | `Optical Bench` (Double vs Single-Slit) · `Superposition at P` · `Wavefronts` | Coherence, $\Delta r = n\lambda$ / $(n+\frac{1}{2})\lambda$, $\lambda = \frac{ax}{D}$, slit width $b$ envelope & diffraction spread, extension single-slit max ($2\times$ side width) |
@@ -138,7 +138,7 @@ double-slit/
 │   ├── ui/                      # Liquid Glass optics/pills, sliders, equations, presets, nav switcher, mobile sheet, panel builder
 │   ├── render/                  # Canvas palette, instruments, IEC circuit-kit, graph-kit & mechanics-kit (zero shadowBlur)
 │   └── labs/
-│       ├── waves/               # Topic 7 & 8 (7 live labs · 21 views · 28 presets · complete)
+│       ├── waves/               # Topic 7 & 8 (7 live labs · 22 views · 28 presets · complete)
 │       ├── electricity/         # Topic 9 & 10 (6 live labs · 18 views · 24 presets · complete)
 │       ├── particles/           # Topic 11 (2 live labs · 6 views · 8 presets · complete)
 │       └── mechanics/           # Topic 1–6 (6 live labs · 18 views · 24 presets · complete)
@@ -147,7 +147,7 @@ double-slit/
 ├── legacy/                      # Archived Streamlit companion (app.py & requirements.txt)
 ├── LICENSE                      # MIT License
 ├── README.md                    # Project overview, syllabus matrix & quick start
-└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (v7.7 architecture, physics & QA logs)
+└── PROJECT_WHITEPAPER.md        # Full technical whitepaper (v8.0 architecture, physics & QA logs)
 ```
 
 ---

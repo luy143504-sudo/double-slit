@@ -177,7 +177,7 @@ export const WAVES_HTML = `
     <div class="stage-chamber is-darkroom" id="ch3">
       <div class="stage-overlay-top">
         <div class="stage-chapter" data-ch="m3"><div class="ch-num"><em class="ch-maj">7</em><span class="ch-dot">.</span><span class="ch-min">5</span></div><div class="ch-meta"><span class="ch-title">EM &amp; Polarisation</span><span class="ch-sub">Spectrum &amp; Malus's Law</span></div></div>
-        <div class="dyn-slot"><div class="dyn-pill" id="dp3"><span class="dyn-dot"></span><span class="dyn-txt">Rotate analyser disc directly</span></div></div>
+        <div class="dyn-slot"><div class="dyn-pill" id="dp3"><span class="dyn-dot"></span><span class="dyn-txt">Drag analyser ring or dial for θ</span></div></div>
         <div class="float-actions">
           <button class="act primary" id="b3p" aria-label="Play or Pause"></button>
           <button class="act" id="b3r" aria-label="Reset"></button>
@@ -187,7 +187,8 @@ export const WAVES_HTML = `
       <div class="view-bar">
         <div class="view-seg" id="v3Modes">
           <span class="seg-thumb" aria-hidden="true"></span>
-          <button class="active" data-view="bench" data-i18n="v3Bench">3D Optical Bench</button>
+          <button class="active" data-view="bench" data-i18n="v3Bench">Optical Bench</button>
+          <button data-view="scope" data-i18n="v3Scope">Vector Scope</button>
           <button data-view="curve" data-i18n="v3Curve">Malus Graphs (I &amp; A)</button>
         </div>
       </div>
@@ -209,6 +210,10 @@ export const WAVES_HTML = `
         <div class="ctrl" data-detents="0,45,90,135,180">
           <div class="ctrl-head"><span class="ctrl-name" id="l3aText">Analyser angle θ</span><span class="ctrl-val" id="v3a">35°</span></div>
           <div class="t-track"><input type="range" id="s3a" min="0" max="180" step="1" value="35"></div>
+        </div>
+        <div class="ctrl hidden" id="c3bCtrl" data-detents="0,45,90,135,180">
+          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m3LblB3">3rd filter θ₂</span><span class="ctrl-val" id="v3b">90°</span></div>
+          <div class="t-track"><input type="range" id="s3b" min="0" max="180" step="1" value="90"></div>
         </div>
       </div>
       <div class="eq-section">

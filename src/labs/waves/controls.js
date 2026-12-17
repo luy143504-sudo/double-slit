@@ -14,11 +14,17 @@ import { setDynPill } from '../../ui/dyn-pill.js';
 import { ev, frac, op, fn, eqBlock } from '../../ui/equations.js';
 import { bindDrag1 } from './progressive.js';
 import { resetDopplerState } from './doppler.js';
-import { bindDrag3, buildEMBar, resetCam3 } from './polarisation.js';
+import { bindDrag3, buildEMBar } from './polarisation.js';
 import { bindDrag4, evalResonance, resetResSweep, recordResSweep, seedResSweepRange } from './stationary.js';
 import { bindDrag5 } from './diffraction.js';
 import { bindDrag6, d6Cache, d6Geom, evalSingleSlitAt } from './double-slit.js';
 import { bindDrag7 } from './grating.js';
+
+export function syncM3Controls() {
+  const isThree = S.m3Mode === 'three';
+  $('c3bCtrl')?.classList.toggle('hidden', !isThree);
+  if ($('l3aText')) $('l3aText').textContent = isThree ? T('m3LblA3') : T('m3LblA2');
+}
 
 export function syncM6Controls() {
   const isSng = S.m6Mode === 'single';
@@ -115,8 +121,9 @@ export function upd(targetMod = null) {
   // m3
   if (run('m3')) {
   setOdoVal($('v3a'), String(S.a3), '°');
-  const th = S.a3 * Math.PI / 180;
-  const I3 = S.m3Mode === 'two' ? Math.pow(Math.cos(th), 2) : Math.pow(Math.cos(th) * Math.sin(th), 2);
+  setOdoVal($('v3b'), String(S.a32), '°');
+  const th = S.a3 * Math.PI / 180, th2 = S.a32 * Math.PI / 180;
+  const I3 = S.m3Mode === 'two' ? Math.pow(Math.cos(th), 2) : Math.pow(Math.cos(th) * Math.cos(th2 - th), 2);
   setOdoVal($('r3i'), I3.toFixed(3));
   setOdoVal($('r3amp'), Math.sqrt(I3).toFixed(3));
   setOdoVal($('r3t'), String(Math.round(I3 * 100)), '%');
@@ -355,8 +362,8 @@ export function renderWavesEquations() {
         [`<span class="eq-sym">A</span>${op('=')}<span class="eq-sym">A<sub>0</sub></span>|${fn('cos')}${ev('θ', 'theta', 's3a')}|`]
       )
     : eqBlock(
-        `<span class="eq-sym">I</span>${op('=')}<span class="eq-sym">I<sub>0</sub></span>${fn('cos')}<sup>2</sup>${ev('θ', 'theta', 's3a')}${fn('sin')}<sup>2</sup>${ev('θ', 'theta', 's3a')}`,
-        [{ html: `0° → θ → 90°`, note: true }],
+        `<span class="eq-sym">I</span>${op('=')}<span class="eq-sym">I<sub>0</sub></span>${fn('cos')}<sup>2</sup>${ev('θ<sub>1</sub>', 'theta', 's3a')}${fn('cos')}<sup>2</sup>(${ev('θ<sub>2</sub>', 'theta2', 's3b')}${op('−')}${ev('θ<sub>1</sub>', 'theta', 's3a')})`,
+        [{ html: `0° → θ₁ → θ₂`, note: true }],
         { compact: true }
       );
 
@@ -446,11 +453,12 @@ export function refreshWavesDynDefault(mod) {
       if (S.a3 === 0 || S.a3 === 180) setDynPill('m3', T('m3Max'), true);
       else if (S.a3 === 45 || S.a3 === 135) setDynPill('m3', T('m3Half'), true);
       else if (S.a3 === 90) setDynPill('m3', T('m3Ext'), true);
-      else setDynPill('m3', S.view3 === 'curve' ? T('m3HintC') : T('m3Hint'), false);
+      else setDynPill('m3', S.view3 === 'curve' ? T('m3HintC') : S.view3 === 'scope' ? T('m3HintS') : T('m3Hint'), false);
     } else {
-      if (S.a3 === 45 || S.a3 === 135) setDynPill('m3', T('m3Peak3'), true);
-      else if (S.a3 === 0 || S.a3 === 90 || S.a3 === 180) setDynPill('m3', T('m3Ext'), true);
-      else setDynPill('m3', S.view3 === 'curve' ? T('m3HintC') : T('m3Hint'), false);
+      const diff3 = Math.abs(S.a32 - S.a3);
+      if (S.a32 === 90 && (S.a3 === 45 || S.a3 === 135)) setDynPill('m3', T('m3Peak3'), true);
+      else if (S.a3 === 90 || diff3 === 90) setDynPill('m3', T('m3Ext'), true);
+      else setDynPill('m3', S.view3 === 'curve' ? T('m3HintC') : S.view3 === 'scope' ? T('m3HintS') : T('m3Hint'), false);
     }
   } else if (mod === 'm4') {
     if (S.view4 === 'res') {
@@ -489,7 +497,7 @@ export function stepWavesSprings(dt) {
   stepSpring('P1', S.P1, dt, 14); stepSpring('r1', S.r1, dt, 15);
   stepSpring('v01', S.v01, dt, 16); stepSpring('tb1', S.tb1, dt, 15); stepSpring('yg1', S.yg1, dt, 15);
   stepSpring('fs2', S.fs2, dt, 14); stepSpring('vs2', S.vs2, dt, 14); stepSpring('v2', S.v2, dt, 14);
-  stepSpring('a3', S.a3, dt, 13); stepSpring('m3Three', S.m3Mode === 'three' ? 1 : 0, dt, 12);
+  stepSpring('a3', S.a3, dt, 13); stepSpring('a32', S.a32, dt, 13); stepSpring('m3Three', S.m3Mode === 'three' ? 1 : 0, dt, 12);
   stepSpring('n4', S.n4, dt, 11); stepSpring('l4', S.l4, dt, 14); stepSpring('lam4', S.lam4, dt, 15); stepSpring('l4Res', S.l4Res, dt, 18); stepSpring('pluck4', 0, dt, 5.5);
   stepSpring('x4', S.x4, dt, 18); stepSpring('y4', S.y4, dt, 18);
   stepSpring('w5', S.w5, dt, 14); stepSpring('l5', S.l5, dt, 14);
@@ -515,7 +523,7 @@ export function syncWavesLang() {
   [['b1p', 'm1'], ['b2p', 'm2'], ['b3p', 'm3'], ['b4p', 'm4'], ['b5p', 'm5']].forEach(([id, mod]) => setBtnPlay(id, M[mod].run));
   ['b1r', 'b2r', 'b3r', 'b4r', 'b5r', 'b6r'].forEach(setBtnReset);
   [['b1g', 'm1'], ['b3g', 'm3'], ['b6g', 'm6']].forEach(([id, mod]) => syncGhostBtn(id, mod));
-  if ($('l3aText')) $('l3aText').textContent = S.m3Mode === 'two' ? T('m3LblA2') : T('m3LblA3');
+  syncM3Controls();
   if ($('r3w')) $('r3w').textContent = T('m3WaveType');
   if ($('r5v')) $('r5v').textContent = T('m5Unchanged');
   buildEMBar();
@@ -571,7 +579,7 @@ export function bindWavesControls() {
   bindViews('v1CroModes', 'view1Cro');
   bindModes('m2Modes', 'm2Mode', mode => resetDopplerState(mode));
   bindViews('v2Modes', 'view2');
-  bindModes('m3Modes', 'm3Mode', mode => { if ($('l3aText')) $('l3aText').textContent = mode === 'two' ? T('m3LblA2') : T('m3LblA3'); });
+  bindModes('m3Modes', 'm3Mode', () => syncM3Controls());
   bindViews('v3Modes', 'view3');
   let m4ResVisited = false;
   bindModes('m4Modes', 'm4Mode', mode => {
@@ -644,7 +652,7 @@ export function bindWavesControls() {
   bind('s1a', 'a1'); bind('s1l', 'l1'); bind('s1f', 'f1'); bind('s1dx', 'dx1'); bind('s1P', 'P1', parseInt); bind('s1r', 'r1');
   bind('s1v0', 'v01'); bind('s1tb', 'tb1'); bind('s1yg', 'yg1');
   bind('s2fs', 'fs2', parseInt); bind('s2vs', 'vs2', parseInt); bind('s2v', 'v2', parseInt);
-  bind('s3a', 'a3', parseInt);
+  bind('s3a', 'a3', parseInt); bind('s3b', 'a32', parseInt);
   bind('s4n', 'n4', parseInt); bind('s4l', 'l4', parseInt);
   bind('s4lam', 'lam4', parseInt, () => { if (S.view4 === 'res') resetResSweep(S.l4Res, S.lam4, S.m4Mode); });
   bind('s4lres', 'l4Res', parseFloat, () => { if (S.view4 === 'res') recordResSweep(S.l4Res, S.lam4, S.m4Mode, true, true); });
@@ -667,7 +675,6 @@ export function bindWavesControls() {
     if (el) el.onclick = () => {
       M[mod].t = 0;
       if (mod === 'm1') M.m1.phase = 0;
-      if (mod === 'm3') resetCam3();
       if (mod === 'm4' && S.view4 === 'res') resetResSweep(S.l4Res, S.lam4, S.m4Mode);
       SFX.tick(720);
       if (mod === 'm2') resetDopplerState(S.m2Mode);
@@ -694,6 +701,8 @@ export function bindWavesControls() {
   bindGhost('b6g', 'm6', () => ({ l6: S.l6, a6: S.a6, D6: S.D6, ar6: S.ar6, probeY6: S.probeY6 }));
 
   if ($('s3a')) $('s3a').value = String(S.a3);
+  if ($('s3b')) $('s3b').value = String(S.a32);
+  syncM3Controls();
   syncM4Controls();
   syncM6Controls();
   paintAllSliders();

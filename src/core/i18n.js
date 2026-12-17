@@ -20,7 +20,7 @@ export const I18N = {
     bpStatusTitle: 'Modular Blueprint',
     bpNoteText: 'This lab slot is routed and aligned with the CIE AS Physics (9702) 2025–2027 syllabus. Interactive Canvas simulation will be added next inside <code>src/labs/</code> without altering the Waves engine.',
     bpReturnWaves: 'Return to Waves Studio (T7–8)',
-    bpTabHint: 'Switch modules in top bar or open unit menu',
+    bpTabHint: 'Switch modules in top bar or unit menu',
     pause: 'Pause',
     play: 'Play',
     reset: 'Reset',
@@ -32,7 +32,7 @@ export const I18N = {
     sheetCollapse: 'Collapse',
     ghostPin: 'Pin reference trace',
     ghostClear: 'Clear reference trace',
-    ghostPinnedMsg: 'Reference trace pinned — adjust controls to compare',
+    ghostPinnedMsg: 'Reference pinned · Adjust sliders to compare',
     ghostClearedMsg: 'Reference trace cleared',
     ghostLegend: 'Ref'
   },
@@ -51,7 +51,7 @@ export const I18N = {
     bpStatusTitle: '模块化实验蓝图',
     bpNoteText: '该实验模块已完成考纲校对与路由注册（严格对标 9702 2025–2027）。交互式 Canvas 实验将在下一步直接在 <code>src/labs/</code> 内实现，与波动引擎完全隔离互不干扰。',
     bpReturnWaves: '返回波动与叠加实验室 (T7–8)',
-    bpTabHint: '点击顶栏切换考点，或点击左上角切换学科单元',
+    bpTabHint: '点顶栏切换考点 · 左上角切换单元',
     pause: '暂停',
     play: '播放',
     reset: '重置',
@@ -63,7 +63,7 @@ export const I18N = {
     sheetCollapse: '收起参数',
     ghostPin: '锁定参考对比曲线',
     ghostClear: '清除参考对比曲线',
-    ghostPinnedMsg: '已锁定参考曲线 — 调节参数即可虚线对比',
+    ghostPinnedMsg: '已锁定参考线 · 调参即可虚线对比',
     ghostClearedMsg: '已清除参考曲线',
     ghostLegend: '参考'
   }

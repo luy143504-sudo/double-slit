@@ -421,7 +421,7 @@
 }
 .dyn-slot{
   position:absolute; left:50%; top:3px; transform:translateX(-50%);
-  max-width:min(380px, 46%); pointer-events:none;
+  max-width:min(332px, 40%); pointer-events:none;
   display:flex; justify-content:center;
 }
 .overlay-spacer{width:76px; flex-shrink:0;}
@@ -430,7 +430,7 @@
   pointer-events:auto;
   display:inline-flex; align-items:center; gap:8px;
   padding:6.5px 14px; border-radius:999px; max-width:100%;
-  font-size:.73rem; font-weight:560; letter-spacing:-.01em;
+  font-size:.73rem; font-weight:560; line-height:1.35; letter-spacing:-.01em;
   color:rgba(244,245,248,.92);
   background:#0e1016;
   backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
@@ -444,7 +444,7 @@
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .dyn-pill .dyn-txt{
-  min-width:0; overflow:hidden; text-overflow:ellipsis;
+  min-width:0; overflow:hidden; text-overflow:ellipsis; line-height:1.45;
 }
 .dyn-pill .dyn-txt.is-swap{
   animation:dynTxtSwap 200ms var(--ease-swift) both;
