@@ -112,11 +112,17 @@ export function updPart(targetMod = null) {
     } else if (S.viewP1 === 'spectrum') {
       const eBeta = split * eMeV;
       const eNu = eMeV - eBeta;
-      $('lp1r1').textContent = T('p1RoEbeta'); setOdoVal($('rp1ang'), eBeta.toFixed(2), 'MeV');
-      $('lp1r2').textContent = T('p1RoEnu'); setOdoVal($('rp1rmin'), eNu.toFixed(2), 'MeV');
+      const isPos = S.p1Mode === 'c';
+      const spdTxt = split < 0.34
+        ? (APP.lang === 'zh' ? '较低速' : 'Slow')
+        : split < 0.67
+          ? (APP.lang === 'zh' ? '中速' : 'Medium')
+          : (APP.lang === 'zh' ? '高速' : 'Fast');
+      $('lp1r1').textContent = T(isPos ? 'p1RoEbetaP' : 'p1RoEbetaM'); setOdoVal($('rp1ang'), eBeta.toFixed(2), 'MeV');
+      $('lp1r2').textContent = T(isPos ? 'p1RoEnuPos' : 'p1RoEnuAnti'); setOdoVal($('rp1rmin'), eNu.toFixed(2), 'MeV');
       $('lp1r3').textContent = T('p1RoPeak'); setOdoVal($('rp1z'), eMeV.toFixed(1), 'MeV');
-      $('lp1r4').textContent = T('p1RoSpecType'); setPlainVal($('rp1aux'), S.p1Mode === 'b' ? 'Discrete α' : 'Continuous β+ν');
-      if ($('fp1res')) $('fp1res').innerHTML = eqKV([['E<sub>β</sub>', `${eBeta.toFixed(2)} MeV`], ['E<sub>ν</sub>', `${eNu.toFixed(2)} MeV`]]);
+      $('lp1r4').textContent = T('p1RoSpeed'); setPlainVal($('rp1aux'), spdTxt);
+      if ($('fp1res')) $('fp1res').innerHTML = eqKV([['E<sub>β</sub>', `${eBeta.toFixed(2)} MeV`], [isPos ? 'E<sub>ν</sub>' : 'E<sub>ν̄</sub>', `${eNu.toFixed(2)} MeV`]]);
     } else {
       const ruth = calcRutherford(bFm, eMeV, Z);
       $('lp1r1').textContent = T('p1RoTheta'); setOdoVal($('rp1ang'), ruth.thetaDeg.toFixed(1), '°');
@@ -178,11 +184,14 @@ export function renderPartEquations() {
         ]
       );
     } else if (S.viewP1 === 'spectrum') {
+      const isPos = S.p1Mode === 'c';
+      const betaSym = isPos ? 'E<sub>β⁺</sub>' : 'E<sub>β⁻</sub>';
+      const nuSym = isPos ? 'E<sub>ν</sub>' : 'E<sub>ν̄</sub>';
       f1.innerHTML = eqBlock(
-        `${ev('E<sub>max</sub>', 'E', 'sp1e')}${op('=')}${ev('E<sub>β</sub>', 'split', 'sp1split')}${op('+')}E<sub>ν</sub>`,
+        `${ev('E<sub>total</sub>', 'E', 'sp1e')}${op('=')}${ev(betaSym, 'split', 'sp1split')}${op('+')}${nuSym}`,
         [
-          { html: lang === 'zh' ? 'α：离散单能谱线' : 'α: discrete lines', note: true },
-          { html: lang === 'zh' ? 'β：连续谱（含 ν）' : 'β: continuous + ν', note: true }
+          { html: lang === 'zh' ? '总衰变能恒定' : 'E_total = constant', note: true },
+          { html: lang === 'zh' ? 'E_β ↑ ⇒ β 速率越快' : 'E_β ↑ ⇒ faster β, E_ν ↓', note: true }
         ]
       );
     } else {
@@ -250,7 +259,11 @@ export function renderPartEquations() {
 
 export function refreshPartDynDefault(mod) {
   if (mod === 'p1') {
-    const key = S.viewP1 === 'decay' ? 'p1DynDec' : (S.viewP1 === 'spectrum' ? 'p1DynSpec' : (S.p1Mode === 'c' ? 'p1DynPlum' : 'p1DynScat'));
+    const key = S.viewP1 === 'decay'
+      ? 'p1DynDec'
+      : S.viewP1 === 'spectrum'
+        ? (S.p1Mode === 'c' ? 'p1DynSpecP' : 'p1DynSpec')
+        : (S.p1Mode === 'c' ? 'p1DynPlum' : 'p1DynScat');
     setDynPill('p1', T(key), false);
   } else if (mod === 'p2') {
     const key = S.viewP2 === 'beta' ? (S.p2Mode === 'b' ? 'p2DynBetaP' : 'p2DynBetaM') : (S.viewP2 === 'table' ? 'p2DynTable' : 'p2DynBuild');

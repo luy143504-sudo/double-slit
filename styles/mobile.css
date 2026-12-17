@@ -544,6 +544,32 @@
     overflow: hidden;
     box-shadow: var(--sheet-shadow);
   }
+  .inspector > .studio-credit {
+    display: none !important;
+  }
+  .mob-set-credit {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px solid var(--hairline);
+  }
+  .mob-set-credit .studio-credit-link {
+    padding: 5px 11px;
+    opacity: .78;
+  }
+  .mob-pk-credit {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 4px 16px calc(6px + env(safe-area-inset-bottom, 0px));
+    flex: 0 0 auto;
+  }
+  .mob-pk-credit .studio-credit-link {
+    padding: 5px 10px;
+    opacity: .74;
+  }
 
   /* 3-Tab Segmented Switcher (Controls | Formula | Presets) */
   .mob-dock-tabs {

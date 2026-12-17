@@ -245,14 +245,15 @@ export const WAVES_HTML = `
           <span class="seg-thumb" aria-hidden="true"></span>
           <button class="active" data-view="live" data-i18n="v4Live">Apparatus</button>
           <button data-view="graph" data-i18n="v4Graph">Graphical (0–3T/4)</button>
-          <button data-view="phase" data-i18n="v4Phase">Phase &amp; y–t (X, Y)</button>
+          <button data-view="phase" data-i18n="v4Phase">Phase &amp; y–t</button>
+          <button data-view="res" data-i18n="v4Res">Fixed-λ Resonance</button>
         </div>
       </div>
       <div class="hud-strip">
-        <div class="hud-item lead"><div class="hud-label" data-i18n="m4RoL">Wavelength λ</div><b id="r4l">120.0 cm</b></div>
-        <div class="hud-item"><div class="hud-label" data-i18n="m4RoNs">Node spacing (λ/2)</div><b id="r4ns">60.0 cm</b></div>
-        <div class="hud-item"><div class="hud-label" data-i18n="m4RoNd">Nodes (N)</div><b id="r4nd">2</b></div>
-        <div class="hud-item"><div class="hud-label" data-i18n="m4RoAn">Antinodes (A)</div><b id="r4an">1</b></div>
+        <div class="hud-item lead"><div class="hud-label" id="l4r1" data-i18n="m4RoL">Wavelength λ</div><b id="r4l">120.0 cm</b></div>
+        <div class="hud-item"><div class="hud-label" id="l4r2" data-i18n="m4RoNs">Node spacing (λ/2)</div><b id="r4ns">60.0 cm</b></div>
+        <div class="hud-item"><div class="hud-label" id="l4r3" data-i18n="m4RoNd">Nodes (N)</div><b id="r4nd">2</b></div>
+        <div class="hud-item"><div class="hud-label" id="l4r4" data-i18n="m4RoAn">Antinodes (A)</div><b id="r4an">1</b></div>
       </div>
     </div>
 
@@ -269,13 +270,21 @@ export const WAVES_HTML = `
         <span class="ios-switch"><input type="checkbox" id="chk4sup" checked><span class="ios-track"></span><span class="ios-knob"></span></span>
       </label>
       <div class="controls">
-        <div class="ctrl" data-detents="1,2,3,4,5">
+        <div class="ctrl m4-harm" data-detents="1,2,3,4,5">
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m4LblN">Harmonic n</span><span class="ctrl-val" id="v4n">1</span></div>
           <div class="t-track"><input type="range" id="s4n" min="1" max="5" step="1" value="1"></div>
         </div>
-        <div class="ctrl" data-detents="40,60,80,100">
+        <div class="ctrl m4-harm" data-detents="40,60,80,100">
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m4LblL">Length L</span><span class="ctrl-val" id="v4l">60 cm</span></div>
           <div class="t-track"><input type="range" id="s4l" min="20" max="120" step="5" value="60"></div>
+        </div>
+        <div class="ctrl m4-res hidden" data-detents="20,40,60,80">
+          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m4LblLam">Fixed λ</span><span class="ctrl-val" id="v4lam">40 cm</span></div>
+          <div class="t-track"><input type="range" id="s4lam" min="20" max="80" step="2" value="40"></div>
+        </div>
+        <div class="ctrl m4-res hidden">
+          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m4LblLRes">Tube length L</span><span class="ctrl-val" id="v4lres">18.0 cm</span></div>
+          <div class="t-track"><input type="range" id="s4lres" min="5" max="120" step="0.5" value="18"></div>
         </div>
       </div>
       <div class="eq-section">
@@ -366,28 +375,37 @@ export const WAVES_HTML = `
           <span class="seg-thumb" aria-hidden="true"></span>
           <button class="active" data-view="bench" data-i18n="v6Bench">Optical Bench</button>
           <button data-view="super" data-i18n="v6Super">Superposition at P (y–t)</button>
-          <button data-view="ripple" data-i18n="v6Ripple">Two-Source Wavefronts</button>
+          <button data-view="ripple" data-i18n="v6Ripple">Wavefronts</button>
         </div>
       </div>
       <div class="hud-strip">
-        <div class="hud-item lead"><div class="hud-label" data-i18n="m6RoX">Fringe width x</div><b id="r6x">1.10 mm</b></div>
-        <div class="hud-item"><div class="hud-label" data-i18n="m6RoS">5-fringe span (4x)</div><b id="r6s">4.40 mm</b></div>
-        <div class="hud-item"><div class="hud-label" data-i18n="m6RoDr">Path diff Δr</div><b id="r6dr">0.00 λ</b></div>
-        <div class="hud-item"><div class="hud-label" data-i18n="m6RoSt">Interference</div><b id="r6st">Constructive</b></div>
+        <div class="hud-item lead"><div class="hud-label" id="l6r1" data-i18n="m6RoX">Fringe width x</div><b id="r6x">1.10 mm</b></div>
+        <div class="hud-item"><div class="hud-label" id="l6r2" data-i18n="m6RoS">5-fringe span (4x)</div><b id="r6s">4.40 mm</b></div>
+        <div class="hud-item"><div class="hud-label" id="l6r3" data-i18n="m6RoDr">Path diff Δr</div><b id="r6dr">0.00 λ</b></div>
+        <div class="hud-item"><div class="hud-label" id="l6r4" data-i18n="m6RoSt">Interference</div><b id="r6st">Constructive</b></div>
       </div>
     </div>
 
     <aside class="inspector">
+      <div class="seg" id="m6Modes">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button class="active" data-mode="double" data-i18n="m6BtnD">Double-Slit</button>
+        <button data-mode="single" data-i18n="m6BtnS">Single-Slit</button>
+      </div>
       <div class="controls">
         <div class="ctrl is-spectrum" data-detents="450,530,590,650">
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblL">Wavelength λ</span><span class="ctrl-val" id="v6l">550 nm</span></div>
           <div class="t-track"><input type="range" id="s6l" min="400" max="700" step="10" value="550"></div>
         </div>
-        <div class="ctrl" data-detents="0.5,1,2">
+        <div class="ctrl m6-dbl" data-detents="0.5,1,2">
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblA">Slit separation a</span><span class="ctrl-val" id="v6a">1.0 mm</span></div>
           <div class="t-track"><input type="range" id="s6a" min="0.2" max="3" step="0.1" value="1"></div>
         </div>
-        <div class="ctrl" data-detents="1,2,3,4">
+        <div class="ctrl m6-b" data-detents="0.08,0.15,0.25">
+          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblB">Slit width b</span><span class="ctrl-val" id="v6b">0.15 mm</span></div>
+          <div class="t-track"><input type="range" id="s6b" min="0.05" max="0.35" step="0.01" value="0.15"></div>
+        </div>
+        <div class="ctrl m6-bench" data-detents="1,2,3,4">
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblD">Screen distance D</span><span class="ctrl-val" id="v6D">2.0 m</span></div>
           <div class="t-track"><input type="range" id="s6D" min="0.5" max="5" step="0.1" value="2"></div>
         </div>

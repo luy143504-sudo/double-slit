@@ -40,7 +40,11 @@ export function buildEMBar(){
 }
 
 
-let geom3={gx:64, gw:500};
+let geom3={gx:64, gw:500, a1X:420, a1Y:215, a1R:74};
+const cam3={yaw:0.42, pitch:0.25, targetYaw:0.42, targetPitch:0.25};
+export function resetCam3(){
+  cam3.targetYaw=0.42; cam3.targetPitch=0.25;
+}
 export function d3(){
   const v=ensureCanvas('m3'); if(!v)return;
   const {ctx:c,w,h}=v; c.clearRect(0,0,w,h);
@@ -137,16 +141,25 @@ export function d3(){
     return;
   }
 
-  /* --- VIEW 1: FULL UNOBSTRUCTED 3D LIQUID GLASS OPTICAL BENCH + VECTOR DECOMPOSITION --- */
-  const z0x=w*0.07, z1x=w*0.92;
-  const z0y=h*0.58, z1y=h*0.48;
-  const proj=(z,x,y)=>({
-    X: z0x + z*(z1x-z0x) + x*0.44,
-    Y: z0y + z*(z1y-z0y) - y*0.92 + x*0.24
-  });
+  /* --- VIEW 1: TRUE 3D ORBIT OPTICAL BENCH + MULTI-PLANE UNPOLARISED LIGHT --- */
+  cam3.yaw+=(cam3.targetYaw-cam3.yaw)*0.18;
+  cam3.pitch+=(cam3.targetPitch-cam3.pitch)*0.18;
+  const cosY=Math.cos(cam3.yaw), sinY=Math.sin(cam3.yaw);
+  const cosP=Math.cos(cam3.pitch), sinP=Math.sin(cam3.pitch);
+  const cx3=w*0.50, cy3=h*(h<260?0.55:0.53);
+  const benchLen=Math.min(w*0.80, 620);
+  const proj=(z,x,y)=>{
+    const wx=(z-0.48)*benchLen, wy=y, wz=x;
+    const rx=wx*cosY + wz*sinY;
+    const rz1=-wx*sinY + wz*cosY;
+    const ry=wy*cosP - rz1*sinP;
+    const depth=wy*sinP + rz1*cosP;
+    const persp=1100/Math.max(460, 1100-depth);
+    return { X: cx3+rx*persp, Y: cy3-ry*persp, depth, persp };
+  };
 
-  const pStart=proj(-0.03,0,0), pEnd=proj(1.03,0,0);
-  c.strokeStyle='rgba(203,213,225,.12)'; c.lineWidth=1;
+  const pStart=proj(-0.04,0,0), pEnd=proj(1.04,0,0);
+  c.strokeStyle='rgba(203,213,225,.14)'; c.lineWidth=1.1;
   c.beginPath(); c.moveTo(pStart.X,pStart.Y); c.lineTo(pEnd.X,pEnd.Y);
   for(let z=0;z<=1.001;z+=0.05){
     const a=proj(z,0,-4), b=proj(z,0,4);
@@ -154,7 +167,7 @@ export function d3(){
   }
   c.stroke();
 
-  const s3=h<250?Math.max(0.70,h/265):1;
+  const s3=h<250?Math.max(0.68,h/265):1;
   function drawGlassFilter(zPos, ang, rimCol, label, alpha=1, showScale=false, highlight=false){
     if(alpha<0.02)return;
     c.save(); c.globalAlpha=alpha;
@@ -217,7 +230,6 @@ export function d3(){
     c.strokeStyle=rimCol; c.lineWidth=highlight?2.8:2.1; c.stroke();
 
     if(showScale){
-      // Vector decomposition on analyser face: incident A₀ (vertical), A₀cosθ (transmitted), A₀sinθ (blocked)
       const vLen=Math.round(54*s3), o=proj(zPos,0,0), vInc=proj(zPos,0,vLen);
       const vPar=proj(zPos, dx*vLen*Math.cos(ang), dy*vLen*Math.cos(ang));
       c.strokeStyle='rgba(56,189,248,.65)'; c.lineWidth=1.8; c.setLineDash([3,3]);
@@ -231,6 +243,7 @@ export function d3(){
       const knob=proj(zPos, dx*(R+2), dy*(R+2));
       fillGlowDot(c, knob.X, knob.Y, 5.5, '#fff', 0.24, rimCol, 2.0);
       c.strokeStyle=rimCol; c.lineWidth=2; c.beginPath(); c.arc(knob.X,knob.Y,5.5,0,TAU); c.stroke();
+      geom3.a1X=o.X; geom3.a1Y=o.Y; geom3.a1R=R*o.persp;
     }
 
     const lblPt=proj(zPos,0,-R-(s3<1?16:24));
@@ -239,25 +252,26 @@ export function d3(){
     c.restore();
   }
 
-  function drawWave3D(zA, zB, ang, ampPx, rgbStr, alphaScale=1){
+  function drawWave3D(zA, zB, ang, ampPx, rgbStr, alphaScale=1, phaseOff=0, drawFill=true){
     if(alphaScale<0.02)return;
-    const steps=90, dx=Math.sin(ang), dy=Math.cos(ang);
-    c.beginPath();
-    const p0=proj(zA,0,0); c.moveTo(p0.X,p0.Y);
-    for(let i=0;i<=steps;i++){
-      const z=zA+(i/steps)*(zB-zA);
-      const val=ampPx*Math.sin(TAU*(z*4.8 - t*1.5));
-      const p=proj(z, dx*val, dy*val);
-      c.lineTo(p.X,p.Y);
+    const steps=84, dx=Math.sin(ang), dy=Math.cos(ang);
+    if(drawFill){
+      c.beginPath();
+      const p0=proj(zA,0,0); c.moveTo(p0.X,p0.Y);
+      for(let i=0;i<=steps;i++){
+        const z=zA+(i/steps)*(zB-zA);
+        const val=ampPx*Math.sin(TAU*(z*4.8 - t*1.5) + phaseOff);
+        const pt=proj(z, dx*val, dy*val);
+        c.lineTo(pt.X,pt.Y);
+      }
+      const p1=proj(zB,0,0); c.lineTo(p1.X,p1.Y); c.closePath();
+      c.fillStyle=`rgba(${rgbStr},${(0.14*alphaScale).toFixed(3)})`;
+      c.fill();
     }
-    const p1=proj(zB,0,0); c.lineTo(p1.X,p1.Y); c.closePath();
-    c.fillStyle=`rgba(${rgbStr},${(0.16*alphaScale).toFixed(3)})`;
-    c.fill();
-
-    c.strokeStyle=`rgba(${rgbStr},${(0.34*alphaScale).toFixed(3)})`; c.lineWidth=1;
-    for(let i=2;i<steps;i+=5){
+    c.strokeStyle=`rgba(${rgbStr},${(0.32*alphaScale).toFixed(3)})`; c.lineWidth=1;
+    for(let i=2;i<steps;i+=6){
       const z=zA+(i/steps)*(zB-zA);
-      const val=ampPx*Math.sin(TAU*(z*4.8 - t*1.5));
+      const val=ampPx*Math.sin(TAU*(z*4.8 - t*1.5) + phaseOff);
       const base=proj(z,0,0), tip=proj(z,dx*val,dy*val);
       c.beginPath(); c.moveTo(base.X,base.Y); c.lineTo(tip.X,tip.Y); c.stroke();
     }
@@ -265,20 +279,62 @@ export function d3(){
     c.beginPath();
     for(let i=0;i<=steps;i++){
       const z=zA+(i/steps)*(zB-zA);
-      const val=ampPx*Math.sin(TAU*(z*4.8 - t*1.5));
-      const p=proj(z, dx*val, dy*val);
-      i===0?c.moveTo(p.X,p.Y):c.lineTo(p.X,p.Y);
+      const val=ampPx*Math.sin(TAU*(z*4.8 - t*1.5) + phaseOff);
+      const pt=proj(z, dx*val, dy*val);
+      i===0?c.moveTo(pt.X,pt.Y):c.lineTo(pt.X,pt.Y);
     }
-    strokeGlow(c, 2.8, `rgba(${rgbStr},${Math.max(0.14,alphaScale).toFixed(3)})`, 0.22*alphaScale, 2.4, `rgba(${rgbStr},0.92)`);
+    strokeGlow(c, drawFill?2.7:2.0, `rgba(${rgbStr},${Math.max(0.14,alphaScale).toFixed(3)})`, 0.20*alphaScale, 2.3, `rgba(${rgbStr},0.92)`);
   }
 
-  const A0=Math.round(56*s3), zP1=0.22, zA1=0.58 - mix3*0.08, zA2=0.80;
-  drawWave3D(0.0, zP1, Math.PI/2, A0*0.52, '148,163,184', 0.25);
-  drawWave3D(0.0, zP1, 0, A0, '56,189,248', 0.95);
-  drawGlassFilter(zP1, 0, 'rgba(52,211,153,1)', T('m3CvP1'), 1, false, false);
+  function drawPolarRingGlyph(zPos, multiPlane, colStr, label){
+    const rG=Math.round(30*s3);
+    c.save();
+    c.strokeStyle='rgba(203,213,225,.24)'; c.lineWidth=1;
+    c.beginPath();
+    for(let i=0;i<=28;i++){
+      const a=(i/28)*TAU, pt=proj(zPos, rG*Math.sin(a), rG*Math.cos(a));
+      i===0?c.moveTo(pt.X,pt.Y):c.lineTo(pt.X,pt.Y);
+    }
+    c.stroke();
+    const dirs=multiPlane?[0,1,2,3,4,5]:[0];
+    dirs.forEach(k=>{
+      const a=(k*Math.PI)/6, dx=Math.sin(a), dy=Math.cos(a);
+      const pA=proj(zPos,-dx*(rG-3),-dy*(rG-3)), pB=proj(zPos,dx*(rG-3),dy*(rG-3));
+      c.strokeStyle=k===0?'rgba(56,189,248,.92)':colStr;
+      c.lineWidth=k===0?2.1:1.35;
+      c.beginPath(); c.moveTo(pA.X,pA.Y); c.lineTo(pB.X,pB.Y); c.stroke();
+    });
+    const lp=proj(zPos,0,rG+14);
+    c.fillStyle='rgba(203,213,225,.72)'; c.font=`600 9px ${MONO}`; c.textAlign='center';
+    c.fillText(label, lp.X, lp.Y);
+    c.restore();
+  }
 
-  drawWave3D(zP1, zA1, 0, A0, '56,189,248', 1.0);
-  drawGlassFilter(zA1, th, 'rgba(251,191,36,1)', `${(APP.lang==='zh'&&mix3>0.5)?'中间片':T('m3CvA1')} ${Math.round(thDeg)}°`, 1, true, hv==='theta'||drag3);
+  const A0=Math.round(54*s3), zP1=0.28, zA1=0.60 - mix3*0.07, zA2=0.80;
+
+  // Unpolarised light before Polariser 0°: 6 depth-sorted 3D oscillation planes!
+  const planes=[
+    { idx:0, ang:0, rgb:'56,189,248', alpha:0.95, ph:0, fill:true },
+    { idx:1, ang:Math.PI/6, rgb:'167,139,250', alpha:0.60, ph:0.55, fill:false },
+    { idx:2, ang:Math.PI/3, rgb:'192,132,252', alpha:0.54, ph:1.10, fill:false },
+    { idx:3, ang:Math.PI/2, rgb:'244,114,182', alpha:0.58, ph:1.65, fill:false },
+    { idx:4, ang:(2*Math.PI)/3, rgb:'148,163,184', alpha:0.50, ph:2.20, fill:false },
+    { idx:5, ang:(5*Math.PI)/6, rgb:'129,140,248', alpha:0.56, ph:2.75, fill:false }
+  ];
+  planes.sort((a,b)=>{
+    const da=proj(zP1*0.5, Math.sin(a.ang)*A0, Math.cos(a.ang)*A0).depth;
+    const db=proj(zP1*0.5, Math.sin(b.ang)*A0, Math.cos(b.ang)*A0).depth;
+    return da-db;
+  });
+  planes.forEach(pl=>drawWave3D(0.0, zP1, pl.ang, pl.idx===0?A0:A0*0.84, pl.rgb, pl.alpha, pl.ph, pl.fill));
+  drawPolarRingGlyph(0.02, true, 'rgba(167,139,250,.72)', APP.lang==='zh'?'自然光 (多方向)':'Unpolarised');
+
+  // Filter 1 (Polariser 0°) blocks all non-0° planes, transmitting only 0° linear wave!
+  drawGlassFilter(zP1, 0, 'rgba(52,211,153,1)', T('m3CvP1'), 1, false, false);
+  drawWave3D(zP1, zA1, 0, A0, '56,189,248', 1.0, 0, true);
+  drawPolarRingGlyph((zP1+zA1)*0.5, false, '', APP.lang==='zh'?'线偏振光 (0°)':'Plane-polarised');
+
+  drawGlassFilter(zA1, th, 'rgba(251,191,36,1)', `${(APP.lang==='zh'&&mix3>0.5)?'中间片':T('m3CvA1')} ${Math.round(thDeg)}°`, 1, true, hv==='theta'||drag3Mode==='theta');
 
   const cos1=Math.cos(th), I1=cos1*cos1;
   const amp2=cos1*Math.sin(th), I2=amp2*amp2;
@@ -294,11 +350,13 @@ export function d3(){
   c.font=`500 9.5px ${MONO}`; c.textAlign='left';
   c.fillStyle='rgba(251,191,36,.85)'; c.fillText(`A∥ = A₀ cos ${Math.round(thDeg)}°`, 18, h-16);
   c.fillStyle='rgba(251,113,133,.80)'; c.fillText(APP.lang==='zh'?'A⊥ 被吸收':'A⊥ blocked', 148, h-16);
+  c.textAlign='right'; c.fillStyle='rgba(148,163,184,.55)';
+  c.fillText(APP.lang==='zh'?'拖玻璃盘旋 θ · 拖空白处转 3D 视角':'Drag disc: θ · Drag space: 3D orbit', w-18, h-16);
 }
 
 /* ---------- 4. 8.1 STATIONARY WAVES (APPARATUS / GRAPHICAL 0-3T/4 / PHASE X-Y) ---------- */
 
-let drag3=false;
+let drag3Mode=null, orbitLast={x:0,y:0};
 export function bindDrag3() {
 canvases.m3.style.cursor='grab';
 function setAng3(e){
@@ -307,9 +365,7 @@ function setAng3(e){
   if(S.view3==='curve'){
     deg=Math.round(Math.max(0,Math.min(180,((x-geom3.gx)/(geom3.gw||400))*180)));
   } else {
-    const zA1=S.m3Mode==='three'?0.50:0.58;
-    const cx=r.width*(0.07+zA1*0.85), cy=r.height*(0.58-zA1*0.10);
-    let th=Math.atan2(y-cy,x-cx)*180/Math.PI+90;
+    let th=Math.atan2(y-geom3.a1Y, x-geom3.a1X)*180/Math.PI+90;
     if(th<0)th+=180; if(th>180)th-=180;
     deg=Math.round(Math.max(0,Math.min(180,th)));
   }
@@ -324,12 +380,40 @@ function setAng3(e){
     hooks.upd?.('m3'); refreshDynDefault('m3');
   }
 }
-canvases.m3.addEventListener('pointerdown',e=>{drag3=true; canvases.m3.style.cursor=S.view3==='curve'?'ew-resize':'grabbing'; canvases.m3.setPointerCapture(e.pointerId); setAng3(e);});
-canvases.m3.addEventListener('pointermove',e=>{
-  if(drag3){setAng3(e); return;}
-  canvases.m3.style.cursor=S.view3==='curve'?'ew-resize':'grab';
+canvases.m3.addEventListener('pointerdown',e=>{
+  const r=canvases.m3.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  if(S.view3==='curve'){
+    drag3Mode='theta'; canvases.m3.style.cursor='ew-resize';
+    canvases.m3.setPointerCapture(e.pointerId); setAng3(e); return;
+  }
+  const dist=Math.hypot(x-geom3.a1X, y-geom3.a1Y);
+  if(dist<=geom3.a1R+18){
+    drag3Mode='theta'; canvases.m3.style.cursor='grabbing';
+    canvases.m3.setPointerCapture(e.pointerId); setAng3(e);
+  } else {
+    drag3Mode='orbit'; orbitLast={x:e.clientX, y:e.clientY};
+    canvases.m3.style.cursor='move';
+    canvases.m3.setPointerCapture(e.pointerId);
+  }
 });
-['pointerup','pointercancel'].forEach(ev=>canvases.m3.addEventListener(ev,()=>{drag3=false; canvases.m3.style.cursor=S.view3==='curve'?'ew-resize':'grab';}));
+canvases.m3.addEventListener('pointermove',e=>{
+  if(drag3Mode==='theta'){setAng3(e); return;}
+  if(drag3Mode==='orbit'){
+    const dx=e.clientX-orbitLast.x, dy=e.clientY-orbitLast.y;
+    orbitLast={x:e.clientX, y:e.clientY};
+    cam3.targetYaw=Math.max(-0.75, Math.min(0.85, cam3.targetYaw + dx*0.0055));
+    cam3.targetPitch=Math.max(-0.55, Math.min(0.65, cam3.targetPitch + dy*0.0048));
+    return;
+  }
+  if(S.view3==='curve'){canvases.m3.style.cursor='ew-resize'; return;}
+  const r=canvases.m3.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  const onDisc=Math.hypot(x-geom3.a1X, y-geom3.a1Y)<=geom3.a1R+18;
+  canvases.m3.style.cursor=onDisc?'grab':'move';
+});
+canvases.m3.addEventListener('dblclick',()=>{ if(S.view3==='bench'){ resetCam3(); SFX.tick(880); } });
+['pointerup','pointercancel'].forEach(ev=>canvases.m3.addEventListener(ev,()=>{
+  drag3Mode=null; canvases.m3.style.cursor=S.view3==='curve'?'ew-resize':'grab';
+}));
 }
 
 hooks.buildEMBar = buildEMBar;

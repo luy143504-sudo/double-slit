@@ -324,6 +324,51 @@ async function runBrowserQA(port) {
     assert(wavesWalk.ok && wavesWalk.visitedMods === 7 && wavesWalk.clickedPresets === 28 && wavesWalk.worstH === 880,
       `Waves sweep failed: ${JSON.stringify(wavesWalk)}`);
 
+    // 3b. Topic 8.1 Fixed-λ Resonance Tube desktop verification
+    const res81 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      document.querySelector('#tabBar .tab[data-m="m4"]')?.click();
+      await wait(60);
+      const v4Count = document.querySelectorAll('#v4Modes button').length;
+      document.querySelector('#v4Modes button[data-view="res"]')?.click();
+      await wait(60);
+      const resCtrlVis = !document.getElementById('s4lres')?.closest('.ctrl')?.classList.contains('hidden');
+      const harmCtrlHidden = !!document.getElementById('s4n')?.closest('.ctrl')?.classList.contains('hidden');
+      const sl = document.getElementById('s4lres');
+      sl.value = '30';
+      sl.dispatchEvent(new Event('input', { bubbles: true }));
+      await wait(60);
+      const stateTxt = document.getElementById('r4nd')?.textContent?.trim() || '';
+      const docH = document.documentElement.scrollHeight;
+      return { v4Count, resCtrlVis, harmCtrlHidden, stateTxt, docH };
+    })()`);
+    assert(
+      res81.v4Count === 4 && res81.resCtrlVis && res81.harmCtrlHidden &&
+      res81.stateTxt.includes('3λ/4') && res81.docH === 880,
+      `Waves 8.1 Fixed-λ Resonance Tube failed: ${JSON.stringify(res81)}`
+    );
+
+    // 3c. Topic 8.3 Double-Slit + Single-Slit Diffraction & Gap b desktop check
+    const ds83 = await evalJS(`(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      document.querySelector('#tabBar .tab[data-m="m6"]')?.click();
+      await wait(60);
+      const m6Count = document.querySelectorAll('#m6Modes button').length;
+      const bVis = !document.getElementById('s6b')?.closest('.ctrl')?.classList.contains('hidden');
+      document.querySelector('#m6Modes button[data-mode="single"]')?.click();
+      await wait(60);
+      const aHidden = !!document.getElementById('s6a')?.closest('.ctrl')?.classList.contains('hidden');
+      const eqTxt = document.getElementById('f6math')?.textContent?.trim() || '';
+      const docH = document.documentElement.scrollHeight;
+      document.querySelector('#m6Modes button[data-mode="double"]')?.click();
+      await wait(40);
+      return { m6Count, bVis, aHidden, eqHasCentral: eqTxt.includes('2×') || eqTxt.includes('2λ'), docH };
+    })()`);
+    assert(
+      ds83.m6Count === 2 && ds83.bVis && ds83.aHidden && ds83.eqHasCentral && ds83.docH === 880,
+      `Waves 8.3 Slit width b & Single-Slit check failed: ${JSON.stringify(ds83)}`
+    );
+
     // 4. Switch language ZH <-> EN, Theme Dark <-> Light, Units Popover & Deep Links
     const unitCheck = await evalJS(`(async () => {
       const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -1135,6 +1180,8 @@ async function runBrowserQA(port) {
     };
 
     const mobM3 = await checkMobLab('#waves/7.5', 'm3');
+    const mobM4 = await checkMobLab('#waves/8.1', 'm4');
+    const mobM6 = await checkMobLab('#waves/8.3', 'm6');
     const mobE1 = await checkMobLab('#electricity/9.1', 'e1');
     const mobE2 = await checkMobLab('#electricity/9.2', 'e2');
     const mobE3 = await checkMobLab('#electricity/9.3', 'e3');
@@ -1173,13 +1220,25 @@ async function runBrowserQA(port) {
         sz.overflow === 0 && sz.vOverflow <= 2 && sz.canvasH >= 156 && sz.insH >= 120 && sz.viewNoClip,
         `Mobile size ${label} (${vw}x${vh}) failed: ${JSON.stringify(sz)}`
       );
+      if (label === 'se320') {
+        await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#waves/8.1` });
+        await waitForApp();
+        const m4se = await evalJS(`(() => {
+          const vs = document.querySelector('#m4 .view-seg');
+          return { noClip: vs ? vs.scrollWidth <= vs.clientWidth + 1 : true, sw: vs?.scrollWidth || 0, cw: vs?.clientWidth || 0 };
+        })()`);
+        assert(m4se.noClip, `Mobile 320px #m4 view-seg clipped: ${JSON.stringify(m4se)}`);
+        sz.m4ViewNoClip = m4se.noClip;
+        await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#mechanics/6.1` });
+        await waitForApp();
+      }
       mobSizes[label] = sz;
     }
 
     assert(errors.length === 0, `Browser errors detected: ${errors.join(' | ')}`);
     assert(failedHttp.length === 0, `HTTP >=400 errors: ${failedHttp.join(' | ')}`);
 
-    return { desk0, linkTest, ghostAndKeys, wavesWalk, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, part111, part112, mech21, mech31, mech41, mech43, mech51, mech61, elecDeep, deepHash, jumpAndViewUi, skinCheck, tabletTab, mob, mobM3, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6, mobP1, mobP2, mobK1, mobK2, mobK3, mobK4, mobK5, mobK6, mobSizes };
+    return { desk0, linkTest, ghostAndKeys, wavesWalk, res81, ds83, unitCheck, elec91, elec92, elec93, elec101, elec102, elec103, part111, part112, mech21, mech31, mech41, mech43, mech51, mech61, elecDeep, deepHash, jumpAndViewUi, skinCheck, tabletTab, mob, mobM3, mobM4, mobM6, mobE1, mobE2, mobE3, mobE4, mobE5, mobE6, mobP1, mobP2, mobK1, mobK2, mobK3, mobK4, mobK5, mobK6, mobSizes };
   } finally {
     cdp.close();
     const exited = new Promise(r => chrome.once('exit', r));
