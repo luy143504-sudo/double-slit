@@ -561,12 +561,14 @@ flowchart TD
   - 将 `.dyn-slot` 最大宽度收紧至 `min(332px, 40%)` 彻底消除与左侧章节号碰撞，`.dyn-pill .dyn-txt` 行高提至 `1.45` 防止 $F_u$ 等下标底部被裁切，并逐一精简全站 4 大单元 21 节实验中英文提示与临界态文案；
 - **验收**：运行 [scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`），并经 Headless Chrome 全站 472 态（`EN/中文` × 全模式/视图/预设）遍历校验灵动岛 `truncationCount === 0` 且 `collisionCount === 0`。
 
-### 8.27 Topic 8.3 真实毫米比例尺、四档可缩放长光屏与细分双缝间距 `a`（`v8.1`）
-- **真实毫米物理比例尺引擎（[src/labs/waves/{double-slit,controls}.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/double-slit.js)）**：
-  - 彻底替换原有伪像素公式，通过 `screenYmmAt`、`evalDoubleSlitAt` 与 `evalSingleSlitAt` 将光具座光屏、竖直标尺（显式标注 `mm` 单位）、右半空间 2D 光扇、`I(y)` 曲线、探针 `P` 读数（`y` 与 $\Delta r$）以及视图 2 `P` 点叠加统一至真实物理尺度 $\sin\theta = y / \sqrt{D^2 + y^2}$，使标尺读数、$x = \lambda D / a$ 与 $a/b$ 缺级现象达到像素级 1:1 吻合，且在双缝与单缝间切换时衍射包络无缝重合；
-  - 引入 5 点子像素过采样抗锯齿与超密条纹平滑过渡（消除摩尔纹），并在双缝模式下通过 `clampDoubleSlitB` 保证 $b \le a - 0.05\text{ mm}$；悬停公式 `x` 时按真实像素间距自动绘制 `x` 或 CIE Paper 3 `4x` 跨度卡尺；
-- **加长光屏与四档手动缩放（`±5 / ±15 / ±30 / ±60 mm`）**：
-  - 默认光屏量程加长至 **`±30 mm`**（总长 `60 mm`），并在画布右上角新增紧凑缩放胶囊 **`[ − | ±30 mm | + ]`** 与光屏区鼠标滚轮缩放（`b6r` 一键复位至 `±30 mm`）；拖动 `λ / a / b / D` 时严守固定坐标轴不跳变红线；
-- **双缝间距 `a` 范围与步进精调（[template.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/template.js)、[config.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/config.js)）**：
-  - 将 `#s6a` 由 `0.2–3.0 mm (step 0.1)` 调整为 **`0.20–2.00 mm`（步进 `0.05 mm`、`37` 档）**，数值显示两位小数并同步更新画布拖拽、公式拖拽与波前视图映射；
-- **验收**：[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增 `8.3` 比例尺一致性（1 条纹宽 `x` 处实测 $\Delta r \approx 1.00\lambda$ / `Constructive`）、四档缩放切换与 `a ∈ [0.20, 2.00]` 断言，全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`），并经桌面 `1366×880` 与手机 `390×844` 实拍目视核验零重叠。
+### 8.27 Topic 8.3 真实毫米比例尺、双缝真实光束叠加、四档可缩放长光屏与标准参数校准（`v8.1`）
+- **真实毫米物理比例尺与双缝光束叠加引擎（[src/labs/waves/{double-slit,controls}.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/double-slit.js)）**：
+  - 彻底替换原有伪像素公式，通过 `screenYmmAt`、`evalDoubleSlitAt` 与 `evalSingleSlitAt` 将光具座光屏、竖直标尺（显式标注 `mm` 单位）、右半空间 2D 光扇、`I(y)` 曲线、探针 `P`（`y` 与 $\Delta r$）以及视图 2 `P` 点叠加统一至真实物理尺度 $\sin\theta = y / \sqrt{D^2 + y^2}$，使标尺读数、$x = \lambda D / a$ 与 $a/b$ 缺级现象达到像素级 1:1 吻合，且在双缝与单缝间切换时衍射包络无缝重合；
+  - 2D 光扇改由 `S₁`、`S₂` 两缝口各自发散并按相干叠加公式 $0.25 I_1 + 0.25 I_2 + 0.5\sqrt{I_1 I_2}\cos(2\pi\Delta r/\lambda)$ 合成，消除光束穿透双缝中间实心金属挡板的假象；
+  - 观察屏加宽至 `18 px`（移动端 `14 px`）并仅对视觉光屏条应用人眼感知伽马响应（$I^{0.45}$），清晰还原暗室激光实验中的中央主极大与 1/2 级衍射侧包明暗条纹（右侧 `I(y)` 曲线仍严格保持线性 `0–1` 定量坐标）；
+  - 引入 5 点子像素过采样抗锯齿与超密条纹平滑过渡（消除摩尔纹），在双缝模式下通过 `clampDoubleSlitB` 保证 $b \le a - 0.05\text{ mm}$；收紧相长/相消判定阈值至 `±0.10 λ`；悬停公式 `x` 时按真实像素间距自动绘制 `x` 或 CIE Paper 3 `4x` 跨度卡尺；修复 Odometer `.textContent` 拼接数字串泄露至灵动岛的 Bug；
+- **加长光屏与大号四档手动缩放（`±5 / ±15 / ±30 / ±60 mm`）**：
+  - 默认光屏量程加长至 **`±30 mm`**（总长 `60 mm`），并在画布内配备大号高对比缩放胶囊 **`[ − | ±30 mm | + ]`**（桌面端 `158×32 px` 带 `Scale / 光屏刻度` 标签，移动端 `140×30 px` 置于左上角）与光屏区鼠标滚轮缩放（`b6r` 一键复位至 `±30 mm`）；拖动 `λ / a / b / D` 时严守固定坐标轴不跳变红线；
+- **教学实验标准参数校准（[template.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/template.js)、[config.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/config.js)）**：
+  - 将 `#s6a` 调整为 **`0.20–2.00 mm`（步进 `0.05 mm`、默认 `0.50 mm`）**、`#s6b` 扩展为 **`0.04–0.30 mm`（默认 `0.08 mm`）**，完美贴合真实教学实验室双缝片参数，默认状态下 `x = 2.20 mm`、中央与一二级衍射包饱满铺满 `±30 mm` 光屏；
+- **验收**：[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增 `8.3` 比例尺一致性（1 条纹宽 `x` 处实测 $\Delta r \approx 1.00\lambda$ / `Constructive`）、四档缩放切换、`noOdoLeak` 防回归与 `a ∈ [0.20, 2.00]` / `b ∈ [0.04, 0.30]` 断言，全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`），并经桌面 `1366×880` 与手机 `390×844` 实拍目视核验零重叠。

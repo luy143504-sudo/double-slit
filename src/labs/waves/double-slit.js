@@ -21,7 +21,7 @@ export let d6Geom={sx:92,ex:440,sy:242,gap:30,bPx:8,lamPx:18,minEx:220,maxEx:520
 const sinc2 = u => Math.abs(u) < 1e-4 ? 1 : Math.pow(Math.sin(u) / u, 2);
 
 export function clampDoubleSlitB(aMm, bMm) {
-  return Math.min(bMm, Math.max(0.05, Math.round((aMm - 0.05) * 100) / 100));
+  return Math.min(bMm, Math.max(0.04, Math.round((aMm - 0.05) * 100) / 100));
 }
 
 export function screenYmmAt(py, topY, botY, spanMm) {
@@ -79,12 +79,13 @@ export function d6(){
   const spanVal=Math.max(5, Math.min(60, V('m6Span')));
   const targetSpan=M6_SPANS.includes(S.m6Span)?S.m6Span:30;
   const [R,G,B]=nmRGB(lVal), col=`rgb(${R},${G},${B})`;
-  const topY=74, botY=h-26, sy=(topY+botY)/2;
+  const isMobCanvas = w < 460;
+  const topY = isMobCanvas ? 74 : 86, botY=h-26, sy=(topY+botY)/2;
   const sx=Math.max(68, Math.min(92, Math.round(w*0.19)));
   const plotW=Math.min(200, Math.round(w*0.25));
   const fieldRightMax=w-plotW-44;
   const gap=16+((aVal-0.2)/1.8)*60;
-  const bPx=Math.max(3, Math.min(26, bVal * 62));
+  const bPx=Math.max(3, Math.min(26, bVal * 72));
   const minEx=Math.min(fieldRightMax-20, sx+Math.max(90, Math.round(w*0.14)));
   const ex=Math.round(minEx+((DVal-0.5)/4.5)*Math.max(20,fieldRightMax-minEx));
   const fieldW=Math.max(1,ex-sx), fieldH=botY-topY;
@@ -318,24 +319,40 @@ export function d6(){
     const oc=d6Cache.canvas.getContext('2d');
     const img=oc.createImageData(cw,ch), data=img.data;
     const halfCh=Math.max(1, ch/2), fadeS=54*scale;
+    const bS=Math.max(2, bPx*scale);
+    const bEff=clampDoubleSlitB(aVal, bVal);
+    const halfGapS=(gap/2)*scale;
+    const ohS=Math.min(gap*0.34, Math.max(2, bVal*26))*scale;
     for(let px=0;px<cw;px++){
-      const u=Math.max(0.025, px/cw);
-      const localFringePx=(xMm/(2*spanVal))*ch*u;
+      const u=px/cw;
+      const uMin=Math.max(0.015, u);
+      const uMid=Math.max(0.04, u);
+      const localFringePx=(xMm/(2*spanVal))*ch*uMin;
       const resBlend=isSng?1:Math.min(1, Math.max(0, (localFringePx-0.9)/1.5));
-      const fade=Math.min(1, px/fadeS);
+      const fade=Math.min(1, 0.22+0.78*px/fadeS);
       for(let py=0;py<ch;py++){
-        const yAtScreenMm=((halfCh-py)/halfCh)*spanVal/u;
+        const dy=halfCh-py;
         let inten;
         if(isSng){
+          const bOff=bS*(1-u);
+          const dyEff=Math.abs(dy)<=bOff?0:Math.sign(dy)*(Math.abs(dy)-bOff);
+          const yAtScreenMm=(dyEff/halfCh)*spanVal/uMin;
           inten=evalSingleSlitAt(yAtScreenMm, bVal, DVal, lVal).inten;
         } else {
-          const evRes=evalDoubleSlitAt(yAtScreenMm, aVal, bVal, DVal, lVal);
-          const cosEff=0.5+(evRes.cos2-0.5)*resBlend;
-          inten=cosEff*evRes.env;
+          const ohOff=ohS*(1-u);
+          const gOff=halfGapS*(1-u);
+          const d1=dy-gOff, dEff1=Math.abs(d1)<=ohOff?0:Math.sign(d1)*(Math.abs(d1)-ohOff);
+          const env1=evalSingleSlitAt((dEff1/halfCh)*spanVal/uMin, bEff, DVal, lVal).inten;
+          const d2=dy+gOff, dEff2=Math.abs(d2)<=ohOff?0:Math.sign(d2)*(Math.abs(d2)-ohOff);
+          const env2=evalSingleSlitAt((dEff2/halfCh)*spanVal/uMin, bEff, DVal, lVal).inten;
+          const drLam=evalDoubleSlitAt((dy/halfCh)*spanVal/uMid, aVal, bVal, DVal, lVal).drLam;
+          const cosTerm=Math.cos(TAU*drLam)*resBlend;
+          inten=Math.max(0, 0.25*env1 + 0.25*env2 + 0.5*Math.sqrt(env1*env2)*cosTerm);
         }
         const idx=(py*cw+px)*4;
         data[idx]=R; data[idx+1]=G; data[idx+2]=B;
-        data[idx+3]=Math.round(inten*fade*225);
+        const visA=inten>1e-4?Math.pow(inten, 0.72):0;
+        data[idx+3]=Math.round(visA*fade*218);
       }
     }
     oc.putImageData(img,0,0);
@@ -388,25 +405,28 @@ export function d6(){
     return sampleDoubleSlitScreen(py, topY, botY, spanVal, aVal, bVal, DVal, lVal);
   };
 
-  c.fillStyle='#0c1322'; c.fillRect(ex-2,topY,14,fieldH);
+  const scrW = isMobCanvas ? 14 : 18;
+  c.fillStyle='#0c1322'; c.fillRect(ex-2,topY,scrW+4,fieldH);
   c.strokeStyle='rgba(203,213,225,.20)'; c.lineWidth=1;
-  c.strokeRect(ex-2,topY,14,fieldH);
+  c.strokeRect(ex-2,topY,scrW+4,fieldH);
   for(let py=topY;py<botY;py++){
     const inten=screenIntenAt(py);
-    c.fillStyle=`rgba(${R},${G},${B},${inten.toFixed(3)})`;
-    c.fillRect(ex,py,10,1.5);
+    const visI=inten>1e-4?Math.pow(inten, 0.45):0;
+    c.fillStyle=`rgba(${R},${G},${B},${visI.toFixed(3)})`;
+    c.fillRect(ex,py,scrW,1.5);
   }
   c.fillStyle=drag6Mode==='D'?'#fbbf24':'#64748b';
-  c.beginPath(); c.roundRect(ex-7,botY+3,24,11,4); c.fill();
+  c.beginPath(); c.roundRect(ex-5,botY+3,scrW+10,11,4); c.fill();
   c.fillStyle='rgba(255,255,255,.35)';
-  c.fillRect(ex-1,botY+5.5,1.5,6); c.fillRect(ex+3,botY+5.5,1.5,6); c.fillRect(ex+7,botY+5.5,1.5,6);
+  const gripCx=ex+scrW/2;
+  c.fillRect(gripCx-4.5,botY+5.5,1.5,6); c.fillRect(gripCx-0.5,botY+5.5,1.5,6); c.fillRect(gripCx+3.5,botY+5.5,1.5,6);
 
   const ticks = M6_TICKS[targetSpan] || M6_TICKS[30];
-  drawVRuler(c, ex+14, topY, botY, -targetSpan, targetSpan, ticks.major, ticks.minor, p, false);
+  drawVRuler(c, ex+scrW+4, topY, botY, -targetSpan, targetSpan, ticks.major, ticks.minor, p, false);
   c.fillStyle='rgba(148,163,184,.78)'; c.font=`600 9px ${MONO}`; c.textAlign='left';
-  c.fillText('mm', ex+18, topY-10);
+  c.fillText('mm', ex+scrW+8, topY-10);
 
-  const ix0=ex+(w<460?40:48);
+  const ix0=ex+scrW+(isMobCanvas?30:38);
   const iw=Math.min(Math.max(150, Math.round(w*0.28)), w-ix0-14);
   if(iw>44){
     c.strokeStyle='rgba(203,213,225,.10)'; c.lineWidth=1;
@@ -460,32 +480,42 @@ export function d6(){
     }
   }
 
-  // On-Canvas Screen Zoom Pill [ − | ±30 mm | + ]
-  const pillW=108, pillH=22, pillX=w-pillW-12, pillY=topY-26;
+  // Prominent On-Canvas Screen Scale Control [ − | ±30 mm | + ]
+  const pillW=isMobCanvas?140:158, pillH=isMobCanvas?30:32, btnW=isMobCanvas?34:36;
+  const pillX=isMobCanvas?12:w-pillW-14, pillY=isMobCanvas?12:50;
   const spanIdx=M6_SPANS.indexOf(targetSpan);
   const canZoomOut=spanIdx<M6_SPANS.length-1, canZoomIn=spanIdx>0;
   d6Geom.zoomRects={
-    minus:{x:pillX, y:pillY, w:24, h:pillH},
-    reset:{x:pillX+24, y:pillY, w:pillW-48, h:pillH},
-    plus:{x:pillX+pillW-24, y:pillY, w:24, h:pillH},
+    minus:{x:pillX, y:pillY, w:btnW, h:pillH},
+    reset:{x:pillX+btnW, y:pillY, w:pillW-btnW*2, h:pillH},
+    plus:{x:pillX+pillW-btnW, y:pillY, w:btnW, h:pillH},
     all:{x:pillX, y:pillY, w:pillW, h:pillH}
   };
   c.save();
-  c.fillStyle='rgba(15,23,42,.86)'; c.strokeStyle='rgba(255,255,255,.20)'; c.lineWidth=1;
-  c.beginPath(); c.roundRect(pillX, pillY, pillW, pillH, 11); c.fill(); c.stroke();
-  c.strokeStyle='rgba(255,255,255,.12)';
-  c.beginPath();
-  c.moveTo(pillX+24.5, pillY+4); c.lineTo(pillX+24.5, pillY+pillH-4);
-  c.moveTo(pillX+pillW-24.5, pillY+4); c.lineTo(pillX+pillW-24.5, pillY+pillH-4);
-  c.stroke();
-  c.font=`700 11px ${MONO}`; c.textAlign='center';
-  c.fillStyle=canZoomOut?'rgba(241,245,249,.92)':'rgba(148,163,184,.35)';
-  c.fillText('−', pillX+12, pillY+14.5);
-  c.fillStyle=canZoomIn?'rgba(241,245,249,.92)':'rgba(148,163,184,.35)';
-  c.fillText('+', pillX+pillW-12, pillY+14.5);
-  c.font=`650 9.5px ${MONO}`;
-  c.fillStyle=targetSpan===30?'rgba(226,232,240,.92)':'#38bdf8';
-  c.fillText(`±${targetSpan} mm`, pillX+pillW/2, pillY+14.5);
+  if(!isMobCanvas && (pillX-68)>(ix0+70)){
+    c.fillStyle='rgba(148,197,255,.82)'; c.font=`600 10px ${MONO}`; c.textAlign='right';
+    c.fillText(APP.lang==='zh'?'光屏刻度':'Scale', pillX-8, pillY+20);
+  }
+  const pillGrad=c.createLinearGradient(pillX, pillY, pillX, pillY+pillH);
+  pillGrad.addColorStop(0,'#14233c'); pillGrad.addColorStop(1,'#0d1729');
+  c.fillStyle=pillGrad; c.strokeStyle='rgba(56,189,248,.62)'; c.lineWidth=1.5;
+  c.beginPath(); c.roundRect(pillX, pillY, pillW, pillH, pillH/2); c.fill(); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.14)'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(pillX+pillH/2, pillY+1.5); c.lineTo(pillX+pillW-pillH/2, pillY+1.5); c.stroke();
+
+  const drawZoomSeg=(rx, enabled, isHov, sym)=>{
+    c.fillStyle=!enabled?'rgba(255,255,255,.04)':isHov?'rgba(56,189,248,.42)':'rgba(56,189,248,.24)';
+    c.beginPath(); c.roundRect(rx, pillY+3, btnW-6, pillH-6, (pillH-6)/2); c.fill();
+    c.font=`700 16px ${MONO}`; c.textAlign='center';
+    c.fillStyle=enabled?'#ffffff':'rgba(148,163,184,.35)';
+    c.fillText(sym, rx+(btnW-6)/2, pillY+pillH/2+5.5);
+  };
+  drawZoomSeg(pillX+3, canZoomOut, hoverZoom6==='minus', '−');
+  drawZoomSeg(pillX+pillW-btnW+3, canZoomIn, hoverZoom6==='plus', '+');
+
+  c.font=`700 12px ${MONO}`; c.textAlign='center';
+  c.fillStyle=hoverZoom6==='reset'?'#ffffff':(targetSpan===30?'#f0f9ff':'#38bdf8');
+  c.fillText(`±${targetSpan} mm`, pillX+pillW/2, pillY+pillH/2+4.5);
   c.restore();
 
   const probePy=Math.max(topY,Math.min(botY,topY+pYNorm*fieldH));
@@ -500,7 +530,7 @@ export function d6(){
     c.moveTo(sx,sy+gap/2); c.lineTo(ex,probePy);
   }
   c.stroke(); c.setLineDash([]);
-  fillGlowDot(c, ex+5, probePy, 4.6, '#fff', 0.26, '#fbbf24', 2.1);
+  fillGlowDot(c, ex+scrW/2, probePy, 4.6, '#fff', 0.26, '#fbbf24', 2.1);
 
   let pillTxt;
   if(isSng){
@@ -545,12 +575,12 @@ export function d6(){
     c.fillText('S₁',sx-14,sy-gap/2+3.5); c.fillText('S₂',sx-14,sy+gap/2+3.5);
   }
   c.textAlign='right';
-  c.fillText(T('m6CvScr'),ex+12,topY-10);
+  c.fillText(T('m6CvScr'),ex+scrW+2,topY-10);
 }
 
 /* ---------- 7. 8.4 DIFFRACTION GRATING (ANGULAR PROTRACTOR / FLAT SCREEN LAB 2y & D) ---------- */
 
-let drag6Mode=null, lastFringeState6='';
+let drag6Mode=null, hoverZoom6=null, lastFringeState6='';
 function hitRect(rect, x, y){
   return rect && x>=rect.x && x<=rect.x+rect.w && y>=rect.y && y<=rect.y+rect.h;
 }
@@ -604,7 +634,10 @@ canvases.m6.addEventListener('pointermove',e=>{
   if(APP.activeMod!=='m6'||S.view6!=='bench'){canvases.m6.style.cursor='default'; return;}
   const r=canvases.m6.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
   if(drag6Mode){applyDrag6(x,y,r); return;}
-  if(hitRect(d6Geom.zoomRects?.all, x, y)){canvases.m6.style.cursor='pointer'; return;}
+  const zr=d6Geom.zoomRects;
+  const nextHover=hitRect(zr?.plus,x,y)?'plus':hitRect(zr?.minus,x,y)?'minus':hitRect(zr?.reset,x,y)?'reset':null;
+  if(nextHover!==hoverZoom6){ hoverZoom6=nextHover; drawActive(0); }
+  if(nextHover){canvases.m6.style.cursor='pointer'; return;}
   if(Math.abs(x-d6Geom.sx)<24){canvases.m6.style.cursor='ns-resize'; return;}
   if(Math.abs(x-d6Geom.ex)<24 && y>r.height-42){canvases.m6.style.cursor='ew-resize'; return;}
   canvases.m6.style.cursor='crosshair';
@@ -613,7 +646,9 @@ canvases.m6.addEventListener('pointermove',e=>{
   const st=$('r6st').textContent;
   if(S.m6Mode==='double' && st!==lastFringeState6 && (st===T('m6StC')||st===T('m6StD'))){
     lastFringeState6=st;
-    setDynPill('m6', `${st} · Δr = ${$('r6dr').textContent.split(' ')[0]} λ`, true);
+    const probeYMm=screenYmmAt(y, d6Geom.topY, d6Geom.botY, S.m6Span);
+    const { drLam } = evalDoubleSlitAt(probeYMm, S.a6, S.b6, S.D6, S.l6);
+    setDynPill('m6', `${st} · Δr = ${drLam.toFixed(2)} λ`, true);
   }
 });
 canvases.m6.addEventListener('wheel',e=>{
@@ -629,11 +664,12 @@ canvases.m6.addEventListener('wheel',e=>{
 function applyDrag6(x,y,r){
   if(drag6Mode==='b'){
     const halfB=Math.abs(y-d6Geom.sy);
-    const bVal=Math.round(Math.max(0.05,Math.min(0.35,halfB/62))*100)/100;
+    const bVal=Math.round(Math.max(0.04,Math.min(0.30,halfB/72))*100)/100;
     if(bVal!==S.b6){
       S.b6=bVal; $('s6b').value=bVal.toFixed(2); paintSlider($('s6b'));
       SFX.tick(880); hooks.upd?.('m6');
-      setDynPill('m6',`b = ${bVal.toFixed(2)} mm · Central max = ${$('r6x').textContent}`, true);
+      const wCen=(2*S.l6*1e-9*S.D6/(bVal*1e-3)*1000).toFixed(1);
+      setDynPill('m6',`b = ${bVal.toFixed(2)} mm · Central max = ${wCen} mm`, true);
     }
   } else if(drag6Mode==='a'){
     const halfGap=Math.abs(y-d6Geom.sy);
@@ -642,7 +678,9 @@ function applyDrag6(x,y,r){
       S.a6=aVal; $('s6a').value=aVal.toFixed(2); paintSlider($('s6a'));
       const clampedB=clampDoubleSlitB(aVal, S.b6);
       if(clampedB!==S.b6){ S.b6=clampedB; $('s6b').value=clampedB.toFixed(2); paintSlider($('s6b')); }
-      SFX.tick(880); hooks.upd?.('m6'); setDynPill('m6',`a = ${aVal.toFixed(2)} mm · x = ${$('r6x').textContent}`, true);
+      SFX.tick(880); hooks.upd?.('m6');
+      const xStr=(S.l6*1e-9*S.D6/(aVal*1e-3)*1000).toFixed(2);
+      setDynPill('m6',`a = ${aVal.toFixed(2)} mm · x = ${xStr} mm`, true);
     }
   } else if(drag6Mode==='D'){
     const span=Math.max(20,d6Geom.maxEx-d6Geom.minEx);
@@ -650,7 +688,14 @@ function applyDrag6(x,y,r){
     const DVal=Math.round((0.5+norm*4.5)*10)/10;
     if(DVal!==S.D6){
       S.D6=DVal; $('s6D').value=DVal.toFixed(1); paintSlider($('s6D'));
-      SFX.tick(820); hooks.upd?.('m6'); setDynPill('m6',`D = ${DVal.toFixed(1)} m · x = ${$('r6x').textContent}`, true);
+      SFX.tick(820); hooks.upd?.('m6');
+      if(S.m6Mode==='single'){
+        const wCen=(2*S.l6*1e-9*DVal/(S.b6*1e-3)*1000).toFixed(1);
+        setDynPill('m6',`D = ${DVal.toFixed(1)} m · Central max = ${wCen} mm`, true);
+      } else {
+        const xStr=(S.l6*1e-9*DVal/(S.a6*1e-3)*1000).toFixed(2);
+        setDynPill('m6',`D = ${DVal.toFixed(1)} m · x = ${xStr} mm`, true);
+      }
     }
   } else {
     S.probeY6=Math.max(0,Math.min(1,(y-d6Geom.topY)/(d6Geom.botY-d6Geom.topY||1)));
@@ -660,4 +705,7 @@ function applyDrag6(x,y,r){
 ['pointerup','pointercancel'].forEach(ev=>canvases.m6.addEventListener(ev,()=>{
   if(drag6Mode){drag6Mode=null; refreshDynDefault('m6');}
 }));
+canvases.m6.addEventListener('pointerleave',()=>{
+  if(hoverZoom6){hoverZoom6=null; drawActive(0);}
+});
 }

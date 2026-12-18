@@ -258,8 +258,8 @@ export function upd(targetMod = null) {
       setPlainVal($('r6st'), T('m6StInc'));
       $('r6st').style.color = '#94a3b8';
     } else {
-      setPlainVal($('r6st'), distToInt < 0.18 ? T('m6StC') : distToHalf < 0.18 ? T('m6StD') : T('m6StI'));
-      $('r6st').style.color = distToInt < 0.18 ? '#34d399' : distToHalf < 0.18 ? '#ff6b6b' : '#f2e6d0';
+      setPlainVal($('r6st'), distToInt < 0.10 ? T('m6StC') : distToHalf < 0.10 ? T('m6StD') : T('m6StI'));
+      $('r6st').style.color = distToInt < 0.10 ? '#34d399' : distToHalf < 0.10 ? '#ff6b6b' : '#f2e6d0';
     }
   }
   }

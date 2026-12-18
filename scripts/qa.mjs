@@ -367,15 +367,16 @@ async function runBrowserQA(port) {
       const m6Count = document.querySelectorAll('#m6Modes button').length;
       const bVis = !document.getElementById('s6b')?.closest('.ctrl')?.classList.contains('hidden');
       const s6a = document.getElementById('s6a');
-      const aRangeOk = s6a?.min === '0.2' && s6a?.max === '2' && s6a?.step === '0.05';
+      const s6b = document.getElementById('s6b');
+      const aRangeOk = s6a?.min === '0.2' && s6a?.max === '2' && s6a?.step === '0.05' && s6b?.min === '0.04' && s6b?.max === '0.3';
       const v6aKey = document.getElementById('v6a')?._odKey || '';
       const aDecimalsOk = v6aKey === '1.00|mm';
 
       // Click zoom '+' on canvas -> ±15 mm, then reset with #b6r -> ±30 mm
       const c6 = document.getElementById('c6');
       const r6 = c6.getBoundingClientRect();
-      c6.dispatchEvent(new PointerEvent('pointerdown', { clientX: r6.left + r6.width - 24, clientY: r6.top + 59, button: 0, bubbles: true }));
-      c6.dispatchEvent(new PointerEvent('pointerup', { clientX: r6.left + r6.width - 24, clientY: r6.top + 59, button: 0, bubbles: true }));
+      c6.dispatchEvent(new PointerEvent('pointerdown', { clientX: r6.left + r6.width - 24, clientY: r6.top + 66, button: 0, bubbles: true }));
+      c6.dispatchEvent(new PointerEvent('pointerup', { clientX: r6.left + r6.width - 24, clientY: r6.top + 66, button: 0, bubbles: true }));
       await wait(60);
       const zoomPillTxt = document.getElementById('dp6')?.textContent?.trim() || '';
       document.getElementById('b6r')?.click();
@@ -384,13 +385,14 @@ async function runBrowserQA(port) {
 
       // Move probe to 1 fringe width x above center (l=550nm, a=1.00mm, D=2.0m => x=1.10mm on ±30mm screen)
       const r6p = c6.getBoundingClientRect();
-      const topY = 74, botY = r6p.height - 26, sy = (topY + botY) / 2, halfH = (botY - topY) / 2;
+      const topY = 86, botY = r6p.height - 26, sy = (topY + botY) / 2, halfH = (botY - topY) / 2;
       const yAt1x = sy - (1.10 / 30) * halfH;
       c6.dispatchEvent(new PointerEvent('pointermove', { clientX: r6p.left + r6p.width * 0.5, clientY: r6p.top + yAt1x, bubbles: true }));
       await wait(40);
       const drKeyAfterMove = document.getElementById('r6dr')?._odKey || '';
       const drAt1x = parseFloat(drKeyAfterMove.split('|')[0]);
       const stAt1x = document.getElementById('r6st')?.textContent?.trim() || '';
+      const dp6AfterProbe = document.getElementById('dp6')?.textContent?.trim() || '';
       const xKey = document.getElementById('r6x')?._odKey || '';
       const lKey = document.getElementById('v6l')?._odKey || '';
       const dKey = document.getElementById('v6D')?._odKey || '';
@@ -404,11 +406,11 @@ async function runBrowserQA(port) {
       const docH = document.documentElement.scrollHeight;
       document.querySelector('#m6Modes button[data-mode="double"]')?.click();
       await wait(40);
-      return { m6Count, bVis, aRangeOk, aDecimalsOk, zoomPillTxt, drAt1x, stAt1x, aHidden, eqHasCentral: eqTxt.includes('2×') || eqTxt.includes('2λ'), docH };
+      return { m6Count, bVis, aRangeOk, aDecimalsOk, zoomPillTxt, drAt1x, stAt1x, noOdoLeak: !dp6AfterProbe.includes('0123456789'), aHidden, eqHasCentral: eqTxt.includes('2×') || eqTxt.includes('2λ'), docH };
     })()`);
     assert(
       ds83.m6Count === 2 && ds83.bVis && ds83.aRangeOk && ds83.aDecimalsOk &&
-      ds83.zoomPillTxt.includes('±15 mm') && Math.abs(ds83.drAt1x - 1.0) < 0.06 && ds83.stAt1x === 'Constructive' &&
+      ds83.zoomPillTxt.includes('±15 mm') && Math.abs(ds83.drAt1x - 1.0) < 0.06 && ds83.stAt1x === 'Constructive' && ds83.noOdoLeak &&
       ds83.aHidden && ds83.eqHasCentral && ds83.docH === 880,
       `Waves 8.3 Slit width b & Single-Slit check failed: ${JSON.stringify(ds83)}`
     );
