@@ -74,7 +74,8 @@ double-slit/
 - **v7.1–v7.4（「Atelier · 精密工坊」皮肤体系、灵动岛 v2 与老画布工业硬件统一）**：上线 5 套大师级工坊皮肤（Ceramic / Obsidian / Braun / Phosphor / Blueprint）、陀螺仪与光标动态液态玻璃光场、物理状态灵动岛 v2（稳态/临界自动识别 + 声呐脉冲）、程序化拟物机械微声效、平板自适应 Tab 居中、移动端双击画布专注与底栏拖拽切页，全站取消 Reference Trace 按钮并统一电路与早期波动画布工业级硬件质感。
 - **v7.5–v7.6（深度物理模型升级：11.1 β+ν 能量分配 · 8.1 定 λ 共振管 · 8.3 开口宽 b 与单缝）**：`11.1` 新增恒定总衰变能 $\beta+\bar{\nu}_e/\nu_e$ 实时速率发射道与等高堆叠柱；`8.1` 新增第 4 视图「定 $\lambda$ 共振管」扫频验证 $\Delta L = \lambda/2$；`4.1` 修正竖直力方向；`8.3` 新增开口宽 `b` 包络、单缝衍射对比与精简右半平面波前。
 - **v7.7（品牌署名、CSP 内容安全策略与 MIT 开源协议）**：跨端植入 `Crafted by ziang & qwq` GitHub 署名胶囊，在 `index.html` 部署 `Content-Security-Policy` 与 `Referrer-Policy`，并在根目录新增 MIT `LICENSE`。
-- **v8.0（Classroom Edition 课堂正式版 · 当前版本）**：重构 `7.5` 为固定黄金 2.5D 精密光学导轨 + 端面矢量投影仪 + 可调第三片偏振角 $\theta_2$；`4.3` 升级流体密度 `600–2000 kg/m³` 连续 RGB 渐变水色；完成全站 472 态中英文灵动岛零截断/零碰撞审计，并接入 `assets/tall-nut` 站点图标。
+- **v8.0（Classroom Edition 课堂正式版）**：重构 `7.5` 为固定黄金 2.5D 精密光学导轨 + 端面矢量投影仪 + 可调第三片偏振角 $\theta_2$；`4.3` 升级流体密度 `600–2000 kg/m³` 连续 RGB 渐变水色；完成全站 472 态中英文灵动岛零截断/零碰撞审计，并接入 `assets/tall-nut` 站点图标。
+- **v8.1（8.3 真实毫米比例尺与四档可缩放长光屏）**：将 `8.3 杨氏双缝与单缝衍射` 光具座、光屏、竖标尺、探针 `P`、2D 光扇与 `P` 点叠加视图全面统一为 **100% 真实毫米物理比例尺**（含子像素过采样抗锯齿、$b < a$ 防重叠保护与真 $x$ / $4x$ 卡尺），默认加长光屏至 `±30 mm`（总长 `60 mm`）并新增画布内四档手动缩放胶囊 **`[ − | ±5 / ±15 / ±30 / ±60 mm | + ]`**（支持滚轮缩放，调参锁死坐标轴不跳变），同时将双缝间距 `a` 调整为 `0.20–2.00 mm`（步进 `0.05 mm`）。
 
 ---
 
@@ -559,3 +560,15 @@ flowchart TD
 - **全站 21 实验灵动岛防截断审计（[styles/layout.css](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/styles/layout.css)、四单元 `config.js`、[src/core/i18n.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/core/i18n.js)）**：
   - 将 `.dyn-slot` 最大宽度收紧至 `min(332px, 40%)` 彻底消除与左侧章节号碰撞，`.dyn-pill .dyn-txt` 行高提至 `1.45` 防止 $F_u$ 等下标底部被裁切，并逐一精简全站 4 大单元 21 节实验中英文提示与临界态文案；
 - **验收**：运行 [scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`），并经 Headless Chrome 全站 472 态（`EN/中文` × 全模式/视图/预设）遍历校验灵动岛 `truncationCount === 0` 且 `collisionCount === 0`。
+
+### 8.27 Topic 8.3 真实毫米比例尺、双缝真实光束叠加、四档可缩放长光屏与标准参数校准（`v8.1`）
+- **真实毫米物理比例尺与双缝光束叠加引擎（[src/labs/waves/{double-slit,controls}.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/double-slit.js)）**：
+  - 彻底替换原有伪像素公式，通过 `screenYmmAt`、`evalDoubleSlitAt` 与 `evalSingleSlitAt` 将光具座光屏、竖直标尺（显式标注 `mm` 单位）、右半空间 2D 光扇、`I(y)` 曲线、探针 `P`（`y` 与 $\Delta r$）以及视图 2 `P` 点叠加统一至真实物理尺度 $\sin\theta = y / \sqrt{D^2 + y^2}$，使标尺读数、$x = \lambda D / a$ 与 $a/b$ 缺级现象达到像素级 1:1 吻合，且在双缝与单缝间切换时衍射包络无缝重合；
+  - 2D 光扇改由 `S₁`、`S₂` 两缝口各自发散并按相干叠加公式 $0.25 I_1 + 0.25 I_2 + 0.5\sqrt{I_1 I_2}\cos(2\pi\Delta r/\lambda)$ 合成，消除光束穿透双缝中间实心金属挡板的假象；
+  - 观察屏加宽至 `18 px`（移动端 `14 px`）并仅对视觉光屏条应用人眼感知伽马响应（$I^{0.45}$），清晰还原暗室激光实验中的中央主极大与 1/2 级衍射侧包明暗条纹（右侧 `I(y)` 曲线仍严格保持线性 `0–1` 定量坐标）；
+  - 引入 5 点子像素过采样抗锯齿与超密条纹平滑过渡（消除摩尔纹），在双缝模式下通过 `clampDoubleSlitB` 保证 $b \le a - 0.05\text{ mm}$；收紧相长/相消判定阈值至 `±0.10 λ`；悬停公式 `x` 时按真实像素间距自动绘制 `x` 或 CIE Paper 3 `4x` 跨度卡尺；修复 Odometer `.textContent` 拼接数字串泄露至灵动岛的 Bug；
+- **加长光屏与大号四档手动缩放（`±5 / ±15 / ±30 / ±60 mm`）**：
+  - 默认光屏量程加长至 **`±30 mm`**（总长 `60 mm`），并在画布内配备大号高对比缩放胶囊 **`[ − | ±30 mm | + ]`**（桌面端 `158×32 px` 带 `Scale / 光屏刻度` 标签，移动端 `140×30 px` 置于左上角）与光屏区鼠标滚轮缩放（`b6r` 一键复位至 `±30 mm`）；拖动 `λ / a / b / D` 时严守固定坐标轴不跳变红线；
+- **教学实验标准参数校准（[template.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/template.js)、[config.js](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/src/labs/waves/config.js)）**：
+  - 将 `#s6a` 调整为 **`0.20–2.00 mm`（步进 `0.05 mm`、默认 `0.50 mm`）**、`#s6b` 扩展为 **`0.04–0.30 mm`（默认 `0.08 mm`）**，完美贴合真实教学实验室双缝片参数，默认状态下 `x = 2.20 mm`、中央与一二级衍射包饱满铺满 `±30 mm` 光屏；
+- **验收**：[scripts/qa.mjs](file:///Users/ziang/.gemini/antigravity/scratch/double-slit/scripts/qa.mjs) 新增 `8.3` 比例尺一致性（1 条纹宽 `x` 处实测 $\Delta r \approx 1.00\lambda$ / `Constructive`）、四档缩放切换、`noOdoLeak` 防回归与 `a ∈ [0.20, 2.00]` / `b ∈ [0.04, 0.30]` 断言，全绿通过（`58` 文件、`434` 导入校验、退出码 `0`、`ok: true`），并经桌面 `1366×880` 与手机 `390×844` 实拍目视核验零重叠。

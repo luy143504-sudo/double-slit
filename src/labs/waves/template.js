@@ -384,8 +384,8 @@ export const WAVES_HTML = `
         </div>
       </div>
       <div class="hud-strip">
-        <div class="hud-item lead"><div class="hud-label" id="l6r1" data-i18n="m6RoX">Fringe width x</div><b id="r6x">1.10 mm</b></div>
-        <div class="hud-item"><div class="hud-label" id="l6r2" data-i18n="m6RoS">5-fringe span (4x)</div><b id="r6s">4.40 mm</b></div>
+        <div class="hud-item lead"><div class="hud-label" id="l6r1" data-i18n="m6RoX">Fringe width x</div><b id="r6x">2.20 mm</b></div>
+        <div class="hud-item"><div class="hud-label" id="l6r2" data-i18n="m6RoS">5-fringe span (4x)</div><b id="r6s">8.80 mm</b></div>
         <div class="hud-item"><div class="hud-label" id="l6r3" data-i18n="m6RoDr">Path diff Δr</div><b id="r6dr">0.00 λ</b></div>
         <div class="hud-item"><div class="hud-label" id="l6r4" data-i18n="m6RoSt">Interference</div><b id="r6st">Constructive</b></div>
       </div>
@@ -402,13 +402,13 @@ export const WAVES_HTML = `
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblL">Wavelength λ</span><span class="ctrl-val" id="v6l">550 nm</span></div>
           <div class="t-track"><input type="range" id="s6l" min="400" max="700" step="10" value="550"></div>
         </div>
-        <div class="ctrl m6-dbl" data-detents="0.5,1,2">
-          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblA">Slit separation a</span><span class="ctrl-val" id="v6a">1.0 mm</span></div>
-          <div class="t-track"><input type="range" id="s6a" min="0.2" max="3" step="0.1" value="1"></div>
+        <div class="ctrl m6-dbl" data-detents="0.3,0.5,1,1.5,2">
+          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblA">Slit separation a</span><span class="ctrl-val" id="v6a">0.50 mm</span></div>
+          <div class="t-track"><input type="range" id="s6a" min="0.2" max="2" step="0.05" value="0.5"></div>
         </div>
-        <div class="ctrl m6-b" data-detents="0.08,0.15,0.25">
-          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblB">Slit width b</span><span class="ctrl-val" id="v6b">0.15 mm</span></div>
-          <div class="t-track"><input type="range" id="s6b" min="0.05" max="0.35" step="0.01" value="0.15"></div>
+        <div class="ctrl m6-b" data-detents="0.05,0.08,0.15,0.25">
+          <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblB">Slit width b</span><span class="ctrl-val" id="v6b">0.08 mm</span></div>
+          <div class="t-track"><input type="range" id="s6b" min="0.04" max="0.3" step="0.01" value="0.08"></div>
         </div>
         <div class="ctrl m6-bench" data-detents="1,2,3,4">
           <div class="ctrl-head"><span class="ctrl-name" data-i18n="m6LblD">Screen distance D</span><span class="ctrl-val" id="v6D">2.0 m</span></div>

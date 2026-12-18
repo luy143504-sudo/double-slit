@@ -17,7 +17,7 @@ import { resetDopplerState } from './doppler.js';
 import { bindDrag3, buildEMBar } from './polarisation.js';
 import { bindDrag4, evalResonance, resetResSweep, recordResSweep, seedResSweepRange } from './stationary.js';
 import { bindDrag5 } from './diffraction.js';
-import { bindDrag6, d6Cache, d6Geom, evalSingleSlitAt } from './double-slit.js';
+import { bindDrag6, d6Cache, d6Geom, evalSingleSlitAt, evalDoubleSlitAt, screenYmmAt, clampDoubleSlitB } from './double-slit.js';
 import { bindDrag7 } from './grating.js';
 
 export function syncM3Controls() {
@@ -29,6 +29,13 @@ export function syncM3Controls() {
 export function syncM6Controls() {
   const isSng = S.m6Mode === 'single';
   const v = S.view6;
+  if (!isSng) {
+    const clampedB = clampDoubleSlitB(S.a6, S.b6);
+    if (clampedB !== S.b6) {
+      S.b6 = clampedB;
+      if ($('s6b')) { $('s6b').value = clampedB.toFixed(2); paintSlider($('s6b')); }
+    }
+  }
   document.querySelectorAll('.m6-dbl').forEach(el => el.classList.toggle('hidden', isSng));
   document.querySelectorAll('.m6-b').forEach(el => el.classList.toggle('hidden', !isSng && v === 'super'));
   document.querySelectorAll('.m6-bench').forEach(el => el.classList.toggle('hidden', v !== 'bench'));
@@ -212,18 +219,19 @@ export function upd(targetMod = null) {
   // m6
   if (run('m6')) {
   setOdoVal($('v6l'), String(S.l6), 'nm');
-  setOdoVal($('v6a'), S.a6.toFixed(1), 'mm');
+  setOdoVal($('v6a'), S.a6.toFixed(2), 'mm');
   setOdoVal($('v6b'), S.b6.toFixed(2), 'mm');
   setOdoVal($('v6D'), S.D6.toFixed(1), 'm');
   setOdoVal($('v6ar'), S.ar6.toFixed(2));
   const py6 = d6Geom.topY + S.probeY6 * (d6Geom.botY - d6Geom.topY);
+  const yMm6 = screenYmmAt(py6, d6Geom.topY, d6Geom.botY, S.m6Span);
   if (S.m6Mode === 'single') {
     if ($('l6r1')) $('l6r1').textContent = T('m6RoCw');
     if ($('l6r2')) $('l6r2').textContent = T('m6RoB');
     if ($('l6r3')) $('l6r3').textContent = T('m6RoPos');
     if ($('l6r4')) $('l6r4').textContent = T('m6RoRelI');
     const wCen_mm = 2 * S.l6 * 1e-9 * S.D6 / (S.b6 * 1e-3) * 1000;
-    const { ratio, inten } = evalSingleSlitAt(py6, S.b6, S.l6, d6Geom.sx, d6Geom.ex, d6Geom.sy);
+    const { ratio, inten } = evalSingleSlitAt(yMm6, S.b6, S.D6, S.l6);
     setOdoVal($('r6x'), wCen_mm.toFixed(1), 'mm');
     setOdoVal($('r6s'), S.b6.toFixed(2), 'mm');
     setOdoVal($('r6dr'), ratio.toFixed(2), 'y₁');
@@ -241,9 +249,7 @@ export function upd(targetMod = null) {
     setOdoVal($('r6x'), x_mm.toFixed(2), 'mm');
     setOdoVal($('r6s'), (4 * x_mm).toFixed(2), 'mm');
     $('f6res').innerHTML = eqKV([['x', `${x_mm.toFixed(2)} mm`], ['4x', `${(4 * x_mm).toFixed(2)} mm`]]);
-    const r1 = Math.hypot(d6Geom.ex - d6Geom.sx, py6 - (d6Geom.sy - d6Geom.gap / 2));
-    const r2 = Math.hypot(d6Geom.ex - d6Geom.sx, py6 - (d6Geom.sy + d6Geom.gap / 2));
-    const drLam = Math.abs(r2 - r1) / d6Geom.lamPx;
+    const { drLam } = evalDoubleSlitAt(yMm6, S.a6, S.b6, S.D6, S.l6);
     const frac6 = drLam - Math.floor(drLam);
     const distToInt = Math.min(frac6, 1 - frac6);
     const distToHalf = Math.abs(frac6 - 0.5);
@@ -252,8 +258,8 @@ export function upd(targetMod = null) {
       setPlainVal($('r6st'), T('m6StInc'));
       $('r6st').style.color = '#94a3b8';
     } else {
-      setPlainVal($('r6st'), distToInt < 0.18 ? T('m6StC') : distToHalf < 0.18 ? T('m6StD') : T('m6StI'));
-      $('r6st').style.color = distToInt < 0.18 ? '#34d399' : distToHalf < 0.18 ? '#ff6b6b' : '#f2e6d0';
+      setPlainVal($('r6st'), distToInt < 0.10 ? T('m6StC') : distToHalf < 0.10 ? T('m6StD') : T('m6StI'));
+      $('r6st').style.color = distToInt < 0.10 ? '#34d399' : distToHalf < 0.10 ? '#ff6b6b' : '#f2e6d0';
     }
   }
   }
@@ -502,7 +508,7 @@ export function stepWavesSprings(dt) {
   stepSpring('x4', S.x4, dt, 18); stepSpring('y4', S.y4, dt, 18);
   stepSpring('w5', S.w5, dt, 14); stepSpring('l5', S.l5, dt, 14);
   stepSpring('l6', S.l6, dt, 16); stepSpring('a6', S.a6, dt, 15); stepSpring('b6', S.b6, dt, 15); stepSpring('D6', S.D6, dt, 15);
-  stepSpring('probeY6', S.probeY6, dt, 24); stepSpring('ar6', S.ar6, dt, 16);
+  stepSpring('probeY6', S.probeY6, dt, 24); stepSpring('m6Span', S.m6Span, dt, 14); stepSpring('ar6', S.ar6, dt, 16);
   stepSpring('N7', S.N7, dt, 13); stepSpring('l7', S.l7, dt, 15); stepSpring('D7', S.D7, dt, 15);
 }
 
@@ -657,7 +663,26 @@ export function bindWavesControls() {
   bind('s4lam', 'lam4', parseInt, () => { if (S.view4 === 'res') resetResSweep(S.l4Res, S.lam4, S.m4Mode); });
   bind('s4lres', 'l4Res', parseFloat, () => { if (S.view4 === 'res') recordResSweep(S.l4Res, S.lam4, S.m4Mode, true, true); });
   bind('s5w', 'w5'); bind('s5l', 'l5');
-  bind('s6l', 'l6', parseInt); bind('s6a', 'a6'); bind('s6b', 'b6'); bind('s6D', 'D6'); bind('s6ar', 'ar6');
+  bind('s6l', 'l6', parseInt);
+  bind('s6a', 'a6', parseFloat, val => {
+    if (S.m6Mode === 'double') {
+      const clampedB = clampDoubleSlitB(val, S.b6);
+      if (clampedB !== S.b6) {
+        S.b6 = clampedB;
+        if ($('s6b')) { $('s6b').value = clampedB.toFixed(2); paintSlider($('s6b')); }
+      }
+    }
+  });
+  bind('s6b', 'b6', parseFloat, val => {
+    if (S.m6Mode === 'double') {
+      const clampedB = clampDoubleSlitB(S.a6, val);
+      if (clampedB !== val) {
+        S.b6 = clampedB;
+        if ($('s6b')) { $('s6b').value = clampedB.toFixed(2); paintSlider($('s6b')); }
+      }
+    }
+  });
+  bind('s6D', 'D6'); bind('s6ar', 'ar6');
   bind('s7N', 'N7', parseInt); bind('s7l', 'l7', parseInt); bind('s7D', 'D7');
 
   const toggle = (btn, mod) => {
@@ -682,7 +707,7 @@ export function bindWavesControls() {
     };
   };
   resetMod('b1r', 'm1'); resetMod('b2r', 'm2'); resetMod('b3r', 'm3'); resetMod('b4r', 'm4'); resetMod('b5r', 'm5');
-  if ($('b6r')) $('b6r').onclick = () => { S.probeY6 = 0.5; SFX.tick(720); upd('m6'); refreshWavesDynDefault('m6'); drawActive(0); };
+  if ($('b6r')) $('b6r').onclick = () => { S.probeY6 = 0.5; S.m6Span = 30; SFX.tick(720); upd('m6'); refreshWavesDynDefault('m6'); drawActive(0); };
 
   const bindGhost = (btnId, modKey, captureFn) => {
     const el = $(btnId);
